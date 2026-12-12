@@ -1,0 +1,56 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mrth0m/memory",
+  "title": "Memory",
+  "description": "Reference server: a persistent knowledge graph the assistant writes and reads",
+  "version": "2.2.3",
+  "repository": {
+    "url": "https://github.com/MrTh0m/mcp-bundles",
+    "source": "github",
+    "subfolder": "servers/memory"
+  },
+  "websiteUrl": "https://github.com/modelcontextprotocol/servers/tree/main/src/memory",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@modelcontextprotocol/server-memory",
+      "version": "2.2.3",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "MEMORY_FILE_PATH",
+          "value": "{memory_file}",
+          "description": "File of the knowledge graph",
+          "variables": {
+            "memory_file": {
+              "description": "File of the knowledge graph.",
+              "default": "/data/memory.jsonl"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.github.mrth0m.mcp-bundles": {
+      "summary_fr": "Serveur de référence : un graphe de connaissances persistant que l'assistant enrichit et relit",
+      "description_en": "Reference server: a persistent knowledge graph the assistant can write to and read back, stored in the add-on data.",
+      "description_fr": "Serveur de référence : un graphe de connaissances persistant que l'assistant peut enrichir et relire, stocké dans les données de l'add-on.",
+      "defaultName": "memory",
+      "replaces": [
+        "memory"
+      ],
+      "fields": {
+        "memory_file": {
+          "label": {
+            "en": "Knowledge graph file",
+            "fr": "Fichier du graphe de connaissances"
+          }
+        }
+      }
+    }
+  }
+}

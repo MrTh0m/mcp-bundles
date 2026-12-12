@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mrth0m/fetch",
+  "title": "Fetch",
+  "description": "Reference server: fetches a web page and turns it into Markdown",
+  "version": "2026.12.11",
+  "repository": {
+    "url": "https://github.com/MrTh0m/mcp-bundles",
+    "source": "github",
+    "subfolder": "servers/fetch"
+  },
+  "websiteUrl": "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mcp-server-fetch",
+      "version": "2026.12.11",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "_meta": {
+    "io.github.mrth0m.mcp-bundles": {
+      "summary_fr": "Serveur de référence : récupère une page web et la convertit en Markdown",
+      "description_en": "Reference server: fetches a web page and turns it into Markdown.",
+      "description_fr": "Serveur de référence : récupère une page web et la convertit en Markdown.",
+      "defaultName": "fetch",
+      "replaces": [
+        "fetch"
+      ]
+    }
+  }
+}

@@ -10,6 +10,19 @@ code and a `manifest.json` that says how to run it and what to ask the user.
 | [TP-Link Omada](bundles/omada) | Omada SDN controller through its official Open API: sites, devices, clients, WAN, Wi-Fi networks, events, alerts | none |
 | [Freebox](bundles/freebox) | Freebox OS: connection, box state, history, network devices, Wi-Fi, guest access, DHCP, port forwarding, parental control, switch ports, call log | optional, off by default |
 
+The catalog also lists servers that are not bundles, described by a
+standard `server.json` in [`servers/`](servers): packages run with `uvx` or
+`npx` at a pinned version, and remote servers reached by URL.
+
+| Server | Kind | Source |
+|---|---|---|
+| [Synology NAS](servers/synology) | package (pypi) | [atom2ueki/mcp-server-synology](https://github.com/atom2ueki/mcp-server-synology) |
+| [Home Assistant (built-in MCP server)](servers/home-assistant) | remote | [MCP Server integration](https://www.home-assistant.io/integrations/mcp_server/) |
+| [Home Assistant (ha-mcp)](servers/ha-mcp) | remote | [homeassistant-ai/ha-mcp](https://github.com/homeassistant-ai/ha-mcp) |
+| [GitHub](servers/github) | remote | [github/github-mcp-server](https://github.com/github/github-mcp-server) |
+| [Fetch](servers/fetch), [Time](servers/time) | package (pypi) | [MCP reference servers](https://github.com/modelcontextprotocol/servers) |
+| [Filesystem](servers/filesystem), [Memory](servers/memory), [Everything](servers/everything) | package (npm) | [MCP reference servers](https://github.com/modelcontextprotocol/servers) |
+
 Every bundle uses the Python standard library only (Python 3.10 or later),
 reads by default, declares which tools read and which write (MCP annotations
 `readOnlyHint` / `destructiveHint`), and hides secrets (Wi-Fi keys, passwords,
@@ -39,12 +52,26 @@ be published to the official registry.
 URL of the catalog:
 `https://raw.githubusercontent.com/MrTh0m/mcp-bundles/HEAD/catalog.json`
 
+## Add or change a package or remote server
+
+`servers/<name>/server.json` is a standard
+[server.json](https://github.com/modelcontextprotocol/registry/tree/main/docs/reference/server-json):
+inputs are environment variables, package arguments, URL variables and
+headers, with `{variables}` declared next to them. Its `_meta`
+(`io.github.mrth0m.mcp-bundles`) holds what the standard has no place for:
+French texts (`summary_fr`, `description_fr`), field labels (`fields`), a
+default server name (`defaultName`), tools hidden by default
+(`deniedTools`) and the ids of the MCP Gateway templates it replaces
+(`replaces`). To move a package to a new version, change `version` in both
+places and rebuild the catalog.
+
 ## Add or change a bundle
 
 ```
 bundles/<name>/
   manifest.json              MCPB manifest (v0.3); "tools" is filled by the build
   mcpb-resources/fr-FR.json  translations (MCPB localization)
+  catalog.json               optional extras for the catalog entry (not packed)
   server/<name>_mcp.py       the server
 shared/mcp_stdio.py          MCP over stdio and secret masking, copied into every bundle
 ```

@@ -1,0 +1,155 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mrth0m/synology",
+  "title": "Synology NAS",
+  "description": "Synology DSM 7: files, Download Station, health, Container Manager (atom2ueki)",
+  "version": "1.10.0",
+  "repository": {
+    "url": "https://github.com/MrTh0m/mcp-bundles",
+    "source": "github",
+    "subfolder": "servers/synology"
+  },
+  "websiteUrl": "https://github.com/atom2ueki/mcp-server-synology",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "mcp-server-synology",
+      "version": "1.10.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SYNOLOGY_URL",
+          "value": "{url}",
+          "description": "Address of DSM",
+          "isRequired": true,
+          "variables": {
+            "url": {
+              "description": "DSM address.",
+              "isRequired": true,
+              "placeholder": "https://192.168.1.10:5001"
+            }
+          }
+        },
+        {
+          "name": "SYNOLOGY_USERNAME",
+          "value": "{username}",
+          "description": "DSM user",
+          "isRequired": true,
+          "variables": {
+            "username": {
+              "description": "DSM user. Prefer a dedicated account with only the rights it needs.",
+              "isRequired": true
+            }
+          }
+        },
+        {
+          "name": "SYNOLOGY_PASSWORD",
+          "value": "{password}",
+          "description": "DSM password",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": {
+            "password": {
+              "description": "Password.",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        },
+        {
+          "name": "VERIFY_SSL",
+          "value": "{verify_ssl}",
+          "description": "Check the NAS certificate",
+          "variables": {
+            "verify_ssl": {
+              "description": "Check the NAS certificate.",
+              "format": "boolean",
+              "default": "false"
+            }
+          }
+        },
+        {
+          "name": "AUTO_LOGIN",
+          "value": "true",
+          "description": "Log in at start"
+        },
+        {
+          "name": "MCP_AUDIT_LOG",
+          "value": "{audit_log}",
+          "description": "Audit log of the changes",
+          "variables": {
+            "audit_log": {
+              "description": "Audit log file of the changes made through the server.",
+              "default": "/data/synology-audit.jsonl"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.github.mrth0m.mcp-bundles": {
+      "summary_fr": "NAS Synology DSM 7 : fichiers, Download Station, santé, Container Manager (atom2ueki)",
+      "description_en": "Files, Download Station, health, Container Manager and more on a Synology DSM 7 NAS (atom2ueki/mcp-server-synology). Deletions and admin changes are hidden by default.",
+      "description_fr": "Fichiers, Download Station, santé, Container Manager et plus sur un NAS Synology DSM 7 (atom2ueki/mcp-server-synology). Suppressions et changements d'administration masqués par défaut.",
+      "defaultName": "synology",
+      "replaces": [
+        "synology"
+      ],
+      "fields": {
+        "url": {
+          "label": {
+            "en": "DSM address",
+            "fr": "Adresse de DSM"
+          },
+          "type": "url"
+        },
+        "username": {
+          "label": {
+            "en": "DSM user",
+            "fr": "Utilisateur DSM"
+          },
+          "help": {
+            "en": "Prefer a dedicated account with only the rights it needs.",
+            "fr": "Préférez un compte dédié avec seulement les droits nécessaires."
+          }
+        },
+        "password": {
+          "label": {
+            "en": "Password",
+            "fr": "Mot de passe"
+          }
+        },
+        "verify_ssl": {
+          "label": {
+            "en": "Check the NAS certificate",
+            "fr": "Vérifier le certificat du NAS"
+          }
+        },
+        "audit_log": {
+          "label": {
+            "en": "Audit log file",
+            "fr": "Fichier du journal d'audit"
+          },
+          "help": {
+            "en": "Every change made through the server is written there.",
+            "fr": "Chaque modification faite par le serveur y est écrite."
+          }
+        }
+      },
+      "deniedTools": [
+        "*delete*",
+        "*prune*",
+        "synology_lun_create",
+        "synology_target_*",
+        "synology_nfs_enable",
+        "synology_nfs_set_permission",
+        "synology_reverse_proxy_create",
+        "synology_reverse_proxy_update"
+      ]
+    }
+  }
+}

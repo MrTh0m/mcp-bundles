@@ -31,7 +31,9 @@ def main() -> int:
     failed = False
     for item in catalog["servers"]:
         server = item["server"]
-        package = server["packages"][0]
+        package = (server.get("packages") or [{}])[0]
+        if package.get("registryType") != "mcpb":
+            continue  # packages and remotes have no release here
         name = server["name"].split("/", 1)[1]
         version = server["version"]
         tag = f"{name}-v{version}"

@@ -72,7 +72,8 @@ def run_bundle(path: Path, tmp: Path):
 def test_every_bundle_runs_from_its_archive(built, tmp_path):
     out, catalog = built
     files = sorted(out.glob("*.mcpb"))
-    assert len(files) == len(catalog["servers"]) >= 2
+    bundles = [i for i in catalog["servers"] if i["server"].get("packages", [{}])[0].get("registryType") == "mcpb"]
+    assert len(files) == len(bundles) >= 2
     for path in files:
         manifest, replies, proc = run_bundle(path, tmp_path)
         assert replies[1]["result"]["serverInfo"]["version"] == manifest["version"], proc.stderr
@@ -88,7 +89,9 @@ def test_catalog_matches_the_files(built):
     assert catalog["metadata"]["count"] == len(catalog["servers"])
     for item in catalog["servers"]:
         server = item["server"]
-        package = server["packages"][0]
+        package = (server.get("packages") or [{}])[0]
+        if package.get("registryType") != "mcpb":
+            continue
         name = server["name"].split("/", 1)[1]
         path = out / f"{name}-{server['version']}.mcpb"
         assert hashlib.sha256(path.read_bytes()).hexdigest() == package["fileSha256"]
@@ -101,3 +104,27 @@ def test_committed_catalog_is_current(built):
     _, catalog = built
     committed = json.loads((ROOT / "catalog.json").read_text())
     assert committed == catalog, "run python3 scripts/build.py and commit catalog.json"
+
+
+def test_packages_and_remotes(built):
+    """Servers of servers/: one source each, inputs with variables declared."""
+    _, catalog = built
+    others = [i for i in catalog["servers"]
+              if (i["server"].get("packages") or [{}])[0].get("registryType") != "mcpb"]
+    assert len(others) >= 9
+    for item in others:
+        server = item["server"]
+        meta = item["_meta"]["io.github.mrth0m.mcp-bundles"]
+        assert meta["summary_fr"] and meta["replaces"]
+        for package in server.get("packages") or []:
+            assert package["registryType"] in ("pypi", "npm") and package["version"] == server["version"]
+            inputs = package.get("environmentVariables", []) + package.get("packageArguments", [])
+        for remote in server.get("remotes") or []:
+            inputs = remote.get("headers", []) + [dict(value=remote["url"], variables=remote.get("variables", {}))]
+        for spec in inputs:
+            for var in re.findall(r"\{(\w+)\}", str(spec.get("value", ""))):
+                assert var in (spec.get("variables") or {}), f"{server['name']}: {{{var}}} is not declared"
+        for field in meta.get("fields", {}).values():
+            assert field["label"]["en"] and field["label"]["fr"]
+    replaced = [r for i in catalog["servers"] for r in i["_meta"]["io.github.mrth0m.mcp-bundles"].get("replaces", [])]
+    assert len(replaced) == len(set(replaced)) and {"omada", "freebox", "synology"} <= set(replaced)

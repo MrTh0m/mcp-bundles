@@ -8,12 +8,20 @@ For each bundles/<name>/ folder:
     when present, WRITE_TOOLS), so the manifest cannot drift from the code;
   * checks the manifest against the MCPB schema and that the server reports
     the same version as the manifest;
+  * adds bundles/<name>/catalog.json, when present, to the "_meta" of its
+    catalog entry only (it is not packed);
   * writes dist/<name>-<version>.mcpb, a reproducible zip: the same sources
     always give the same bytes, hence the same SHA-256.
 
-Then it writes catalog.json: the list of bundles in the shape of the MCP
-Registry API (GET /v0.1/servers), one server.json per bundle with an "mcpb"
-package that points to the GitHub release asset and carries its SHA-256.
+Each servers/<name>/server.json describes a server that is not a bundle: a
+pypi or npm package, or a remote. It is checked against the server.json
+schema and copied as is.
+
+Then it writes catalog.json: the list of servers in the shape of the MCP
+Registry API (GET /v0.1/servers): one server.json per bundle, with an "mcpb"
+package that points to the GitHub release asset and carries its SHA-256,
+then the servers of servers/. The "_meta" of each server.json moves to its
+catalog entry, as in the registry API.
 
     python3 scripts/build.py            build everything, rewrite catalog.json
     python3 scripts/build.py --check    fail when catalog.json is not up to date
@@ -39,7 +47,7 @@ NAMESPACE = "io.github.mrth0m"
 META_KEY = "io.github.mrth0m.mcp-bundles"
 SERVER_SCHEMA = "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
-IGNORED = {"__pycache__", ".DS_Store"}
+IGNORED = {"__pycache__", ".DS_Store", "catalog.json"}
 
 
 def release_tag(name: str, version: str) -> str:
@@ -133,6 +141,9 @@ def catalog_entry(manifest: dict, sha256: str, folder: str) -> dict:
     }
     validate(server, "server.schema.json", f"catalog entry {name}")
     extra = {k: v for k, v in meta.items() if k != "summary"}
+    # Catalog-only extras (not in the bundle, so they never change its bytes).
+    extra.update(json.loads((ROOT / folder / "catalog.json").read_text(encoding="utf-8"))
+                 if (ROOT / folder / "catalog.json").exists() else {})
     extra["tools"] = len(manifest.get("tools") or [])
     return {"server": server, "_meta": {META_KEY: extra}}
 
@@ -150,7 +161,29 @@ def build(out: Path) -> dict:
             sha256 = pack(staged, target)
             servers.append(catalog_entry(manifest, sha256, f"bundles/{bundle.name}"))
             print(f"{target.name}  {sha256}")
+    for path in sorted((ROOT / "servers").glob("*/server.json")):
+        servers.append(server_entry(path))
     return {"servers": servers, "metadata": {"count": len(servers)}}
+
+
+def server_entry(path: Path) -> dict:
+    """Catalog entry of a server.json of servers/ (package or remote)."""
+    server = json.loads(path.read_text(encoding="utf-8"))
+    folder = path.parent.name
+    validate(server, "server.schema.json", f"servers/{folder}/server.json")
+    if server["name"] != f"{NAMESPACE}/{folder}":
+        raise SystemExit(f"servers/{folder}/server.json: name must be {NAMESPACE}/{folder}")
+    if len(server["description"]) > 100:
+        raise SystemExit(f"servers/{folder}/server.json: description longer than 100 characters")
+    if not server.get("packages") and not server.get("remotes"):
+        raise SystemExit(f"servers/{folder}/server.json: no package and no remote")
+    for package in server.get("packages") or []:
+        if package.get("registryType") not in ("pypi", "npm"):
+            raise SystemExit(f"servers/{folder}/server.json: only pypi and npm packages here, bundles go in bundles/")
+        if package.get("version") != server["version"]:
+            raise SystemExit(f"servers/{folder}/server.json: the package version must be the server version")
+    meta = server.pop("_meta", {})
+    return {"server": server, "_meta": meta}
 
 
 def main() -> int:
@@ -168,7 +201,7 @@ def main() -> int:
         print("catalog.json is up to date")
         return 0
     path.write_text(text, encoding="utf-8")
-    print(f"catalog.json: {len(catalog['servers'])} bundle(s)")
+    print(f"catalog.json: {len(catalog['servers'])} server(s)")
     return 0
 
 

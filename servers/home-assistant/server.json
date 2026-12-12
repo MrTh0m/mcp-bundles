@@ -1,0 +1,76 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mrth0m/home-assistant",
+  "title": "Home Assistant (built-in MCP server)",
+  "description": "Home Assistant MCP Server integration: control the entities exposed to Assist",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/MrTh0m/mcp-bundles",
+    "source": "github",
+    "subfolder": "servers/home-assistant"
+  },
+  "websiteUrl": "https://www.home-assistant.io/integrations/mcp_server/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "{url}",
+      "variables": {
+        "url": {
+          "description": "Endpoint. Keep the default for the Home Assistant running this add-on.",
+          "isRequired": true,
+          "default": "http://homeassistant:8123/api/mcp"
+        }
+      },
+      "headers": [
+        {
+          "name": "Authorization",
+          "value": "Bearer {token}",
+          "description": "Long-lived access token",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": {
+            "token": {
+              "description": "Long-lived access token. Profile > Security > Long-lived access tokens.",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.github.mrth0m.mcp-bundles": {
+      "summary_fr": "Intégration MCP Server de Home Assistant : pilote les entités exposées à Assist",
+      "description_en": "The official Model Context Protocol integration of Home Assistant: control the entities exposed to Assist. Add the integration first, then create a long-lived access token.",
+      "description_fr": "L'intégration officielle Model Context Protocol de Home Assistant : pilote les entités exposées à Assist. Ajoutez d'abord l'intégration, puis créez un jeton d'accès longue durée.",
+      "defaultName": "homeassistant",
+      "replaces": [
+        "home-assistant"
+      ],
+      "fields": {
+        "url": {
+          "label": {
+            "en": "Endpoint",
+            "fr": "Endpoint"
+          },
+          "help": {
+            "en": "Keep the default for the Home Assistant running this add-on.",
+            "fr": "Gardez la valeur par défaut pour le Home Assistant qui fait tourner cet add-on."
+          },
+          "type": "url"
+        },
+        "token": {
+          "label": {
+            "en": "Long-lived access token",
+            "fr": "Jeton d'accès longue durée"
+          },
+          "help": {
+            "en": "Profile > Security > Long-lived access tokens.",
+            "fr": "Profil > Sécurité > Jetons d'accès longue durée."
+          }
+        }
+      }
+    }
+  }
+}

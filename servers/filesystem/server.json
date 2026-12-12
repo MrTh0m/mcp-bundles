@@ -1,0 +1,52 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mrth0m/filesystem",
+  "title": "Filesystem",
+  "description": "Reference server: read and write files in one folder",
+  "version": "2.4.3",
+  "repository": {
+    "url": "https://github.com/MrTh0m/mcp-bundles",
+    "source": "github",
+    "subfolder": "servers/filesystem"
+  },
+  "websiteUrl": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@modelcontextprotocol/server-filesystem",
+      "version": "2.4.3",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "valueHint": "path",
+          "description": "Allowed folder.",
+          "isRequired": true,
+          "default": "/share"
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.github.mrth0m.mcp-bundles": {
+      "summary_fr": "Serveur de référence : lire et écrire des fichiers dans un dossier",
+      "description_en": "Reference server: read and write files in one folder. The add-on can reach /share (read-write) and /media (read-only).",
+      "description_fr": "Serveur de référence : lire et écrire des fichiers dans un dossier. L'add-on a accès à /share (lecture-écriture) et /media (lecture seule).",
+      "defaultName": "files",
+      "replaces": [
+        "filesystem"
+      ],
+      "fields": {
+        "path": {
+          "label": {
+            "en": "Allowed folder",
+            "fr": "Dossier autorisé"
+          }
+        }
+      }
+    }
+  }
+}

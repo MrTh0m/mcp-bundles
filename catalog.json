@@ -28,6 +28,9 @@
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Freebox OS : connexion, appareils, Wi-Fi, accès invités, redirections, appels ; écriture en option",
+          "replaces": [
+            "freebox"
+          ],
           "tools": 26
         }
       }
@@ -60,12 +63,607 @@
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Lecture d'un contrôleur TP-Link Omada : équipements, clients, WAN, Wi-Fi, événements",
+          "replaces": [
+            "omada"
+          ],
           "tools": 11
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/everything",
+        "title": "Everything (test)",
+        "description": "Reference test server with sample tools, prompts and resources",
+        "version": "2.4.1",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "servers/everything"
+        },
+        "websiteUrl": "https://github.com/modelcontextprotocol/servers/tree/main/src/everything",
+        "packages": [
+          {
+            "registryType": "npm",
+            "identifier": "@modelcontextprotocol/server-everything",
+            "version": "2.4.1",
+            "runtimeHint": "npx",
+            "transport": {
+              "type": "stdio"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Serveur de test de référence avec outils, prompts et ressources d'exemple",
+          "description_en": "Reference test server exposing sample tools, prompts and resources. Useful to check that a client reaches the gateway.",
+          "description_fr": "Serveur de test de référence avec des outils, prompts et ressources d'exemple. Pratique pour vérifier qu'un client atteint la passerelle.",
+          "defaultName": "everything",
+          "replaces": [
+            "everything"
+          ]
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/fetch",
+        "title": "Fetch",
+        "description": "Reference server: fetches a web page and turns it into Markdown",
+        "version": "2026.12.11",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "servers/fetch"
+        },
+        "websiteUrl": "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch",
+        "packages": [
+          {
+            "registryType": "pypi",
+            "identifier": "mcp-server-fetch",
+            "version": "2026.12.11",
+            "runtimeHint": "uvx",
+            "transport": {
+              "type": "stdio"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Serveur de référence : récupère une page web et la convertit en Markdown",
+          "description_en": "Reference server: fetches a web page and turns it into Markdown.",
+          "description_fr": "Serveur de référence : récupère une page web et la convertit en Markdown.",
+          "defaultName": "fetch",
+          "replaces": [
+            "fetch"
+          ]
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/filesystem",
+        "title": "Filesystem",
+        "description": "Reference server: read and write files in one folder",
+        "version": "2.4.3",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "servers/filesystem"
+        },
+        "websiteUrl": "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem",
+        "packages": [
+          {
+            "registryType": "npm",
+            "identifier": "@modelcontextprotocol/server-filesystem",
+            "version": "2.4.3",
+            "runtimeHint": "npx",
+            "transport": {
+              "type": "stdio"
+            },
+            "packageArguments": [
+              {
+                "type": "positional",
+                "valueHint": "path",
+                "description": "Allowed folder.",
+                "isRequired": true,
+                "default": "/share"
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Serveur de référence : lire et écrire des fichiers dans un dossier",
+          "description_en": "Reference server: read and write files in one folder. The add-on can reach /share (read-write) and /media (read-only).",
+          "description_fr": "Serveur de référence : lire et écrire des fichiers dans un dossier. L'add-on a accès à /share (lecture-écriture) et /media (lecture seule).",
+          "defaultName": "files",
+          "replaces": [
+            "filesystem"
+          ],
+          "fields": {
+            "path": {
+              "label": {
+                "en": "Allowed folder",
+                "fr": "Dossier autorisé"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/github",
+        "title": "GitHub",
+        "description": "GitHub's hosted MCP server: repositories, issues, pull requests",
+        "version": "1.0.0",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "servers/github"
+        },
+        "websiteUrl": "https://github.com/github/github-mcp-server",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://api.githubcopilot.com/mcp/",
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {token}",
+                "description": "Personal access token",
+                "isRequired": true,
+                "isSecret": true,
+                "variables": {
+                  "token": {
+                    "description": "Personal access token. GitHub > Settings > Developer settings > Personal access tokens. Give it only the scopes you need.",
+                    "isRequired": true,
+                    "isSecret": true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Serveur MCP hébergé par GitHub : dépôts, issues, pull requests",
+          "description_en": "GitHub's hosted MCP server: repositories, issues, pull requests. Needs a personal access token.",
+          "description_fr": "Le serveur MCP hébergé par GitHub : dépôts, issues, pull requests. Nécessite un jeton d'accès personnel.",
+          "defaultName": "github",
+          "replaces": [
+            "github"
+          ],
+          "fields": {
+            "token": {
+              "label": {
+                "en": "Personal access token",
+                "fr": "Jeton d'accès personnel"
+              },
+              "help": {
+                "en": "GitHub > Settings > Developer settings > Personal access tokens. Give it only the scopes you need.",
+                "fr": "GitHub > Settings > Developer settings > Personal access tokens. Ne lui donnez que les droits nécessaires."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/ha-mcp",
+        "title": "Home Assistant (ha-mcp)",
+        "description": "ha-mcp, the community Home Assistant server, over the network (URL with its secret path)",
+        "version": "1.0.0",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "servers/ha-mcp"
+        },
+        "websiteUrl": "https://github.com/homeassistant-ai/ha-mcp",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "{url}",
+            "variables": {
+              "url": {
+                "description": "ha-mcp URL. The direct URL with its secret path. Integration: Configure screen of HA-MCP, with Network access set to Local network (port 9584). App: shown in the app log (port 9583). Add /readonly at the end for a read-only connection.",
+                "isRequired": true,
+                "placeholder": "http://192.168.1.20:9584/private_xxxxxxxx"
+              }
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "ha-mcp, le serveur communautaire Home Assistant, par le réseau (URL avec son chemin secret)",
+          "description_en": "The community ha-mcp server (automations, dashboards, history, logs...), reached over the network. Use the URL with its secret path given by ha-mcp.",
+          "description_fr": "Le serveur communautaire ha-mcp (automatisations, tableaux de bord, historique, journaux...), joint par le réseau. Utilisez l'URL avec son chemin secret donnée par ha-mcp.",
+          "defaultName": "maison",
+          "replaces": [
+            "ha-mcp"
+          ],
+          "fields": {
+            "url": {
+              "label": {
+                "en": "ha-mcp URL",
+                "fr": "URL de ha-mcp"
+              },
+              "help": {
+                "en": "The direct URL with its secret path. Integration: Configure screen of HA-MCP, with Network access set to Local network (port 9584). App: shown in the app log (port 9583). Add /readonly at the end for a read-only connection.",
+                "fr": "L'URL directe avec son chemin secret. Intégration : écran Configurer de HA-MCP, avec Network access sur Local network (port 9584). App : affichée dans le journal de l'app (port 9583). Ajoutez /readonly à la fin pour une connexion en lecture seule."
+              },
+              "type": "url"
+            }
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/home-assistant",
+        "title": "Home Assistant (built-in MCP server)",
+        "description": "Home Assistant MCP Server integration: control the entities exposed to Assist",
+        "version": "1.0.0",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "servers/home-assistant"
+        },
+        "websiteUrl": "https://www.home-assistant.io/integrations/mcp_server/",
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "{url}",
+            "variables": {
+              "url": {
+                "description": "Endpoint. Keep the default for the Home Assistant running this add-on.",
+                "isRequired": true,
+                "default": "http://homeassistant:8123/api/mcp"
+              }
+            },
+            "headers": [
+              {
+                "name": "Authorization",
+                "value": "Bearer {token}",
+                "description": "Long-lived access token",
+                "isRequired": true,
+                "isSecret": true,
+                "variables": {
+                  "token": {
+                    "description": "Long-lived access token. Profile > Security > Long-lived access tokens.",
+                    "isRequired": true,
+                    "isSecret": true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Intégration MCP Server de Home Assistant : pilote les entités exposées à Assist",
+          "description_en": "The official Model Context Protocol integration of Home Assistant: control the entities exposed to Assist. Add the integration first, then create a long-lived access token.",
+          "description_fr": "L'intégration officielle Model Context Protocol de Home Assistant : pilote les entités exposées à Assist. Ajoutez d'abord l'intégration, puis créez un jeton d'accès longue durée.",
+          "defaultName": "homeassistant",
+          "replaces": [
+            "home-assistant"
+          ],
+          "fields": {
+            "url": {
+              "label": {
+                "en": "Endpoint",
+                "fr": "Endpoint"
+              },
+              "help": {
+                "en": "Keep the default for the Home Assistant running this add-on.",
+                "fr": "Gardez la valeur par défaut pour le Home Assistant qui fait tourner cet add-on."
+              },
+              "type": "url"
+            },
+            "token": {
+              "label": {
+                "en": "Long-lived access token",
+                "fr": "Jeton d'accès longue durée"
+              },
+              "help": {
+                "en": "Profile > Security > Long-lived access tokens.",
+                "fr": "Profil > Sécurité > Jetons d'accès longue durée."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/memory",
+        "title": "Memory",
+        "description": "Reference server: a persistent knowledge graph the assistant writes and reads",
+        "version": "2.2.3",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "servers/memory"
+        },
+        "websiteUrl": "https://github.com/modelcontextprotocol/servers/tree/main/src/memory",
+        "packages": [
+          {
+            "registryType": "npm",
+            "identifier": "@modelcontextprotocol/server-memory",
+            "version": "2.2.3",
+            "runtimeHint": "npx",
+            "transport": {
+              "type": "stdio"
+            },
+            "environmentVariables": [
+              {
+                "name": "MEMORY_FILE_PATH",
+                "value": "{memory_file}",
+                "description": "File of the knowledge graph",
+                "variables": {
+                  "memory_file": {
+                    "description": "File of the knowledge graph.",
+                    "default": "/data/memory.jsonl"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Serveur de référence : un graphe de connaissances persistant que l'assistant enrichit et relit",
+          "description_en": "Reference server: a persistent knowledge graph the assistant can write to and read back, stored in the add-on data.",
+          "description_fr": "Serveur de référence : un graphe de connaissances persistant que l'assistant peut enrichir et relire, stocké dans les données de l'add-on.",
+          "defaultName": "memory",
+          "replaces": [
+            "memory"
+          ],
+          "fields": {
+            "memory_file": {
+              "label": {
+                "en": "Knowledge graph file",
+                "fr": "Fichier du graphe de connaissances"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/synology",
+        "title": "Synology NAS",
+        "description": "Synology DSM 7: files, Download Station, health, Container Manager (atom2ueki)",
+        "version": "1.10.0",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "servers/synology"
+        },
+        "websiteUrl": "https://github.com/atom2ueki/mcp-server-synology",
+        "packages": [
+          {
+            "registryType": "pypi",
+            "identifier": "mcp-server-synology",
+            "version": "1.10.0",
+            "runtimeHint": "uvx",
+            "transport": {
+              "type": "stdio"
+            },
+            "environmentVariables": [
+              {
+                "name": "SYNOLOGY_URL",
+                "value": "{url}",
+                "description": "Address of DSM",
+                "isRequired": true,
+                "variables": {
+                  "url": {
+                    "description": "DSM address.",
+                    "isRequired": true,
+                    "placeholder": "https://192.168.1.10:5001"
+                  }
+                }
+              },
+              {
+                "name": "SYNOLOGY_USERNAME",
+                "value": "{username}",
+                "description": "DSM user",
+                "isRequired": true,
+                "variables": {
+                  "username": {
+                    "description": "DSM user. Prefer a dedicated account with only the rights it needs.",
+                    "isRequired": true
+                  }
+                }
+              },
+              {
+                "name": "SYNOLOGY_PASSWORD",
+                "value": "{password}",
+                "description": "DSM password",
+                "isRequired": true,
+                "isSecret": true,
+                "variables": {
+                  "password": {
+                    "description": "Password.",
+                    "isRequired": true,
+                    "isSecret": true
+                  }
+                }
+              },
+              {
+                "name": "VERIFY_SSL",
+                "value": "{verify_ssl}",
+                "description": "Check the NAS certificate",
+                "variables": {
+                  "verify_ssl": {
+                    "description": "Check the NAS certificate.",
+                    "format": "boolean",
+                    "default": "false"
+                  }
+                }
+              },
+              {
+                "name": "AUTO_LOGIN",
+                "value": "true",
+                "description": "Log in at start"
+              },
+              {
+                "name": "MCP_AUDIT_LOG",
+                "value": "{audit_log}",
+                "description": "Audit log of the changes",
+                "variables": {
+                  "audit_log": {
+                    "description": "Audit log file of the changes made through the server.",
+                    "default": "/data/synology-audit.jsonl"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "NAS Synology DSM 7 : fichiers, Download Station, santé, Container Manager (atom2ueki)",
+          "description_en": "Files, Download Station, health, Container Manager and more on a Synology DSM 7 NAS (atom2ueki/mcp-server-synology). Deletions and admin changes are hidden by default.",
+          "description_fr": "Fichiers, Download Station, santé, Container Manager et plus sur un NAS Synology DSM 7 (atom2ueki/mcp-server-synology). Suppressions et changements d'administration masqués par défaut.",
+          "defaultName": "synology",
+          "replaces": [
+            "synology"
+          ],
+          "fields": {
+            "url": {
+              "label": {
+                "en": "DSM address",
+                "fr": "Adresse de DSM"
+              },
+              "type": "url"
+            },
+            "username": {
+              "label": {
+                "en": "DSM user",
+                "fr": "Utilisateur DSM"
+              },
+              "help": {
+                "en": "Prefer a dedicated account with only the rights it needs.",
+                "fr": "Préférez un compte dédié avec seulement les droits nécessaires."
+              }
+            },
+            "password": {
+              "label": {
+                "en": "Password",
+                "fr": "Mot de passe"
+              }
+            },
+            "verify_ssl": {
+              "label": {
+                "en": "Check the NAS certificate",
+                "fr": "Vérifier le certificat du NAS"
+              }
+            },
+            "audit_log": {
+              "label": {
+                "en": "Audit log file",
+                "fr": "Fichier du journal d'audit"
+              },
+              "help": {
+                "en": "Every change made through the server is written there.",
+                "fr": "Chaque modification faite par le serveur y est écrite."
+              }
+            }
+          },
+          "deniedTools": [
+            "*delete*",
+            "*prune*",
+            "synology_lun_create",
+            "synology_target_*",
+            "synology_nfs_enable",
+            "synology_nfs_set_permission",
+            "synology_reverse_proxy_create",
+            "synology_reverse_proxy_update"
+          ]
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/time",
+        "title": "Time",
+        "description": "Reference server: current time and time zone conversions",
+        "version": "2026.12.5",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "servers/time"
+        },
+        "websiteUrl": "https://github.com/modelcontextprotocol/servers/tree/main/src/time",
+        "packages": [
+          {
+            "registryType": "pypi",
+            "identifier": "mcp-server-time",
+            "version": "2026.12.5",
+            "runtimeHint": "uvx",
+            "transport": {
+              "type": "stdio"
+            },
+            "packageArguments": [
+              {
+                "type": "named",
+                "name": "--local-timezone",
+                "value": "{timezone}",
+                "variables": {
+                  "timezone": {
+                    "description": "Local time zone.",
+                    "isRequired": true,
+                    "default": "Europe/Paris"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Serveur de référence : heure actuelle et conversions de fuseaux horaires",
+          "description_en": "Reference server: current time and time zone conversions.",
+          "description_fr": "Serveur de référence : heure actuelle et conversions de fuseaux horaires.",
+          "defaultName": "time",
+          "replaces": [
+            "time"
+          ],
+          "fields": {
+            "timezone": {
+              "label": {
+                "en": "Local time zone",
+                "fr": "Fuseau horaire local"
+              }
+            }
+          }
         }
       }
     }
   ],
   "metadata": {
-    "count": 2
+    "count": 11
   }
 }

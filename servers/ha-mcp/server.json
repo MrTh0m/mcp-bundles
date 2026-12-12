@@ -1,0 +1,50 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mrth0m/ha-mcp",
+  "title": "Home Assistant (ha-mcp)",
+  "description": "ha-mcp, the community Home Assistant server, over the network (URL with its secret path)",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/MrTh0m/mcp-bundles",
+    "source": "github",
+    "subfolder": "servers/ha-mcp"
+  },
+  "websiteUrl": "https://github.com/homeassistant-ai/ha-mcp",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "{url}",
+      "variables": {
+        "url": {
+          "description": "ha-mcp URL. The direct URL with its secret path. Integration: Configure screen of HA-MCP, with Network access set to Local network (port 9584). App: shown in the app log (port 9583). Add /readonly at the end for a read-only connection.",
+          "isRequired": true,
+          "placeholder": "http://192.168.1.20:9584/private_xxxxxxxx"
+        }
+      }
+    }
+  ],
+  "_meta": {
+    "io.github.mrth0m.mcp-bundles": {
+      "summary_fr": "ha-mcp, le serveur communautaire Home Assistant, par le réseau (URL avec son chemin secret)",
+      "description_en": "The community ha-mcp server (automations, dashboards, history, logs...), reached over the network. Use the URL with its secret path given by ha-mcp.",
+      "description_fr": "Le serveur communautaire ha-mcp (automatisations, tableaux de bord, historique, journaux...), joint par le réseau. Utilisez l'URL avec son chemin secret donnée par ha-mcp.",
+      "defaultName": "maison",
+      "replaces": [
+        "ha-mcp"
+      ],
+      "fields": {
+        "url": {
+          "label": {
+            "en": "ha-mcp URL",
+            "fr": "URL de ha-mcp"
+          },
+          "help": {
+            "en": "The direct URL with its secret path. Integration: Configure screen of HA-MCP, with Network access set to Local network (port 9584). App: shown in the app log (port 9583). Add /readonly at the end for a read-only connection.",
+            "fr": "L'URL directe avec son chemin secret. Intégration : écran Configurer de HA-MCP, avec Network access sur Local network (port 9584). App : affichée dans le journal de l'app (port 9583). Ajoutez /readonly à la fin pour une connexion en lecture seule."
+          },
+          "type": "url"
+        }
+      }
+    }
+  }
+}
