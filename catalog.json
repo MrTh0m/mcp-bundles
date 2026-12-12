@@ -18,7 +18,7 @@
             "registryType": "mcpb",
             "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/freebox-v1.1.0/freebox-1.1.0.mcpb",
             "version": "1.1.0",
-            "fileSha256": "bfff09b87604f8535adab72cf705e3fc7bf140cede863e8eab2794e1aec042ec",
+            "fileSha256": "c45b23fafd2eeae65b4fa8d33c0dc7c06d96245f830bfc034e3d6fa00ec0dcca",
             "transport": {
               "type": "stdio"
             }
@@ -50,7 +50,7 @@
             "registryType": "mcpb",
             "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v1.0.0/omada-1.0.0.mcpb",
             "version": "1.0.0",
-            "fileSha256": "9cd54a202b850c2785cfa4c4696f9bf00a91b42f2454f610a547b75337f53ddd",
+            "fileSha256": "e9afcefbbca09d53508513f11159c1ac9be495fa7f6431f4df07059106d0e31e",
             "transport": {
               "type": "stdio"
             }

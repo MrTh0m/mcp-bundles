@@ -97,13 +97,17 @@ def stage(bundle: Path, into: Path) -> dict:
 
 
 def pack(folder: Path, target: Path) -> str:
-    """Reproducible zip of a folder; returns its SHA-256."""
+    """Reproducible zip of a folder; returns its SHA-256.
+
+    Files are stored without compression: deflate output depends on the zlib
+    build (zlib, zlib-ng...), so a compressed archive would not have the same
+    SHA-256 on every machine. Bundles are small text files."""
     files = sorted(p for p in folder.rglob("*") if p.is_file() and not (set(p.parts) & IGNORED))
-    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as archive:
         for path in files:
             info = zipfile.ZipInfo(path.relative_to(folder).as_posix(), ZIP_DATE)
             info.external_attr = 0o644 << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
+            info.compress_type = zipfile.ZIP_STORED
             archive.writestr(info, path.read_bytes())
     return hashlib.sha256(target.read_bytes()).hexdigest()
 
