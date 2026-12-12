@@ -1,0 +1,71 @@
+{
+  "servers": [
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/freebox",
+        "title": "Freebox",
+        "description": "Freebox OS: connection, devices, Wi-Fi, guest access, forwarding, calls; writes optional",
+        "version": "1.1.0",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "bundles/freebox"
+        },
+        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/freebox",
+        "packages": [
+          {
+            "registryType": "mcpb",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/freebox-v1.1.0/freebox-1.1.0.mcpb",
+            "version": "1.1.0",
+            "fileSha256": "bfff09b87604f8535adab72cf705e3fc7bf140cede863e8eab2794e1aec042ec",
+            "transport": {
+              "type": "stdio"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Freebox OS : connexion, appareils, Wi-Fi, accès invités, redirections, appels ; écriture en option",
+          "tools": 26
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/omada",
+        "title": "TP-Link Omada",
+        "description": "Read-only access to a TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events",
+        "version": "1.0.0",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "bundles/omada"
+        },
+        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/omada",
+        "packages": [
+          {
+            "registryType": "mcpb",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v1.0.0/omada-1.0.0.mcpb",
+            "version": "1.0.0",
+            "fileSha256": "9cd54a202b850c2785cfa4c4696f9bf00a91b42f2454f610a547b75337f53ddd",
+            "transport": {
+              "type": "stdio"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Lecture d'un contrôleur TP-Link Omada : équipements, clients, WAN, Wi-Fi, événements",
+          "tools": 11
+        }
+      }
+    }
+  ],
+  "metadata": {
+    "count": 2
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "display_name": "TP-Link Omada",
+  "description": "Accès en lecture seule à un contrôleur Omada SDN : sites, équipements, clients, WAN, réseaux Wi-Fi, événements et alertes.",
+  "user_config": {
+    "url": {
+      "title": "Adresse d'accès à l'interface",
+      "description": "Affichée sur la page du contrôleur Paramètres > Platform Integration > Open API, par exemple https://192.168.1.2:8043"
+    },
+    "client_id": {
+      "title": "Client ID",
+      "description": "D'une application Open API en mode Client avec un rôle en lecture seule (Viewer)."
+    },
+    "client_secret": {
+      "title": "Client Secret",
+      "description": "De la même application Open API."
+    },
+    "omada_id": {
+      "title": "Omada ID",
+      "description": "Laissez vide pour le lire sur le contrôleur."
+    },
+    "site": {
+      "title": "Site par défaut",
+      "description": "Nom du site utilisé quand aucun n'est précisé. Inutile avec un seul site."
+    },
+    "verify_ssl": {
+      "title": "Vérifier le certificat du contrôleur",
+      "description": "Laissez décoché si le contrôleur utilise un certificat auto-signé."
+    }
+  }
+}

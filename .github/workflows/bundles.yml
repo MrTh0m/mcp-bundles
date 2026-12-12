@@ -1,0 +1,62 @@
+name: Bundles
+
+# Tests and checks on every push and pull request. On main, publishes a
+# GitHub release for each bundle version that has none yet, with its .mcpb;
+# the catalog (catalog.json) already points to these release assets.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install test tools
+        run: pip install pytest jsonschema
+      - name: Unit and bundle tests
+        run: python -m pytest -q tests
+      - name: Catalog is up to date
+        run: python scripts/build.py --check
+      - name: Manifests pass the official MCPB validator
+        run: |
+          for f in dist/*.mcpb; do
+            d="$(mktemp -d)"; unzip -q "$f" -d "$d"
+            npx -y @anthropic-ai/mcpb validate "$d/manifest.json"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundles
+          path: dist/*.mcpb
+
+  release:
+    name: Release new bundle versions
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: pip install jsonschema && python scripts/build.py --check
+      - name: Publish missing releases, check existing ones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/release.py

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "freebox",
+  "display_name": "Freebox",
+  "version": "1.1.0",
+  "description": "A Freebox (Freebox OS): connection, box state, history, devices, Wi-Fi, guest access, DHCP, port forwarding, parental control, call log. Writes optional.",
+  "long_description": "Uses the official Freebox OS API, never the Freebox password: the application is paired once on the screen of the Freebox Server, and its token is kept in the home folder of the host. Read only by default; with writes allowed it can switch Wi-Fi, create guest access codes, manage port forwarding, DHCP reservations and parental control, handle the call log and reboot the box. Each write may only send its own method and path. Python standard library only.",
+  "author": {
+    "name": "MrTh0m",
+    "url": "https://github.com/MrTh0m"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MrTh0m/mcp-bundles"
+  },
+  "license": "MIT",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  },
+  "localization": {
+    "resources": "mcpb-resources/${locale}.json",
+    "default_locale": "en-US"
+  },
+  "homepage": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/freebox",
+  "keywords": [
+    "freebox",
+    "free",
+    "router",
+    "isp",
+    "wifi",
+    "home"
+  ],
+  "server": {
+    "type": "python",
+    "entry_point": "server/freebox_mcp.py",
+    "mcp_config": {
+      "command": "python3",
+      "args": [
+        "${__dirname}/server/freebox_mcp.py"
+      ],
+      "env": {
+        "FREEBOX_URL": "${user_config.url}",
+        "FREEBOX_VERIFY_SSL": "${user_config.verify_ssl}",
+        "FREEBOX_ALLOW_WRITE": "${user_config.allow_write}",
+        "FREEBOX_TOKEN_FILE": "${HOME}/freebox_token.json"
+      }
+    }
+  },
+  "user_config": {
+    "url": {
+      "type": "string",
+      "title": "Freebox address",
+      "required": true,
+      "default": "http://mafreebox.freebox.fr",
+      "description": "Keep the default on a Free line, also in bridge mode in most cases, or give the remote access address."
+    },
+    "verify_ssl": {
+      "type": "boolean",
+      "title": "Check the certificate (https only)",
+      "required": false,
+      "default": false,
+      "description": "Only with an https address and a certificate the host trusts."
+    },
+    "allow_write": {
+      "type": "boolean",
+      "title": "Allow writes",
+      "required": false,
+      "default": false,
+      "description": "Wi-Fi, guest access, port forwarding, DHCP, parental control, calls, reboot. Also give the application the matching rights in Freebox OS."
+    }
+  },
+  "_meta": {
+    "io.github.mrth0m.mcp-bundles": {
+      "summary": "Freebox OS: connection, devices, Wi-Fi, guest access, forwarding, calls; writes optional",
+      "summary_fr": "Freebox OS : connexion, appareils, Wi-Fi, accès invités, redirections, appels ; écriture en option"
+    }
+  }
+}

@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Build the MCP bundles of this repository and its catalog.
+
+For each bundles/<name>/ folder:
+  * copies the shared modules (shared/*.py) next to the server code, so a
+    bundle is self-contained;
+  * fills the "tools" list of manifest.json from the server code (TOOLS and,
+    when present, WRITE_TOOLS), so the manifest cannot drift from the code;
+  * checks the manifest against the MCPB schema and that the server reports
+    the same version as the manifest;
+  * writes dist/<name>-<version>.mcpb, a reproducible zip: the same sources
+    always give the same bytes, hence the same SHA-256.
+
+Then it writes catalog.json: the list of bundles in the shape of the MCP
+Registry API (GET /v0.1/servers), one server.json per bundle with an "mcpb"
+package that points to the GitHub release asset and carries its SHA-256.
+
+    python3 scripts/build.py            build everything, rewrite catalog.json
+    python3 scripts/build.py --check    fail when catalog.json is not up to date
+
+Needs jsonschema (pip install jsonschema) for the schema checks.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import shutil
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = "https://github.com/MrTh0m/mcp-bundles"
+NAMESPACE = "io.github.mrth0m"
+META_KEY = "io.github.mrth0m.mcp-bundles"
+SERVER_SCHEMA = "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
+ZIP_DATE = (1980, 1, 1, 0, 0, 0)
+IGNORED = {"__pycache__", ".DS_Store"}
+
+
+def release_tag(name: str, version: str) -> str:
+    return f"{name}-v{version}"
+
+
+def asset_name(name: str, version: str) -> str:
+    return f"{name}-{version}.mcpb"
+
+
+def asset_url(name: str, version: str) -> str:
+    return f"{REPO}/releases/download/{release_tag(name, version)}/{asset_name(name, version)}"
+
+
+def load_module(path: Path):
+    sys.path.insert(0, str(path.parent))
+    try:
+        spec = importlib.util.spec_from_file_location(path.stem, path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        sys.path.remove(str(path.parent))
+        for name in ("mcp_stdio", path.stem):
+            sys.modules.pop(name, None)
+
+
+def validate(document: dict, schema_file: str, what: str) -> None:
+    import jsonschema
+
+    schema = json.loads((ROOT / "schemas" / schema_file).read_text(encoding="utf-8"))
+    try:
+        jsonschema.validate(document, schema)
+    except jsonschema.ValidationError as err:
+        raise SystemExit(f"{what}: {err.message} (at {'/'.join(map(str, err.absolute_path))})") from None
+
+
+def stage(bundle: Path, into: Path) -> dict:
+    """Copy a bundle and the shared modules; return its finished manifest."""
+    shutil.copytree(bundle, into, ignore=shutil.ignore_patterns(*IGNORED))
+    for shared in sorted((ROOT / "shared").glob("*.py")):
+        shutil.copy2(shared, into / "server" / shared.name)
+    manifest = json.loads((into / "manifest.json").read_text(encoding="utf-8"))
+    entry = into / manifest["server"]["entry_point"]
+    module = load_module(entry)
+    tools = list(getattr(module, "TOOLS", [])) + list(getattr(module, "WRITE_TOOLS", []))
+    manifest["tools"] = [{"name": t["name"], "description": t["description"]} for t in tools]
+    manifest["tools_generated"] = False
+    reported = getattr(module, "SERVER_INFO", {}).get("version")
+    if reported != manifest["version"]:
+        raise SystemExit(f"{bundle.name}: the server reports version {reported}, the manifest {manifest['version']}")
+    validate(manifest, "mcpb-manifest-v0.3.schema.json", f"{bundle.name}/manifest.json")
+    (into / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return manifest
+
+
+def pack(folder: Path, target: Path) -> str:
+    """Reproducible zip of a folder; returns its SHA-256."""
+    files = sorted(p for p in folder.rglob("*") if p.is_file() and not (set(p.parts) & IGNORED))
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for path in files:
+            info = zipfile.ZipInfo(path.relative_to(folder).as_posix(), ZIP_DATE)
+            info.external_attr = 0o644 << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, path.read_bytes())
+    return hashlib.sha256(target.read_bytes()).hexdigest()
+
+
+def catalog_entry(manifest: dict, sha256: str, folder: str) -> dict:
+    meta = (manifest.get("_meta") or {}).get(META_KEY, {})
+    name, version = manifest["name"], manifest["version"]
+    server = {
+        "$schema": SERVER_SCHEMA,
+        "name": f"{NAMESPACE}/{name}",
+        "title": manifest.get("display_name") or name,
+        "description": meta.get("summary") or manifest["description"][:100],
+        "version": version,
+        "repository": {"url": REPO, "source": "github", "subfolder": folder},
+        "websiteUrl": manifest.get("homepage") or REPO,
+        "packages": [{
+            "registryType": "mcpb",
+            "identifier": asset_url(name, version),
+            "version": version,
+            "fileSha256": sha256,
+            "transport": {"type": "stdio"},
+        }],
+    }
+    validate(server, "server.schema.json", f"catalog entry {name}")
+    extra = {k: v for k, v in meta.items() if k != "summary"}
+    extra["tools"] = len(manifest.get("tools") or [])
+    return {"server": server, "_meta": {META_KEY: extra}}
+
+
+def build(out: Path) -> dict:
+    out.mkdir(parents=True, exist_ok=True)
+    servers = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for bundle in sorted((ROOT / "bundles").iterdir()):
+            if not (bundle / "manifest.json").exists():
+                continue
+            staged = Path(tmp) / bundle.name
+            manifest = stage(bundle, staged)
+            target = out / asset_name(manifest["name"], manifest["version"])
+            sha256 = pack(staged, target)
+            servers.append(catalog_entry(manifest, sha256, f"bundles/{bundle.name}"))
+            print(f"{target.name}  {sha256}")
+    return {"servers": servers, "metadata": {"count": len(servers)}}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--check", action="store_true", help="fail when catalog.json is not up to date")
+    parser.add_argument("--out", default=str(ROOT / "dist"), help="where to write the .mcpb files")
+    args = parser.parse_args()
+    catalog = build(Path(args.out))
+    text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
+    path = ROOT / "catalog.json"
+    if args.check:
+        if not path.exists() or path.read_text(encoding="utf-8") != text:
+            print("catalog.json is not up to date: run python3 scripts/build.py and commit it", file=sys.stderr)
+            return 1
+        print("catalog.json is up to date")
+        return 0
+    path.write_text(text, encoding="utf-8")
+    print(f"catalog.json: {len(catalog['servers'])} bundle(s)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

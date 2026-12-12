@@ -1,0 +1,18 @@
+{
+  "display_name": "Freebox",
+  "description": "Une Freebox (Freebox OS) : connexion, état de la box, historique, appareils, Wi-Fi, accès invités, DHCP, redirections, contrôle parental, journal d'appels. Écriture en option.",
+  "user_config": {
+    "url": {
+      "title": "Adresse de la Freebox",
+      "description": "Gardez la valeur par défaut sur une ligne Free, en général aussi en mode bridge, ou donnez l'adresse d'accès distant."
+    },
+    "verify_ssl": {
+      "title": "Vérifier le certificat (https uniquement)",
+      "description": "Seulement avec une adresse https et un certificat reconnu."
+    },
+    "allow_write": {
+      "title": "Autoriser l'écriture",
+      "description": "Wi-Fi, accès invités, redirections, DHCP, contrôle parental, appels, redémarrage. Donnez aussi les droits correspondants à l'application dans Freebox OS."
+    }
+  }
+}

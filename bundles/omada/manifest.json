@@ -1,0 +1,106 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "omada",
+  "display_name": "TP-Link Omada",
+  "version": "1.0.0",
+  "description": "Read-only access to a TP-Link Omada SDN controller: sites, devices, clients, WAN, Wi-Fi networks, events and alerts.",
+  "long_description": "Uses the official Omada Open API with an application created on the controller (Settings > Platform Integration > Open API, Client mode, read-only role). Only reads: no tool changes the network and no tool calls an arbitrary endpoint. Wi-Fi passwords and other secrets are hidden from the answers. Python standard library only.",
+  "author": {
+    "name": "MrTh0m",
+    "url": "https://github.com/MrTh0m"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MrTh0m/mcp-bundles"
+  },
+  "license": "MIT",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  },
+  "localization": {
+    "resources": "mcpb-resources/${locale}.json",
+    "default_locale": "en-US"
+  },
+  "homepage": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/omada",
+  "keywords": [
+    "omada",
+    "tp-link",
+    "network",
+    "wifi",
+    "home"
+  ],
+  "server": {
+    "type": "python",
+    "entry_point": "server/omada_mcp.py",
+    "mcp_config": {
+      "command": "python3",
+      "args": [
+        "${__dirname}/server/omada_mcp.py"
+      ],
+      "env": {
+        "OMADA_URL": "${user_config.url}",
+        "OMADA_CLIENT_ID": "${user_config.client_id}",
+        "OMADA_CLIENT_SECRET": "${user_config.client_secret}",
+        "OMADA_ID": "${user_config.omada_id}",
+        "OMADA_SITE": "${user_config.site}",
+        "OMADA_VERIFY_SSL": "${user_config.verify_ssl}"
+      }
+    }
+  },
+  "user_config": {
+    "url": {
+      "type": "string",
+      "title": "Interface access address",
+      "required": true,
+      "description": "Shown on the controller page Settings > Platform Integration > Open API, e.g. https://192.168.1.2:8043"
+    },
+    "client_id": {
+      "type": "string",
+      "title": "Client ID",
+      "required": true,
+      "description": "Of an Open API application in Client mode with a read-only (Viewer) role."
+    },
+    "client_secret": {
+      "type": "string",
+      "title": "Client secret",
+      "required": true,
+      "sensitive": true,
+      "description": "Of the same Open API application."
+    },
+    "omada_id": {
+      "type": "string",
+      "title": "Omada ID",
+      "required": false,
+      "default": "",
+      "description": "Leave empty to read it from the controller."
+    },
+    "site": {
+      "type": "string",
+      "title": "Default site",
+      "required": false,
+      "default": "",
+      "description": "Name of the site used when none is given. Not needed with a single site."
+    },
+    "verify_ssl": {
+      "type": "boolean",
+      "title": "Check the controller certificate",
+      "required": false,
+      "default": false,
+      "description": "Leave off when the controller uses a self-signed certificate."
+    }
+  },
+  "_meta": {
+    "io.github.mrth0m.mcp-bundles": {
+      "summary": "Read-only access to a TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events",
+      "summary_fr": "Lecture d'un contrôleur TP-Link Omada : équipements, clients, WAN, Wi-Fi, événements"
+    }
+  }
+}
