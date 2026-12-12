@@ -1,0 +1,67 @@
+name: Package versions
+
+# Every Monday, looks for newer stable versions of the pypi and npm packages
+# of servers/. When there are some, it pushes them on the branch
+# "update/package-versions" and opens (or refreshes) a pull request to main,
+# then runs the Bundles workflow on that branch so the checks show on the
+# pull request. Nothing reaches main until the pull request is merged.
+#
+# Needs "Allow GitHub Actions to create and approve pull requests" in
+# Settings > Actions > General of the repository.
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write        # push the update branch (never main)
+  pull-requests: write   # open the pull request
+  actions: write         # run the Bundles checks on the branch
+
+concurrency:
+  group: package-versions
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: update/package-versions
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest jsonschema
+      - name: Look for new versions
+        run: python scripts/update_packages.py --summary /tmp/summary.md
+      - name: Tests on the new versions
+        run: |
+          git diff --quiet && exit 0
+          python -m pytest -q tests
+          python scripts/build.py --check
+      - name: Open or refresh the pull request
+        run: |
+          if git diff --quiet; then echo "every package is up to date"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git commit -qam "Versions des paquets mises à jour"
+          git push --force origin "$BRANCH"
+          {
+            echo "New stable versions of the packages of \`servers/\`. Check the release notes before merging:"
+            echo
+            cat /tmp/summary.md
+            echo
+            echo "Once merged, MCP Gateway shows **Update** on the servers installed from these entries."
+          } > /tmp/body.md
+          number="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')"
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file /tmp/body.md
+          else
+            gh pr create --base main --head "$BRANCH" --title "Versions des paquets" --body-file /tmp/body.md
+          fi
+          # Pushes made with this token start no workflow: run the checks.
+          gh workflow run bundles.yml --ref "$BRANCH"
