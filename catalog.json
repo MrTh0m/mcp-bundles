@@ -40,8 +40,8 @@
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": "io.github.mrth0m/omada",
         "title": "TP-Link Omada",
-        "description": "Read-only access to a TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events",
-        "version": "1.0.0",
+        "description": "TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events; changes optional",
+        "version": "2.0.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -51,9 +51,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v1.0.0/omada-1.0.0.mcpb",
-            "version": "1.0.0",
-            "fileSha256": "e9afcefbbca09d53508513f11159c1ac9be495fa7f6431f4df07059106d0e31e",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v2.0.0/omada-2.0.0.mcpb",
+            "version": "2.0.0",
+            "fileSha256": "2ff111b1a512f9b2e9c60bc44248cc363ad90f650a31c121ab539addf8bc21d1",
             "transport": {
               "type": "stdio"
             }
@@ -62,11 +62,11 @@
       },
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
-          "summary_fr": "Lecture d'un contrôleur TP-Link Omada : équipements, clients, WAN, Wi-Fi, événements",
+          "summary_fr": "Contrôleur TP-Link Omada : équipements, clients, WAN, Wi-Fi, événements ; modifications en option",
           "replaces": [
             "omada"
           ],
-          "tools": 11
+          "tools": 27
         }
       }
     },

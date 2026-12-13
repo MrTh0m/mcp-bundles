@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Read-only MCP server (stdio) for TP-Link Omada SDN controllers.
+"""MCP server (stdio) for TP-Link Omada SDN controllers.
 
 Talks to the official Omada Open API with an application created in the
-controller (Settings > Platform Integration > Open API, "Client" mode). It
-only reads: there is no tool that changes the network, and no tool that
-calls an arbitrary endpoint, so the exposed surface is exactly the list in
-TOOLS below.
+controller (Settings > Platform Integration > Open API, "Client" mode).
+
+Read only by default: the tools of TOOLS only send GET requests. With
+OMADA_ALLOW_WRITE=true the tools of WRITE_TOOLS are added: block, reconnect
+or rename clients, reboot or locate devices, switch ports and PoE, SSIDs,
+LEDs, firmware, and api_request for any other Open API endpoint. Without it
+the client refuses every method other than GET, whatever the tool. The role
+of the Open API application on the controller is the other limit: give it a
+Viewer role for reading only.
 
 Standard library only, like the rest of the add-on.
 
@@ -18,6 +23,7 @@ Environment:
   OMADA_SITE           Default site (name or id); optional when the
                        controller has a single site
   OMADA_VERIFY_SSL     "true" to check the controller certificate
+  OMADA_ALLOW_WRITE    "true" to add the tools that change the network
   OMADA_TIMEOUT        HTTP timeout in seconds (default 30)
 """
 
@@ -38,7 +44,7 @@ from typing import Any, Callable
 import mcp_stdio
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "1.0.0"}
+SERVER_INFO = {"name": "omada", "version": "2.0.0"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
 # Error codes of an expired or invalid access token: authenticate again.
@@ -65,11 +71,13 @@ def normalize_mac(value: Any) -> str:
 
 
 class OmadaClient:
-    """Minimal Open API client: client credentials token, GET requests only."""
+    """Minimal Open API client: client credentials token; methods other than
+    GET only when allow_write is set."""
 
     def __init__(self, url: str, client_id: str, client_secret: str, omada_id: str = "",
                  verify_ssl: bool = False, timeout: float = 30.0,
-                 opener: Callable[..., Any] | None = None) -> None:
+                 opener: Callable[..., Any] | None = None, allow_write: bool = False) -> None:
+        self.allow_write = allow_write
         if not re.match(r"^https?://", url):
             raise OmadaError("OMADA_URL must start with http:// or https://")
         self.base = url.rstrip("/")
@@ -160,10 +168,24 @@ class OmadaClient:
 
     def get(self, path: str, query: dict[str, Any] | None = None, version: str = "v1") -> Any:
         """GET an Open API path relative to /openapi/<version>/<omadacId>."""
+        return self.request("GET", path, query, version=version)
+
+    def request(self, method: str, path: str, query: dict[str, Any] | None = None,
+                body: Any = None, version: str = "v1") -> Any:
+        """Call an Open API path relative to /openapi/<version>/<omadacId>."""
+        method = method.upper()
+        if method not in ("GET", "POST", "PUT", "PATCH", "DELETE"):
+            raise OmadaError(f"unsupported method {method}")
+        if method != "GET" and not self.allow_write:
+            raise OmadaError(f"refused: {method} {path} (read-only server: allow changes in its settings)")
+        if version not in ("v1", "v2", "v3"):
+            raise OmadaError(f"unsupported Open API version {version!r}")
+        if not path.startswith("/") or ".." in path or "?" in path or "#" in path:
+            raise OmadaError(f"invalid path {path!r}: give a path like /sites/<siteId>/devices, query in 'query'")
         omada_id = self._ensure_omada_id()
         full = f"/openapi/{version}/{urllib.parse.quote(omada_id, safe='')}{path}"
         for attempt in range(2):
-            answer = self._http("GET", full, query, token=self._get_token(force=attempt > 0))
+            answer = self._http(method, full, query, body, token=self._get_token(force=attempt > 0))
             code = answer.get("errorCode")
             if code in AUTH_ERRORS and attempt == 0:
                 continue
@@ -264,8 +286,103 @@ TOOLS = [
      "inputSchema": _schema({"site": SITE_ARG,
                              "hours": {"type": "integer", "minimum": 1, "maximum": 720, "description": "How far back, default 24"},
                              "limit": LIMIT_ARG})},
+    {"name": "list_port_profiles", "title": "List switch port profiles",
+     "description": "Switch port profiles (LAN profiles) of a site, with their id, for set_switch_port.",
+     "inputSchema": _schema({"site": SITE_ARG})},
+    {"name": "api_get", "title": "Open API read",
+     "description": ("GET any Omada Open API path, for what the other tools do not cover. The path is relative to "
+                     "/openapi/<version>/<omadacId>, e.g. /sites/<siteId>/switches/<mac>, "
+                     "/sites/<siteId>/lan-networks, /sites/<siteId>/firewall/acls... Site ids come from list_sites. "
+                     "See the API documentation of the controller (Settings > Platform Integration > Open API)."),
+     "inputSchema": _schema({"path": {"type": "string", "description": "Path starting with /sites/... or /..."},
+                             "query": {"type": "object", "description": "Query parameters, e.g. {\"page\": 1, \"pageSize\": 100}"},
+                             "version": {"type": "string", "enum": ["v1", "v2", "v3"], "description": "Open API version, default v1"}},
+                            ["path"])},
 ]
 read_only(TOOLS)
+
+
+def _write(tool: dict[str, Any], destructive: bool, idempotent: bool = False) -> dict[str, Any]:
+    tool["annotations"] = {"title": tool["title"], "readOnlyHint": False, "destructiveHint": destructive,
+                           "idempotentHint": idempotent, "openWorldHint": False}
+    return tool
+
+
+CLIENT_ARGS = {"site": SITE_ARG, "mac": MAC_ARG}
+WRITE_TOOLS = [
+    _write({"name": "block_client", "title": "Block a client",
+            "description": "Block a client: it can no longer connect to the network until it is unblocked.",
+            "inputSchema": _schema(CLIENT_ARGS, ["mac"])}, destructive=True, idempotent=True),
+    _write({"name": "unblock_client", "title": "Unblock a client",
+            "description": "Unblock a client blocked before.",
+            "inputSchema": _schema(CLIENT_ARGS, ["mac"])}, destructive=False, idempotent=True),
+    _write({"name": "reconnect_client", "title": "Reconnect a client",
+            "description": "Disconnect a wireless client so that it connects again (useful when it is stuck on a far access point).",
+            "inputSchema": _schema(CLIENT_ARGS, ["mac"])}, destructive=False),
+    _write({"name": "rename_client", "title": "Rename a client",
+            "description": "Set the name the controller shows for a client.",
+            "inputSchema": _schema({**CLIENT_ARGS, "name": {"type": "string", "minLength": 1, "maxLength": 128}},
+                                   ["mac", "name"])}, destructive=False, idempotent=True),
+    _write({"name": "set_client_rate_limit", "title": "Limit a client's bandwidth",
+            "description": ("Limit the download and upload rate of a client, in Mbit/s (1 to 1024), or remove its "
+                            "limit (both values 0 or absent)."),
+            "inputSchema": _schema({**CLIENT_ARGS,
+                                    "download_mbps": {"type": "integer", "minimum": 0, "maximum": 1024,
+                                                      "description": "0 or absent: no limit"},
+                                    "upload_mbps": {"type": "integer", "minimum": 0, "maximum": 1024,
+                                                    "description": "0 or absent: no limit"}},
+                                   ["mac"])}, destructive=False, idempotent=True),
+    _write({"name": "reboot_device", "title": "Reboot a device",
+            "description": "Reboot an Omada device (gateway, switch or access point). Its clients lose the network for a few minutes.",
+            "inputSchema": _schema({"site": SITE_ARG, "mac": MAC_ARG}, ["mac"])}, destructive=True),
+    _write({"name": "locate_device", "title": "Locate a device",
+            "description": "Make the LED of a device blink to find it, or stop it.",
+            "inputSchema": _schema({"site": SITE_ARG, "mac": MAC_ARG,
+                                    "enable": {"type": "boolean", "description": "Default true"}}, ["mac"])},
+           destructive=False, idempotent=True),
+    _write({"name": "upgrade_device_firmware", "title": "Upgrade a device's firmware",
+            "description": ("Start the online firmware upgrade of a device to the latest version the controller "
+                            "offers (see 'needUpgrade' in list_devices). The device reboots during the upgrade."),
+            "inputSchema": _schema({"site": SITE_ARG, "mac": MAC_ARG}, ["mac"])}, destructive=True),
+    _write({"name": "set_site_leds", "title": "Device LEDs",
+            "description": "Turn the LEDs of the devices of a site on or off (site setting).",
+            "inputSchema": _schema({"site": SITE_ARG, "enable": {"type": "boolean"}}, ["enable"])},
+           destructive=False, idempotent=True),
+    _write({"name": "set_ssid_enabled", "title": "Turn a Wi-Fi network on or off",
+            "description": "Enable or disable an SSID of a site, by its name or id (see list_wifi_networks).",
+            "inputSchema": _schema({"site": SITE_ARG, "ssid": {"type": "string", "description": "SSID name or id"},
+                                    "enable": {"type": "boolean"}}, ["ssid", "enable"])},
+           destructive=True, idempotent=True),
+    _write({"name": "set_switch_port", "title": "Change a switch port",
+            "description": ("Change a port of an Omada switch: turn it on or off, turn its PoE on or off, rename it "
+                            "or give it a port profile (see list_port_profiles). Only the given settings change."),
+            "inputSchema": _schema({"site": SITE_ARG, "mac": {**MAC_ARG, "description": "MAC address of the switch"},
+                                    "port": {"type": "integer", "minimum": 1},
+                                    "enable": {"type": "boolean", "description": "Port on or off"},
+                                    "poe": {"type": "boolean", "description": "PoE on (802.3at/af) or off"},
+                                    "name": {"type": "string", "minLength": 1, "maxLength": 128},
+                                    "profile_id": {"type": "string", "description": "Port profile id"}},
+                                   ["mac", "port"])}, destructive=True, idempotent=True),
+    _write({"name": "power_cycle_poe", "title": "Power cycle PoE ports",
+            "description": "Cut and restore PoE power on ports of a switch, to restart what they power (camera, access point...).",
+            "inputSchema": _schema({"site": SITE_ARG, "mac": {**MAC_ARG, "description": "MAC address of the switch"},
+                                    "ports": {"type": "array", "items": {"type": "integer", "minimum": 1}, "minItems": 1}},
+                                   ["mac", "ports"])}, destructive=True),
+    _write({"name": "scan_rogue_aps", "title": "Scan for rogue access points",
+            "description": "Start a scan of the access points around the site; results come in the controller and its events.",
+            "inputSchema": _schema({"site": SITE_ARG})}, destructive=False),
+    _write({"name": "api_request", "title": "Open API change",
+            "description": ("Call any Omada Open API path with POST, PUT, PATCH or DELETE, for changes the other tools do not "
+                            "cover (firewall, networks, profiles, schedules...). The path is relative to "
+                            "/openapi/<version>/<omadacId>. Read the current value with api_get first and send the body "
+                            "the controller expects; see the API documentation of the controller."),
+            "inputSchema": _schema({"method": {"type": "string", "enum": ["POST", "PUT", "PATCH", "DELETE"]},
+                                    "path": {"type": "string", "description": "Path starting with /sites/... or /..."},
+                                    "body": {"type": ["object", "array"], "description": "JSON body"},
+                                    "query": {"type": "object"},
+                                    "version": {"type": "string", "enum": ["v1", "v2", "v3"], "description": "Default v1"}},
+                                   ["method", "path"])}, destructive=True),
+]
 
 def _limit(args: dict[str, Any], default: int = 200) -> int:
     try:
@@ -310,7 +427,7 @@ class Tools:
 
     def call(self, name: str, args: dict[str, Any]) -> Any:
         handler = getattr(self, "tool_" + name, None)
-        if handler is None or name not in {t["name"] for t in TOOLS}:
+        if handler is None or name not in {t["name"] for t in available_tools(self.client)}:
             raise OmadaError(f"unknown tool {name!r}")
         return handler(args)
 
@@ -415,6 +532,159 @@ class Tools:
     def tool_list_alerts(self, args: dict[str, Any]) -> Any:
         return self._logs({k: v for k, v in args.items() if k != "search"}, "alerts")
 
+    def tool_list_port_profiles(self, args: dict[str, Any]) -> Any:
+        return self.client.get_all(f"/sites/{self._site(args)}/lan-profiles")
+
+    def tool_api_get(self, args: dict[str, Any]) -> Any:
+        query = args.get("query") if isinstance(args.get("query"), dict) else None
+        return self.client.get(str(args.get("path") or ""), query, str(args.get("version") or "v1"))
+
+    # ---------------------------------------------------------------- writes
+
+    def _done(self, action: str, result: Any) -> dict[str, Any]:
+        out: dict[str, Any] = {"ok": True, "action": action}
+        if result not in (None, {}, []):
+            out["result"] = result
+        return out
+
+    def _client_path(self, args: dict[str, Any]) -> tuple[str, str]:
+        mac = normalize_mac(args.get("mac"))
+        return f"/sites/{self._site(args)}/clients/{mac}", mac
+
+    def tool_block_client(self, args: dict[str, Any]) -> Any:
+        path, mac = self._client_path(args)
+        return self._done(f"client {mac} blocked", self.client.request("POST", path + "/block"))
+
+    def tool_unblock_client(self, args: dict[str, Any]) -> Any:
+        path, mac = self._client_path(args)
+        return self._done(f"client {mac} unblocked", self.client.request("POST", path + "/unblock"))
+
+    def tool_reconnect_client(self, args: dict[str, Any]) -> Any:
+        path, mac = self._client_path(args)
+        return self._done(f"client {mac} reconnected", self.client.request("POST", path + "/reconnect"))
+
+    def tool_rename_client(self, args: dict[str, Any]) -> Any:
+        path, mac = self._client_path(args)
+        name = str(args.get("name") or "").strip()
+        if not 1 <= len(name) <= 128:
+            raise OmadaError("the name must have 1 to 128 characters")
+        return self._done(f"client {mac} renamed {name!r}", self.client.request("PATCH", path + "/name", body={"name": name}))
+
+    def tool_set_client_rate_limit(self, args: dict[str, Any]) -> Any:
+        path, mac = self._client_path(args)
+        down, up = int(args.get("download_mbps") or 0), int(args.get("upload_mbps") or 0)
+        if not (0 <= down <= 1024 and 0 <= up <= 1024):
+            raise OmadaError("rates go from 1 to 1024 Mbit/s (0: no limit)")
+        # Unit 2 is Mbit/s; a disabled direction still needs a value in range.
+        limit = {"downEnable": down > 0, "downLimit": down or 1, "downUnit": 2,
+                 "upEnable": up > 0, "upLimit": up or 1, "upUnit": 2}
+        result = self.client.request("PATCH", path + "/ratelimit", body={"mode": 0, "customRateLimit": limit})
+        action = f"client {mac}: no rate limit" if not (down or up) else \
+            f"client {mac} limited to {down or 'unlimited'} Mbit/s down, {up or 'unlimited'} Mbit/s up"
+        return self._done(action, result)
+
+    def _device_path(self, args: dict[str, Any]) -> tuple[str, str]:
+        mac = normalize_mac(args.get("mac"))
+        return f"/sites/{self._site(args)}/devices/{mac}", mac
+
+    def tool_reboot_device(self, args: dict[str, Any]) -> Any:
+        path, mac = self._device_path(args)
+        return self._done(f"device {mac} rebooting", self.client.request("POST", path + "/reboot"))
+
+    def tool_locate_device(self, args: dict[str, Any]) -> Any:
+        path, mac = self._device_path(args)
+        enable = args.get("enable", True) is not False
+        result = self.client.request("POST", path + "/locate", body={"locateEnable": enable})
+        return self._done(f"device {mac}: locate {'on' if enable else 'off'}", result)
+
+    def tool_upgrade_device_firmware(self, args: dict[str, Any]) -> Any:
+        path, mac = self._device_path(args)
+        return self._done(f"device {mac}: firmware upgrade started",
+                          self.client.request("POST", path + "/start-online-upgrade"))
+
+    def tool_set_site_leds(self, args: dict[str, Any]) -> Any:
+        if not isinstance(args.get("enable"), bool):
+            raise OmadaError("'enable' must be true or false")
+        site = self._site(args)
+        result = self.client.request("PUT", f"/sites/{site}/led", body={"enable": args["enable"]})
+        return self._done(f"LEDs {'on' if args['enable'] else 'off'}", result)
+
+    def tool_set_ssid_enabled(self, args: dict[str, Any]) -> Any:
+        if not isinstance(args.get("enable"), bool):
+            raise OmadaError("'enable' must be true or false")
+        wanted = str(args.get("ssid") or "").strip()
+        if not wanted:
+            raise OmadaError("give the SSID name or id")
+        found = []
+        for wlan in self.tool_list_wifi_networks(args):
+            for ssid in wlan.get("ssids") or []:
+                ids = {str(ssid.get("ssidId") or ssid.get("id") or "")}
+                if wanted in ids or wanted.lower() == str(ssid.get("name") or "").lower():
+                    found.append(ssid)
+        if not found:
+            raise OmadaError(f"no SSID {wanted!r} on this site (see list_wifi_networks)")
+        if len(found) > 1:
+            raise OmadaError(f"several SSIDs named {wanted!r} (one per WLAN group): give its id")
+        ssid_id = urllib.parse.quote(str(found[0].get("ssidId") or found[0].get("id")), safe="")
+        result = self.client.request("PATCH", f"/sites/{self._site(args)}/wireless-network/ssids/{ssid_id}/enable",
+                                     body={"ssidEnable": args["enable"]})
+        return self._done(f"SSID {found[0].get('name')} {'enabled' if args['enable'] else 'disabled'}", result)
+
+    def _switch(self, args: dict[str, Any]) -> tuple[str, str]:
+        mac = normalize_mac(args.get("mac"))
+        return f"/sites/{self._site(args)}/switches/{mac}", mac
+
+    def tool_set_switch_port(self, args: dict[str, Any]) -> Any:
+        path, mac = self._switch(args)
+        port = int(args.get("port") or 0)
+        if port < 1:
+            raise OmadaError("give the port number")
+        changes = []
+        if "name" in args:
+            changes.append(("name", {"name": str(args["name"]).strip()}))
+        if "profile_id" in args:
+            changes.append(("profile", {"profileId": str(args["profile_id"])}))
+        if "poe" in args:
+            changes.append(("poe-mode", {"poeMode": 1 if args["poe"] else 0}))
+        if "enable" in args:
+            changes.append(("status", {"status": 1 if args["enable"] else 0}))
+        if not changes:
+            raise OmadaError("nothing to change: give enable, poe, name or profile_id")
+        done = []
+        for kind, body in changes:
+            try:
+                self.client.request("PUT", f"{path}/ports/{port}/{kind}", body=body)
+            except OmadaError as exc:
+                raise OmadaError(f"port {port} of {mac}: {kind} not changed: {exc}"
+                                 + (f" (already changed: {', '.join(done)})" if done else "")) from None
+            done.append(kind)
+        return self._done(f"port {port} of switch {mac}: {', '.join(done)} changed", None)
+
+    def tool_power_cycle_poe(self, args: dict[str, Any]) -> Any:
+        path, mac = self._switch(args)
+        ports = [int(p) for p in args.get("ports") or [] if int(p) >= 1]
+        if not ports:
+            raise OmadaError("give the ports to power cycle")
+        result = self.client.request("POST", f"{path}/multi-ports/poe-recovery", body={"ports": ports})
+        return self._done(f"PoE power cycled on ports {ports} of switch {mac}", result)
+
+    def tool_scan_rogue_aps(self, args: dict[str, Any]) -> Any:
+        return self._done("rogue access point scan started",
+                          self.client.request("POST", f"/sites/{self._site(args)}/cmd/rogueaps/scan"))
+
+    def tool_api_request(self, args: dict[str, Any]) -> Any:
+        method = str(args.get("method") or "").upper()
+        if method not in ("POST", "PUT", "PATCH", "DELETE"):
+            raise OmadaError("method must be POST, PUT, PATCH or DELETE (reads go through api_get)")
+        query = args.get("query") if isinstance(args.get("query"), dict) else None
+        result = self.client.request(method, str(args.get("path") or ""), query, args.get("body"),
+                                     str(args.get("version") or "v1"))
+        return self._done(f"{method} {args.get('path')}", result)
+
+
+def available_tools(client: OmadaClient) -> list[dict[str, Any]]:
+    return TOOLS + (WRITE_TOOLS if client.allow_write else [])
+
 
 def normalize_mac_safe(value: Any) -> str:
     try:
@@ -427,10 +697,15 @@ def normalize_mac_safe(value: Any) -> str:
 
 INSTRUCTIONS = ("Read-only access to a TP-Link Omada network: sites, devices, "
                 "clients, WAN, Wi-Fi networks, events and alerts.")
+INSTRUCTIONS_WRITE = ("Access to a TP-Link Omada network: sites, devices, clients, WAN, Wi-Fi networks, "
+                      "events and alerts, and changes: block or reconnect clients, reboot devices, switch "
+                      "ports and PoE, SSIDs, LEDs, firmware, any Open API endpoint. Changes apply at once "
+                      "to the live network: confirm with the user before one that cuts access.")
 
 
 def Server(tools: Tools) -> mcp_stdio.Server:  # noqa: N802 (kept as a factory for the tests)
-    return mcp_stdio.Server(TOOLS, tools.call, SERVER_INFO, INSTRUCTIONS, "omada")
+    text = INSTRUCTIONS_WRITE if tools.client.allow_write else INSTRUCTIONS
+    return mcp_stdio.Server(available_tools(tools.client), tools.call, SERVER_INFO, text, "omada")
 
 
 def main() -> int:
@@ -444,11 +719,12 @@ def main() -> int:
         client = OmadaClient(
             env["OMADA_URL"].strip(), env["OMADA_CLIENT_ID"].strip(), env["OMADA_CLIENT_SECRET"].strip(),
             env.get("OMADA_ID", ""), env.get("OMADA_VERIFY_SSL", "").strip().lower() == "true", timeout,
+            allow_write=env.get("OMADA_ALLOW_WRITE", "").strip().lower() == "true",
         )
     except (OmadaError, ValueError) as exc:
         log(str(exc))
         return 2
-    log(f"ready, controller {client.base} (read-only)")
+    log(f"ready, controller {client.base} ({'read and write' if client.allow_write else 'read-only'})")
     Server(Tools(client, env.get("OMADA_SITE", "").strip())).serve()
     return 0
 

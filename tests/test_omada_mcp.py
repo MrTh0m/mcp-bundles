@@ -1,8 +1,9 @@
-"""Tests for gateway/servers/omada_mcp.py against a fake Omada controller.
+"""Tests for the Omada server against a fake Omada controller.
 
 The fake controller speaks the subset of the Open API the server uses:
 /api/info, the client credentials token, sites, devices, clients, WAN,
-WLANs, events and alerts, with pagination and token expiry.
+WLANs, events and alerts, with pagination and token expiry; it records the
+changes (POST, PUT, PATCH, DELETE) it receives.
 """
 
 import json
@@ -42,6 +43,7 @@ class FakeController:
         self.token_requests = 0
         self.expire_next = False
         self.seen = []
+        self.writes = []
         handler = self._handler()
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
@@ -67,8 +69,11 @@ class FakeController:
 
             def do_POST(self):
                 url = urlparse(self.path)
-                body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                length = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(length)) if length else None
                 query = parse_qs(url.query)
+                if url.path.startswith("/openapi/v"):
+                    return self._write("POST", url, body)
                 if url.path == "/openapi/authorize/token" and query.get("grant_type") == ["client_credentials"]:
                     fake.token_requests += 1
                     if body != {"omadacId": OID, "client_id": "cid", "client_secret": "secret"}:
@@ -77,6 +82,29 @@ class FakeController:
                     fake.tokens.add(token)
                     return self._send({"errorCode": 0, "result": {"accessToken": token, "expiresIn": 7200}})
                 self._send({"errorCode": -1, "msg": "not found"})
+
+            def _write(self, method, url, body):
+                if self.headers.get("Authorization", "").removeprefix("AccessToken=") not in fake.tokens:
+                    return self._send({"errorCode": -44112, "msg": "The access token has expired."})
+                path = url.path.removeprefix(f"/openapi/v1/{OID}")
+                fake.writes.append((method, path, body))
+                if path.endswith("/fail"):
+                    return self._send({"errorCode": -1001, "msg": "Invalid request parameters."})
+                return self._send({"errorCode": 0, "msg": "Success."})
+
+            def _other(self, method):
+                length = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(length)) if length else None
+                return self._write(method, urlparse(self.path), body)
+
+            def do_PUT(self):
+                self._other("PUT")
+
+            def do_PATCH(self):
+                self._other("PATCH")
+
+            def do_DELETE(self):
+                self._other("DELETE")
 
             def do_GET(self):
                 url = urlparse(self.path)
@@ -101,7 +129,9 @@ class FakeController:
                     f"{s}/logs/events": [{"msg": "event", "time": 1}],
                     f"{s}/logs/alerts": [{"msg": "alert", "time": 2}],
                     f"{s}/wireless-network/wlans/w1/ssids": [
-                        {"name": "Maison", "security": 3, "pskSetting": {"securityKey": "supersecret"}}],
+                        {"ssidId": "s1", "name": "Maison", "security": 3, "pskSetting": {"securityKey": "supersecret"}},
+                        {"ssidId": "s2", "name": "Invités", "security": 3}],
+                    f"{s}/lan-profiles": [{"id": "p1", "name": "All"}],
                 }
                 if path in routes:
                     rows = routes[path]
@@ -130,7 +160,8 @@ def controller():
 
 
 def tools_for(fake, **kwargs):
-    client = om.OmadaClient(fake.url, "cid", "secret", kwargs.pop("omada_id", ""))
+    client = om.OmadaClient(fake.url, "cid", "secret", kwargs.pop("omada_id", ""),
+                            allow_write=kwargs.pop("allow_write", False))
     return om.Tools(client, kwargs.pop("site", ""))
 
 
@@ -228,15 +259,90 @@ def test_invalid_mac_and_unknown_tool(controller):
     assert not any(".." in p for p, _ in controller.seen)
 
 
-def test_tools_are_all_read_only():
-    names = {t["name"] for t in om.TOOLS}
-    assert len(names) == len(om.TOOLS)
+def test_tool_lists_and_annotations():
+    names = [t["name"] for t in om.TOOLS + om.WRITE_TOOLS]
+    assert len(names) == len(set(names))
     for tool in om.TOOLS:
         assert tool["annotations"]["readOnlyHint"] is True
         assert hasattr(om.Tools, "tool_" + tool["name"])
-    # Only GET requests reach the Open API, apart from the token request.
-    source = SERVER.read_text()
-    assert source.count('"POST"') == 1 and '"PUT"' not in source and '"DELETE"' not in source
+    for tool in om.WRITE_TOOLS:
+        assert tool["annotations"]["readOnlyHint"] is False
+        assert hasattr(om.Tools, "tool_" + tool["name"])
+    assert {t["name"] for t in om.WRITE_TOOLS} >= {"block_client", "reboot_device", "set_switch_port", "api_request"}
+
+
+def test_read_only_server_refuses_every_change(controller):
+    tools = om.Server(tools_for(controller)).tools
+    assert not {t["name"] for t in tools} & {t["name"] for t in om.WRITE_TOOLS}
+    error, text = call(controller, "block_client", {"mac": "BB-BB-BB-BB-BB-01"})
+    assert error and "unknown tool" in text
+    # Even a direct call on the client is refused before reaching the controller.
+    client = om.OmadaClient(controller.url, "cid", "secret")
+    with pytest.raises(om.OmadaError, match="read-only"):
+        client.request("POST", f"/sites/{SITE}/clients/BB-BB-BB-BB-BB-01/block")
+    assert controller.writes == []
+
+
+def test_write_tools(controller):
+    def ok(name, args):
+        error, result = call(controller, name, args, allow_write=True)
+        assert not error, result
+        return result
+
+    c, d, sw = "BB-BB-BB-BB-BB-01", "AA-AA-AA-AA-AA-03", "AA-AA-AA-AA-AA-02"
+    ok("block_client", {"mac": "bb:bb:bb:bb:bb:01"})
+    ok("unblock_client", {"mac": c})
+    ok("reconnect_client", {"mac": c})
+    ok("rename_client", {"mac": c, "name": "Télé"})
+    ok("set_client_rate_limit", {"mac": c, "download_mbps": 50})
+    ok("set_client_rate_limit", {"mac": c})
+    ok("reboot_device", {"mac": d})
+    ok("locate_device", {"mac": d, "enable": False})
+    ok("upgrade_device_firmware", {"mac": d})
+    ok("set_site_leds", {"enable": False})
+    assert "disabled" in ok("set_ssid_enabled", {"ssid": "invités", "enable": False})["action"]
+    ok("set_switch_port", {"mac": sw, "port": 5, "poe": False, "name": "Caméra"})
+    ok("power_cycle_poe", {"mac": sw, "ports": [5, 6]})
+    ok("scan_rogue_aps", {})
+    ok("api_request", {"method": "DELETE", "path": f"/sites/{SITE}/reboot-schedules/r1"})
+    p = f"/sites/{SITE}"
+    assert controller.writes == [
+        ("POST", f"{p}/clients/{c}/block", None),
+        ("POST", f"{p}/clients/{c}/unblock", None),
+        ("POST", f"{p}/clients/{c}/reconnect", None),
+        ("PATCH", f"{p}/clients/{c}/name", {"name": "Télé"}),
+        ("PATCH", f"{p}/clients/{c}/ratelimit", {"mode": 0, "customRateLimit": {
+            "downEnable": True, "downLimit": 50, "downUnit": 2, "upEnable": False, "upLimit": 1, "upUnit": 2}}),
+        ("PATCH", f"{p}/clients/{c}/ratelimit", {"mode": 0, "customRateLimit": {
+            "downEnable": False, "downLimit": 1, "downUnit": 2, "upEnable": False, "upLimit": 1, "upUnit": 2}}),
+        ("POST", f"{p}/devices/{d}/reboot", None),
+        ("POST", f"{p}/devices/{d}/locate", {"locateEnable": False}),
+        ("POST", f"{p}/devices/{d}/start-online-upgrade", None),
+        ("PUT", f"{p}/led", {"enable": False}),
+        ("PATCH", f"{p}/wireless-network/ssids/s2/enable", {"ssidEnable": False}),
+        ("PUT", f"{p}/switches/{sw}/ports/5/name", {"name": "Caméra"}),
+        ("PUT", f"{p}/switches/{sw}/ports/5/poe-mode", {"poeMode": 0}),
+        ("POST", f"{p}/switches/{sw}/multi-ports/poe-recovery", {"ports": [5, 6]}),
+        ("POST", f"{p}/cmd/rogueaps/scan", None),
+        ("DELETE", f"{p}/reboot-schedules/r1", None),
+    ]
+
+
+def test_write_errors_and_generic_calls(controller):
+    error, text = call(controller, "api_request", {"method": "POST", "path": "/sites/x/fail"}, allow_write=True)
+    assert error and "Invalid request parameters" in text
+    error, text = call(controller, "api_request", {"method": "GET", "path": "/sites"}, allow_write=True)
+    assert error and "api_get" in text
+    error, text = call(controller, "api_request", {"method": "POST", "path": "/../authorize/token"}, allow_write=True)
+    assert error and "invalid path" in text
+    error, text = call(controller, "set_switch_port", {"mac": "AA-AA-AA-AA-AA-02", "port": 1}, allow_write=True)
+    assert error and "nothing to change" in text
+    error, text = call(controller, "set_ssid_enabled", {"ssid": "nope", "enable": True}, allow_write=True)
+    assert error and "no SSID" in text
+    error, result = call(controller, "api_get", {"path": f"/sites/{SITE}/lan-profiles", "query": {"page": 1, "pageSize": 10}})
+    assert not error and result["data"][0]["id"] == "p1"
+    error, result = call(controller, "list_port_profiles", {})
+    assert not error and result[0]["name"] == "All"
 
 
 def test_stdio_end_to_end(controller):

@@ -7,7 +7,7 @@ code and a `manifest.json` that says how to run it and what to ask the user.
 
 | Bundle | What it does | Writes |
 |---|---|---|
-| [TP-Link Omada](bundles/omada) | Omada SDN controller through its official Open API: sites, devices, clients, WAN, Wi-Fi networks, events, alerts | none |
+| [TP-Link Omada](bundles/omada) | Omada SDN controller through its official Open API: sites, devices, clients, WAN, Wi-Fi networks, events, alerts; clients, devices, switch ports and PoE, SSIDs, LEDs, firmware, any Open API endpoint | optional, off by default |
 | [Freebox](bundles/freebox) | Freebox OS: connection, box state, history, network devices, Wi-Fi, guest access, DHCP, port forwarding, parental control, switch ports, call log | optional, off by default |
 
 The catalog also lists servers that are not bundles, described by a

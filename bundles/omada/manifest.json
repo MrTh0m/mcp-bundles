@@ -3,9 +3,9 @@
   "manifest_version": "0.3",
   "name": "omada",
   "display_name": "TP-Link Omada",
-  "version": "1.0.0",
-  "description": "Read-only access to a TP-Link Omada SDN controller: sites, devices, clients, WAN, Wi-Fi networks, events and alerts.",
-  "long_description": "Uses the official Omada Open API with an application created on the controller (Settings > Platform Integration > Open API, Client mode, read-only role). Only reads: no tool changes the network and no tool calls an arbitrary endpoint. Wi-Fi passwords and other secrets are hidden from the answers. Python standard library only.",
+  "version": "2.0.0",
+  "description": "TP-Link Omada SDN controller: sites, devices, clients, WAN, Wi-Fi networks, events and alerts; changes optional.",
+  "long_description": "Uses the official Omada Open API with an application created on the controller (Settings > Platform Integration > Open API, Client mode). Reads by default. With 'Allow changes' it can also block, reconnect, rename or limit clients, reboot, locate or upgrade devices, turn switch ports and PoE on or off, power cycle PoE, turn SSIDs and LEDs on or off, scan for rogue access points, and call any other Open API endpoint. The role of the Open API application is the other limit: Viewer for reading only, Administrator for changes. Wi-Fi passwords and other secrets are hidden from the answers. Python standard library only.",
   "author": {
     "name": "MrTh0m",
     "url": "https://github.com/MrTh0m"
@@ -51,7 +51,8 @@
         "OMADA_CLIENT_SECRET": "${user_config.client_secret}",
         "OMADA_ID": "${user_config.omada_id}",
         "OMADA_SITE": "${user_config.site}",
-        "OMADA_VERIFY_SSL": "${user_config.verify_ssl}"
+        "OMADA_VERIFY_SSL": "${user_config.verify_ssl}",
+        "OMADA_ALLOW_WRITE": "${user_config.allow_write}"
       }
     }
   },
@@ -66,7 +67,7 @@
       "type": "string",
       "title": "Client ID",
       "required": true,
-      "description": "Of an Open API application in Client mode with a read-only (Viewer) role."
+      "description": "Of an Open API application in Client mode. Role Viewer to only read; Administrator (or a role with the matching rights) to allow changes."
     },
     "client_secret": {
       "type": "string",
@@ -95,12 +96,19 @@
       "required": false,
       "default": false,
       "description": "Leave off when the controller uses a self-signed certificate."
+    },
+    "allow_write": {
+      "type": "boolean",
+      "title": "Allow changes",
+      "required": false,
+      "default": false,
+      "description": "Block or reconnect clients, reboot or upgrade devices, switch ports and PoE, SSIDs, LEDs, and any Open API endpoint. Changes apply at once to the live network."
     }
   },
   "_meta": {
     "io.github.mrth0m.mcp-bundles": {
-      "summary": "Read-only access to a TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events",
-      "summary_fr": "Lecture d'un contrôleur TP-Link Omada : équipements, clients, WAN, Wi-Fi, événements"
+      "summary": "TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events; changes optional",
+      "summary_fr": "Contrôleur TP-Link Omada : équipements, clients, WAN, Wi-Fi, événements ; modifications en option"
     }
   }
 }

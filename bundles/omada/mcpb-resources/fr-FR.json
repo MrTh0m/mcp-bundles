@@ -1,6 +1,6 @@
 {
   "display_name": "TP-Link Omada",
-  "description": "Accès en lecture seule à un contrôleur Omada SDN : sites, équipements, clients, WAN, réseaux Wi-Fi, événements et alertes.",
+  "description": "Contrôleur TP-Link Omada SDN : sites, équipements, clients, WAN, réseaux Wi-Fi, événements et alertes ; modifications en option.",
   "user_config": {
     "url": {
       "title": "Adresse d'accès à l'interface",
@@ -8,7 +8,7 @@
     },
     "client_id": {
       "title": "Client ID",
-      "description": "D'une application Open API en mode Client avec un rôle en lecture seule (Viewer)."
+      "description": "D'une application Open API en mode Client. Rôle Viewer pour la lecture seule ; Administrateur (ou un rôle avec les droits correspondants) pour autoriser les modifications."
     },
     "client_secret": {
       "title": "Client Secret",
@@ -25,6 +25,10 @@
     "verify_ssl": {
       "title": "Vérifier le certificat du contrôleur",
       "description": "Laissez décoché si le contrôleur utilise un certificat auto-signé."
+    },
+    "allow_write": {
+      "title": "Autoriser les modifications",
+      "description": "Bloquer ou reconnecter des clients, redémarrer ou mettre à jour des équipements, ports de switch et PoE, SSID, LED, et tout point d'accès de l'Open API. Les modifications s'appliquent tout de suite au réseau."
     }
   }
 }
