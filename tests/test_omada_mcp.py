@@ -256,6 +256,7 @@ def test_coverage_is_never_complete_when_a_limit_stops_the_reading(controller):
     coverage = result["coverage"]
     assert not error and len(result["entries"]) == 50
     assert coverage["complete"] is False and coverage["stopped"] == "limit" and "limit" in coverage["note"]
+    assert coverage["oldest"] == result["entries"][-1]["at"] and coverage["scanned"] == 50
     # The limit reached exactly on the last matching line: everything was read.
     error, result = call(controller, "list_events", {"hours": 168, "exclude": ["DHCP"], "limit": 3})
     assert [e["id"] for e in result["entries"]] == ["r1", "r2", "r3"]

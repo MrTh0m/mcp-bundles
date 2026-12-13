@@ -45,7 +45,7 @@ from typing import Any, Callable
 import mcp_stdio
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "3.1.1"}
+SERVER_INFO = {"name": "omada", "version": "3.1.2"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
 # Logs: how many lines a call may read at most (pages of PAGE_SIZE).
@@ -644,9 +644,12 @@ class Tools:
                 entries.append(log_entry(row))
                 if len(entries) >= limit:
                     # Full: the period is covered only if nothing else matches.
+                    last_time = row.get("time") if isinstance(row, dict) else None
                     for _row, more in scan:
                         if more:
-                            self.scan_state["scanned"] -= 1  # that line was not given
+                            # That line was not given: coverage ends at the last line given.
+                            self.scan_state["scanned"] -= 1
+                            self.scan_state["oldest"] = last_time
                             self.scan_state["stopped"] = "limit"
                             break
                     break
