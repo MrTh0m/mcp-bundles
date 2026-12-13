@@ -32,6 +32,18 @@ DEVICES = [
     {"mac": "AA-AA-AA-AA-AA-02", "name": "Switch", "type": "switch", "status": 1},
     {"mac": "AA-AA-AA-AA-AA-03", "name": "AP salon", "type": "ap", "status": 1, "ip": ""},
 ]
+# Newest first, like the controller: DHCP noise around a few rare events.
+EVENTS = []
+for i in range(320):
+    EVENTS.append({"id": f"e{i}", "key": "EVENT_DHCP_ASSIGN", "module": "Device", "time": 1_797_164_000_000 - i * 60_000,
+                   "content": f"DHCP Server allocated IP address 192.168.0.{i % 50} for the client[MAC: aa-bb-cc-dd-ee-{i % 99:02d}].\r"})
+EVENTS.insert(40, {"id": "r1", "key": "EVENT_AP_DISCONNECTED", "module": "Device", "time": 1_797_161_590_000,
+                   "content": "[AP:AP salon] was disconnected."})
+EVENTS.insert(200, {"id": "r2", "key": "EVENT_SITE_CONFIG_CHANGED", "module": "System", "time": 1_797_152_000_000,
+                    "content": "admin changed the WLAN settings."})
+EVENTS.insert(300, {"id": "r3", "module": "Device", "time": 1_797_146_000_000,
+                    "content": "WAN1 of [Gateway] link is down."})
+
 CLIENTS = [{"mac": f"BB-BB-BB-BB-BB-{i:02X}", "name": f"client{i}", "ip": f"192.168.0.{i}",
             "wireless": i % 2 == 0} for i in range(1, 151)]
 
@@ -126,7 +138,7 @@ class FakeController:
                     "/sites": fake.sites,
                     f"{s}/devices": DEVICES,
                     f"{s}/clients": CLIENTS,
-                    f"{s}/logs/events": [{"msg": "event", "time": 1}],
+                    f"{s}/logs/events": EVENTS,
                     f"{s}/logs/alerts": [{"msg": "alert", "time": 2}],
                     f"{s}/wireless-network/wlans/w1/ssids": [
                         {"ssidId": "s1", "name": "Maison", "security": 3, "pskSetting": {"securityKey": "supersecret"}},
@@ -211,20 +223,46 @@ def test_device_type_filter_and_details(controller):
 def test_wan_events_alerts_overview(controller):
     _, wan = call(controller, "get_wan_status")
     assert wan[0]["wan"][0]["name"] == "WAN1"
-    _, events = call(controller, "list_events", {"hours": 2})
-    assert events[0]["msg"] == "event"
+    _, events = call(controller, "list_events", {"hours": 2, "limit": 5})
+    assert len(events["entries"]) == 5 and events["entries"][0]["type"] == "EVENT_DHCP_ASSIGN"
+    assert "key" not in events["entries"][0] and events["entries"][0]["at"]
     query = next(q for p, q in controller.seen if p.endswith("/logs/events"))
     assert int(query["filters.timeEnd"]) - int(query["filters.timeStart"]) == 2 * 3600 * 1000  # milliseconds
     error, alerts = call(controller, "list_alerts", {"module": "Device", "resolved": False})
-    assert not error and alerts[0]["msg"] == "alert"
+    assert not error and alerts["entries"][0]["msg"] == "alert"
     query = [q for p, q in controller.seen if p.endswith("/logs/alerts")][-1]
     assert query["filters.module"] == "Device" and query["filters.resolved"] == "false"
-    _, found = call(controller, "list_events", {"search": "EVENT"})
-    assert len(found) == 1
+    _, found = call(controller, "list_events", {"search": "salon"})
+    assert [e["id"] for e in found["entries"]] == ["r1"] and found["coverage"]["complete"] is True
     _, overview = call(controller, "get_site_overview")
     assert overview["overview"]["totalDeviceNum"] == 3 and overview["wifi"]["totalSsids"] == 2
     query = [q for p, q in controller.seen if p.endswith("/wifi-summary")][-1]
     assert int(query["end"]) - int(query["start"]) == 86400  # seconds
+
+
+def test_events_without_the_noise(controller):
+    error, result = call(controller, "list_events", {"hours": 168, "exclude": ["DHCP"], "limit": 50})
+    assert not error and [e["id"] for e in result["entries"]] == ["r1", "r2", "r3"]
+    assert result["coverage"] == {"hours": 168, "scanned": 323, "complete": True,
+                                  "oldest": result["coverage"]["oldest"]}
+    error, result = call(controller, "list_events", {"exclude": "dhcp", "max_scan": 100})
+    assert not error and [e["id"] for e in result["entries"]] == ["r1"]
+    assert result["coverage"]["complete"] is False and "max_scan" in result["coverage"]["note"]
+
+
+def test_event_summary(controller):
+    error, result = call(controller, "summarize_events", {"hours": 168})
+    assert not error and result["total"] == 323
+    kinds = result["kinds"]
+    assert kinds[0]["kind"] == "EVENT_DHCP_ASSIGN" and kinds[0]["count"] == 320
+    assert kinds[0]["first"] < kinds[0]["last"] and "DHCP Server" in kinds[0]["example"]
+    # Without a type, a line is grouped by its text with addresses and numbers taken out.
+    assert any(k["kind"] == "WAN# of [Gateway] link is down." for k in kinds)
+    assert sorted(e["id"] for e in result["rare"]) == ["r1", "r2", "r3"]
+    error, result = call(controller, "summarize_events", {"hours": 168, "rare_max": 0})
+    assert not error and "rare" not in result  # empty lists are left out
+    error, result = call(controller, "summarize_alerts", {})
+    assert not error and result["total"] == 1
 
 
 def test_http_errors_are_described(controller):

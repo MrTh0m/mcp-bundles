@@ -45,9 +45,11 @@ from typing import Any, Callable
 import mcp_stdio
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "3.0.1"}
+SERVER_INFO = {"name": "omada", "version": "3.1.0"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
+# Logs: how many lines a call may read at most (pages of PAGE_SIZE).
+SCAN_DEFAULT, SCAN_MAX = 5000, 20000
 # Error codes of an expired or invalid access token: authenticate again.
 AUTH_ERRORS = {-44106, -44111, -44112, -44113, -44114, -44116}
 MAC_RE = re.compile(r"^[0-9A-Fa-f]{2}([-:]?[0-9A-Fa-f]{2}){5}$")
@@ -208,6 +210,21 @@ class OmadaClient:
             return answer.get("result")
         raise OmadaError(f"{path}: access token refused")
 
+    def pages(self, path: str, query: dict[str, Any] | None = None):
+        """Every item of a paginated list, page after page, read lazily."""
+        page = 1
+        while True:
+            result = self.get(path, {**(query or {}), "page": page, "pageSize": PAGE_SIZE})
+            if isinstance(result, list):  # some versions return a plain list
+                yield from result
+                return
+            data = (result or {}).get("data") or []
+            yield from data
+            total = (result or {}).get("totalRows")
+            if not data or (total is not None and page * PAGE_SIZE >= int(total)):
+                return
+            page += 1
+
     def get_all(self, path: str, query: dict[str, Any] | None = None, limit: int = MAX_ITEMS) -> list[Any]:
         """Read every page of a paginated list, up to limit items."""
         items: list[Any] = []
@@ -254,6 +271,20 @@ class OmadaClient:
 SITE_ARG = {"type": "string", "description": "Site name or id. Optional when the controller has one site or a default site is set."}
 MAC_ARG = {"type": "string", "description": "MAC address, e.g. AA-BB-CC-DD-EE-FF"}
 MODULE_ARG = {"type": "string", "enum": ["System", "Device", "Client"], "description": "Only this kind of event"}
+LOG_ARGS = {
+    "site": SITE_ARG,
+    "hours": {"type": "integer", "minimum": 1, "maximum": 720, "description": "How far back, default 24"},
+    "module": MODULE_ARG,
+    "search": {"type": ["array", "string"], "items": {"type": "string"},
+               "description": "Keep only the lines holding all these texts (client, device, IP...)"},
+    "exclude": {"type": ["array", "string"], "items": {"type": "string"},
+                "description": "Skip the lines holding any of these texts, e.g. [\"DHCP\"]"},
+    "max_scan": {"type": "integer", "minimum": PAGE_SIZE, "maximum": SCAN_MAX,
+                 "description": f"Most lines read from the controller, newest first (default {SCAN_DEFAULT})"},
+}
+RESOLVED_ARG = {"type": "boolean", "description": "Only resolved (true) or unresolved (false) alerts"}
+RARE_ARG = {"type": "integer", "minimum": 0, "maximum": 100,
+            "description": "Kinds seen this many times or fewer are given in full (default 5)"}
 LIMIT_ARG = {"type": "integer", "minimum": 1, "maximum": MAX_ITEMS, "description": "Maximum number of items (default 200)"}
 
 
@@ -291,20 +322,23 @@ TOOLS = [
      "description": "WLAN groups of a site and their SSIDs (band, security, VLAN, enabled). Passwords are never returned.",
      "inputSchema": _schema({"site": SITE_ARG})},
     {"name": "list_events", "title": "List events",
-     "description": "Recent events of a site (connections, disconnections, configuration changes...), newest first.",
-     "inputSchema": _schema({"site": SITE_ARG,
-                             "hours": {"type": "integer", "minimum": 1, "maximum": 720, "description": "How far back, default 24"},
-                             "module": MODULE_ARG,
-                             "search": {"type": "string", "description": "Text to look for (client, device, IP...)"},
-                             "limit": LIMIT_ARG})},
+     "description": ("Events of a site (connections, disconnections, configuration changes...), newest first, with "
+                     "their type. Busy networks log many DHCP lines: use exclude (e.g. [\"DHCP\"]) to skip them, "
+                     "or summarize_events for an overview of a long period. 'coverage' says how far back the "
+                     "lines read go."),
+     "inputSchema": _schema({**LOG_ARGS, "limit": LIMIT_ARG})},
+    {"name": "summarize_events", "title": "Summarize events",
+     "description": ("Overview of the events of a period: how many of each kind (type, or the text with addresses "
+                     "and numbers taken out), with first and last time and an example, most frequent first; the "
+                     "lines of the rare kinds (rare_max or fewer, e.g. a device disconnection, a configuration "
+                     "change, a WAN change) are given in full. Start a monitoring check here."),
+     "inputSchema": _schema({**LOG_ARGS, "rare_max": RARE_ARG})},
     {"name": "list_alerts", "title": "List alerts",
-     "description": "Recent alerts of a site (device offline, attacks, failures...), newest first.",
-     "inputSchema": _schema({"site": SITE_ARG,
-                             "hours": {"type": "integer", "minimum": 1, "maximum": 720, "description": "How far back, default 24"},
-                             "module": MODULE_ARG,
-                             "resolved": {"type": "boolean", "description": "Only resolved (true) or unresolved (false) alerts"},
-                             "search": {"type": "string", "description": "Text to look for (client, device, IP...)"},
-                             "limit": LIMIT_ARG})},
+     "description": "Alerts of a site (device offline, attacks, failures...), newest first, with their type.",
+     "inputSchema": _schema({**LOG_ARGS, "resolved": RESOLVED_ARG, "limit": LIMIT_ARG})},
+    {"name": "summarize_alerts", "title": "Summarize alerts",
+     "description": "Overview of the alerts of a period, by kind, with the rare ones in full (see summarize_events).",
+     "inputSchema": _schema({**LOG_ARGS, "resolved": RESOLVED_ARG, "rare_max": RARE_ARG})},
     {"name": "list_port_profiles", "title": "List switch port profiles",
      "description": "Switch port profiles (LAN profiles) of a site, with their id, for set_switch_port.",
      "inputSchema": _schema({"site": SITE_ARG})},
@@ -382,6 +416,42 @@ WRITE_TOOLS = [
             "description": "Start a scan of the access points around the site; results come in the controller and its events.",
             "inputSchema": _schema({"site": SITE_ARG})}, destructive=False),
 ]
+
+_MAC = re.compile(r"\b[0-9A-Fa-f]{2}([-:][0-9A-Fa-f]{2}){5}\b")
+_IP = re.compile(r"\b\d{1,3}(\.\d{1,3}){3}\b")
+_NUM = re.compile(r"\d+")
+
+
+def log_entry(row: Any) -> Any:
+    """A log line for the answer: its event type under 'type' (the Open API
+    calls it 'key', which the secret filter would hide), and a readable time."""
+    if not isinstance(row, dict):
+        return row
+    out = {k: v for k, v in row.items() if k != "key"}
+    if row.get("key") is not None:
+        out["type"] = row["key"]
+    if isinstance(out.get("content"), str):
+        out["content"] = out["content"].strip()
+    if isinstance(row.get("time"), (int, float)):
+        out["at"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(row["time"] / 1000))
+    return out
+
+
+def log_kind(row: dict[str, Any]) -> str:
+    """The kind of a log line: its event type, else its text with the
+    addresses and numbers taken out, so that similar lines group together."""
+    if row.get("key"):
+        return str(row["key"])
+    text = str(row.get("content") or row.get("msg") or "").strip()
+    return _NUM.sub("#", _IP.sub("<ip>", _MAC.sub("<mac>", text)))[:160]
+
+
+def _words(value: Any) -> list[str]:
+    if value is None:
+        return []
+    items = value if isinstance(value, list) else [value]
+    return [str(v).strip().lower() for v in items if str(v).strip()]
+
 
 def _limit(args: dict[str, Any], default: int = 200) -> int:
     try:
@@ -519,7 +589,9 @@ class Tools:
             out.append(entry)
         return out
 
-    def _logs(self, args: dict[str, Any], kind: str) -> Any:
+    def _scan(self, args: dict[str, Any], kind: str):
+        """Read the log of the period newest first, keeping the lines that
+        match search / exclude; yields (raw line, kept), stops at max_scan."""
         end = int(time.time() * 1000)
         start = end - _hours(args) * 3600 * 1000
         # Times in milliseconds; the Open API names them timeStart / timeEnd.
@@ -528,18 +600,88 @@ class Tools:
             query["filters.module"] = args["module"]
         if kind == "alerts" and isinstance(args.get("resolved"), bool):
             query["filters.resolved"] = "true" if args["resolved"] else "false"
-        needle = str(args.get("search") or "").strip().lower()
-        rows = self.client.get_all(f"/sites/{self._site(args)}/logs/{kind}", query,
-                                   MAX_ITEMS if needle else _limit(args, 100))
-        if needle:
-            rows = [r for r in rows if needle in json.dumps(r, ensure_ascii=False).lower()]
-        return rows[:_limit(args, 100)]
+        search, exclude = _words(args.get("search")), _words(args.get("exclude"))
+        try:
+            cap = max(PAGE_SIZE, min(int(args.get("max_scan") or SCAN_DEFAULT), SCAN_MAX))
+        except (TypeError, ValueError):
+            raise OmadaError("'max_scan' must be a number") from None
+        self.scan_state = {"scanned": 0, "complete": True, "oldest": None}
+        for row in self.client.pages(f"/sites/{self._site(args)}/logs/{kind}", query):
+            if self.scan_state["scanned"] >= cap:
+                self.scan_state["complete"] = False
+                return
+            self.scan_state["scanned"] += 1
+            if isinstance(row, dict) and isinstance(row.get("time"), (int, float)):
+                self.scan_state["oldest"] = row["time"]
+            text = json.dumps(row, ensure_ascii=False).lower()
+            kept = all(w in text for w in search) and not any(w in text for w in exclude)
+            yield row, kept
+
+    def _coverage(self, args: dict[str, Any]) -> dict[str, Any]:
+        state = self.scan_state
+        out: dict[str, Any] = {"hours": _hours(args), "scanned": state["scanned"], "complete": state["complete"]}
+        if state["oldest"]:
+            out["oldest"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(state["oldest"] / 1000))
+        if not state["complete"]:
+            out["note"] = ("max_scan reached before the start of the period: older lines were not read. "
+                           "Raise max_scan, shorten hours, or narrow with module / exclude.")
+        return out
+
+    def _logs(self, args: dict[str, Any], kind: str) -> Any:
+        limit = _limit(args, 100)
+        entries = []
+        for row, kept in self._scan(args, kind):
+            if kept:
+                entries.append(log_entry(row))
+                if len(entries) >= limit:
+                    break
+        return {"entries": entries, "coverage": self._coverage(args)}
+
+    def _summary(self, args: dict[str, Any], kind: str) -> Any:
+        try:
+            rare_max = max(0, min(int(args.get("rare_max") if args.get("rare_max") is not None else 5), 100))
+        except (TypeError, ValueError):
+            raise OmadaError("'rare_max' must be a number") from None
+        groups: dict[str, dict[str, Any]] = {}
+        rows: dict[str, list[Any]] = {}
+        for row, kept in self._scan(args, kind):
+            if not kept or not isinstance(row, dict):
+                continue
+            key = log_kind(row)
+            group = groups.get(key)
+            if group is None:
+                group = groups[key] = {"kind": key, "module": row.get("module"), "count": 0,
+                                       "example": log_entry(row).get("content") or log_entry(row).get("msg")}
+                rows[key] = []
+            group["count"] += 1
+            stamp = row.get("time")
+            if isinstance(stamp, (int, float)):
+                group["last"] = group.get("last") or stamp  # newest first
+                group["first"] = stamp
+            if len(rows[key]) <= rare_max:
+                rows[key].append(log_entry(row))
+        fmt = lambda ms: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ms / 1000))  # noqa: E731
+        ordered = sorted(groups.values(), key=lambda g: -g["count"])
+        for group in ordered:
+            for field in ("first", "last"):
+                if field in group:
+                    group[field] = fmt(group[field])
+        rare = [entry for g in sorted(ordered, key=lambda g: g["count"]) if g["count"] <= rare_max
+                for entry in rows[g["kind"]]][:200]
+        return {"total": sum(g["count"] for g in ordered), "kinds": ordered, "rare": rare,
+                "rare_max": rare_max, "coverage": self._coverage(args)}
 
     def tool_list_events(self, args: dict[str, Any]) -> Any:
         return self._logs(args, "events")
 
     def tool_list_alerts(self, args: dict[str, Any]) -> Any:
-        return self._logs({k: v for k, v in args.items() if k != "search"}, "alerts")
+        return self._logs(args, "alerts")
+
+    def tool_summarize_events(self, args: dict[str, Any]) -> Any:
+        return self._summary(args, "events")
+
+    def tool_summarize_alerts(self, args: dict[str, Any]) -> Any:
+        return self._summary(args, "alerts")
 
     def tool_list_port_profiles(self, args: dict[str, Any]) -> Any:
         return self.client.get_all(f"/sites/{self._site(args)}/lan-profiles")
