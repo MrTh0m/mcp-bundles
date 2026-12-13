@@ -7,8 +7,9 @@ controller (Settings > Platform Integration > Open API, "Client" mode).
 Read only by default: the tools of TOOLS only send GET requests. With
 OMADA_ALLOW_WRITE=true the tools of WRITE_TOOLS are added: block, reconnect
 or rename clients, reboot or locate devices, switch ports and PoE, SSIDs,
-LEDs, firmware, and api_request for any other Open API endpoint. Without it
-the client refuses every method other than GET, whatever the tool. The role
+LEDs, firmware. Every tool calls fixed Open API paths: there is no tool that
+calls an arbitrary endpoint. Without OMADA_ALLOW_WRITE the client refuses
+every method other than GET, whatever the tool. The role
 of the Open API application on the controller is the other limit: give it a
 Viewer role for reading only.
 
@@ -44,7 +45,7 @@ from typing import Any, Callable
 import mcp_stdio
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "2.0.0"}
+SERVER_INFO = {"name": "omada", "version": "3.0.0"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
 # Error codes of an expired or invalid access token: authenticate again.
@@ -289,15 +290,6 @@ TOOLS = [
     {"name": "list_port_profiles", "title": "List switch port profiles",
      "description": "Switch port profiles (LAN profiles) of a site, with their id, for set_switch_port.",
      "inputSchema": _schema({"site": SITE_ARG})},
-    {"name": "api_get", "title": "Open API read",
-     "description": ("GET any Omada Open API path, for what the other tools do not cover. The path is relative to "
-                     "/openapi/<version>/<omadacId>, e.g. /sites/<siteId>/switches/<mac>, "
-                     "/sites/<siteId>/lan-networks, /sites/<siteId>/firewall/acls... Site ids come from list_sites. "
-                     "See the API documentation of the controller (Settings > Platform Integration > Open API)."),
-     "inputSchema": _schema({"path": {"type": "string", "description": "Path starting with /sites/... or /..."},
-                             "query": {"type": "object", "description": "Query parameters, e.g. {\"page\": 1, \"pageSize\": 100}"},
-                             "version": {"type": "string", "enum": ["v1", "v2", "v3"], "description": "Open API version, default v1"}},
-                            ["path"])},
 ]
 read_only(TOOLS)
 
@@ -371,17 +363,6 @@ WRITE_TOOLS = [
     _write({"name": "scan_rogue_aps", "title": "Scan for rogue access points",
             "description": "Start a scan of the access points around the site; results come in the controller and its events.",
             "inputSchema": _schema({"site": SITE_ARG})}, destructive=False),
-    _write({"name": "api_request", "title": "Open API change",
-            "description": ("Call any Omada Open API path with POST, PUT, PATCH or DELETE, for changes the other tools do not "
-                            "cover (firewall, networks, profiles, schedules...). The path is relative to "
-                            "/openapi/<version>/<omadacId>. Read the current value with api_get first and send the body "
-                            "the controller expects; see the API documentation of the controller."),
-            "inputSchema": _schema({"method": {"type": "string", "enum": ["POST", "PUT", "PATCH", "DELETE"]},
-                                    "path": {"type": "string", "description": "Path starting with /sites/... or /..."},
-                                    "body": {"type": ["object", "array"], "description": "JSON body"},
-                                    "query": {"type": "object"},
-                                    "version": {"type": "string", "enum": ["v1", "v2", "v3"], "description": "Default v1"}},
-                                   ["method", "path"])}, destructive=True),
 ]
 
 def _limit(args: dict[str, Any], default: int = 200) -> int:
@@ -535,10 +516,6 @@ class Tools:
     def tool_list_port_profiles(self, args: dict[str, Any]) -> Any:
         return self.client.get_all(f"/sites/{self._site(args)}/lan-profiles")
 
-    def tool_api_get(self, args: dict[str, Any]) -> Any:
-        query = args.get("query") if isinstance(args.get("query"), dict) else None
-        return self.client.get(str(args.get("path") or ""), query, str(args.get("version") or "v1"))
-
     # ---------------------------------------------------------------- writes
 
     def _done(self, action: str, result: Any) -> dict[str, Any]:
@@ -672,14 +649,6 @@ class Tools:
         return self._done("rogue access point scan started",
                           self.client.request("POST", f"/sites/{self._site(args)}/cmd/rogueaps/scan"))
 
-    def tool_api_request(self, args: dict[str, Any]) -> Any:
-        method = str(args.get("method") or "").upper()
-        if method not in ("POST", "PUT", "PATCH", "DELETE"):
-            raise OmadaError("method must be POST, PUT, PATCH or DELETE (reads go through api_get)")
-        query = args.get("query") if isinstance(args.get("query"), dict) else None
-        result = self.client.request(method, str(args.get("path") or ""), query, args.get("body"),
-                                     str(args.get("version") or "v1"))
-        return self._done(f"{method} {args.get('path')}", result)
 
 
 def available_tools(client: OmadaClient) -> list[dict[str, Any]]:
@@ -699,7 +668,7 @@ INSTRUCTIONS = ("Read-only access to a TP-Link Omada network: sites, devices, "
                 "clients, WAN, Wi-Fi networks, events and alerts.")
 INSTRUCTIONS_WRITE = ("Access to a TP-Link Omada network: sites, devices, clients, WAN, Wi-Fi networks, "
                       "events and alerts, and changes: block or reconnect clients, reboot devices, switch "
-                      "ports and PoE, SSIDs, LEDs, firmware, any Open API endpoint. Changes apply at once "
+                      "ports and PoE, SSIDs, LEDs, firmware. Changes apply at once "
                       "to the live network: confirm with the user before one that cuts access.")
 
 

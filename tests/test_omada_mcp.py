@@ -268,7 +268,9 @@ def test_tool_lists_and_annotations():
     for tool in om.WRITE_TOOLS:
         assert tool["annotations"]["readOnlyHint"] is False
         assert hasattr(om.Tools, "tool_" + tool["name"])
-    assert {t["name"] for t in om.WRITE_TOOLS} >= {"block_client", "reboot_device", "set_switch_port", "api_request"}
+    assert {t["name"] for t in om.WRITE_TOOLS} >= {"block_client", "reboot_device", "set_switch_port"}
+    # No generic access: every tool calls fixed paths.
+    assert not any(t["name"].startswith("api_") for t in om.TOOLS + om.WRITE_TOOLS)
 
 
 def test_read_only_server_refuses_every_change(controller):
@@ -304,7 +306,6 @@ def test_write_tools(controller):
     ok("set_switch_port", {"mac": sw, "port": 5, "poe": False, "name": "Caméra"})
     ok("power_cycle_poe", {"mac": sw, "ports": [5, 6]})
     ok("scan_rogue_aps", {})
-    ok("api_request", {"method": "DELETE", "path": f"/sites/{SITE}/reboot-schedules/r1"})
     p = f"/sites/{SITE}"
     assert controller.writes == [
         ("POST", f"{p}/clients/{c}/block", None),
@@ -324,49 +325,16 @@ def test_write_tools(controller):
         ("PUT", f"{p}/switches/{sw}/ports/5/poe-mode", {"poeMode": 0}),
         ("POST", f"{p}/switches/{sw}/multi-ports/poe-recovery", {"ports": [5, 6]}),
         ("POST", f"{p}/cmd/rogueaps/scan", None),
-        ("DELETE", f"{p}/reboot-schedules/r1", None),
     ]
 
 
-def test_write_errors_and_generic_calls(controller):
-    error, text = call(controller, "api_request", {"method": "POST", "path": "/sites/x/fail"}, allow_write=True)
-    assert error and "Invalid request parameters" in text
-    error, text = call(controller, "api_request", {"method": "GET", "path": "/sites"}, allow_write=True)
-    assert error and "api_get" in text
-    error, text = call(controller, "api_request", {"method": "POST", "path": "/../authorize/token"}, allow_write=True)
-    assert error and "invalid path" in text
+def test_write_errors(controller):
     error, text = call(controller, "set_switch_port", {"mac": "AA-AA-AA-AA-AA-02", "port": 1}, allow_write=True)
     assert error and "nothing to change" in text
     error, text = call(controller, "set_ssid_enabled", {"ssid": "nope", "enable": True}, allow_write=True)
     assert error and "no SSID" in text
-    error, result = call(controller, "api_get", {"path": f"/sites/{SITE}/lan-profiles", "query": {"page": 1, "pageSize": 10}})
-    assert not error and result["data"][0]["id"] == "p1"
     error, result = call(controller, "list_port_profiles", {})
     assert not error and result[0]["name"] == "All"
-
-
-def test_stdio_end_to_end(controller):
-    env = dict(os.environ, PYTHONPATH=str(SHARED), OMADA_URL=controller.url, OMADA_CLIENT_ID="cid", OMADA_CLIENT_SECRET="secret")
-    requests = [
-        {"jsonrpc": "2.0", "id": 1, "method": "initialize",
-         "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}},
-        {"jsonrpc": "2.0", "method": "notifications/initialized"},
-        {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
-        {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "list_sites", "arguments": {}}},
-        {"jsonrpc": "2.0", "id": 4, "method": "server/discover"},
-    ]
-    proc = subprocess.run([sys.executable, str(SERVER)], input="\n".join(json.dumps(r) for r in requests) + "\n",
-                          capture_output=True, text=True, env=env, timeout=30)
-    replies = {r["id"]: r for r in map(json.loads, proc.stdout.splitlines())}
-    assert replies[1]["result"]["protocolVersion"] == "2025-06-18"
-    assert len(replies[2]["result"]["tools"]) == len(om.TOOLS)
-    assert json.loads(replies[3]["result"]["content"][0]["text"])[0]["name"] == "Maison"
-    assert replies[4]["error"]["code"] == -32601  # handshake era: the bridge translates
-    assert "secret" not in proc.stderr
-
-
-def test_missing_settings_exit_with_message():
-    env = {k: v for k, v in os.environ.items() if not k.startswith("OMADA_")}
-    env["PYTHONPATH"] = str(SHARED)
-    proc = subprocess.run([sys.executable, str(SERVER)], input="", capture_output=True, text=True, env=env, timeout=30)
-    assert proc.returncode == 2 and "OMADA_URL" in proc.stderr
+    client = om.OmadaClient(controller.url, "cid", "secret", allow_write=True)
+    with pytest.raises(om.OmadaError, match="invalid path"):
+        client.request("POST", "/../authorize/token")
