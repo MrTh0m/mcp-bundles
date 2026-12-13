@@ -154,6 +154,13 @@ def catalog_entry(manifest: dict, sha256: str, folder: str) -> dict:
     # Catalog-only extras (not in the bundle, so they never change its bytes).
     extra.update(json.loads((ROOT / folder / "catalog.json").read_text(encoding="utf-8"))
                  if (ROOT / folder / "catalog.json").exists() else {})
+    changelog = extra.get("changelog") or []
+    if not changelog or changelog[0].get("version") != version:
+        raise SystemExit(f"{folder}/catalog.json: the changelog must start with version {version} "
+                         "(newest first, with en and fr notes)")
+    for item in changelog:
+        if not (item.get("version") and item.get("en") and item.get("fr")):
+            raise SystemExit(f"{folder}/catalog.json: every changelog item needs version, en and fr")
     extra["tools"] = len(manifest.get("tools") or [])
     return {"server": server, "_meta": {META_KEY: extra}}
 

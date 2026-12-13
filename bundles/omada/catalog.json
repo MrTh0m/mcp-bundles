@@ -1,5 +1,103 @@
 {
   "replaces": [
     "omada"
+  ],
+  "changelog": [
+    {
+      "version": "3.1.3",
+      "date": "2026-12-13",
+      "en": [
+        "entries is always in the answer, empty when nothing matches.",
+        "coverage gives the period asked (from, to) and counts the lines left out by exclude (excluded) and by search (notMatched).",
+        "Corrected notes: limit and max_scan stop the reading before reaching the start of the period."
+      ],
+      "fr": [
+        "entries est toujours présent dans la réponse, vide quand rien ne correspond.",
+        "coverage donne la période demandée (from, to) et compte les lignes retirées par exclude (excluded) et par search (notMatched).",
+        "Notes corrigées : limit et max_scan arrêtent la lecture avant d'atteindre le début de la période."
+      ]
+    },
+    {
+      "version": "3.1.2",
+      "date": "2026-12-13",
+      "en": [
+        "coverage.oldest is the last line given when limit stops the reading."
+      ],
+      "fr": [
+        "coverage.oldest est la dernière ligne donnée quand limit arrête la lecture."
+      ]
+    },
+    {
+      "version": "3.1.1",
+      "date": "2026-12-13",
+      "en": [
+        "coverage.complete is true only when every line of the period was read; stopped says why the reading stopped (limit or max_scan)."
+      ],
+      "fr": [
+        "coverage.complete n'est vrai que si toutes les lignes de la période ont été lues ; stopped dit pourquoi la lecture s'est arrêtée (limit ou max_scan)."
+      ]
+    },
+    {
+      "version": "3.1.0",
+      "date": "2026-12-13",
+      "en": [
+        "Events and alerts: exclude (e.g. [\"DHCP\"]), max_scan and coverage (how far back the lines read go).",
+        "New summarize_events and summarize_alerts: counts by kind over the period, rare kinds in full.",
+        "The event type is shown (type); it was hidden as if it were a secret."
+      ],
+      "fr": [
+        "Événements et alertes : exclude (par exemple [\"DHCP\"]), max_scan et coverage (jusqu'où remontent les lignes lues).",
+        "Nouveaux summarize_events et summarize_alerts : comptage par type sur la période, types rares en entier.",
+        "Le type d'événement est affiché (type) ; il était masqué comme un secret."
+      ]
+    },
+    {
+      "version": "3.0.1",
+      "date": "2026-12-13",
+      "en": [
+        "Events and alerts work: the time filters are filters.timeStart / timeEnd in milliseconds.",
+        "Wi-Fi summary of the site overview: last 24 hours.",
+        "module filter for events and alerts, resolved filter for alerts, text search.",
+        "HTTP errors of the controller are described instead of \"error (None)\"."
+      ],
+      "fr": [
+        "Les événements et les alertes fonctionnent : les filtres de temps sont filters.timeStart / timeEnd en millisecondes.",
+        "Résumé Wi-Fi de la vue du site : dernières 24 heures.",
+        "Filtre module pour les événements et les alertes, filtre resolved pour les alertes, recherche texte.",
+        "Les erreurs HTTP du contrôleur sont décrites au lieu de « error (None) »."
+      ]
+    },
+    {
+      "version": "3.0.0",
+      "date": "2026-12-13",
+      "en": [
+        "Removed api_get and api_request: every tool calls fixed Open API paths."
+      ],
+      "fr": [
+        "Retrait de api_get et api_request : chaque outil appelle des chemins fixes de l'Open API."
+      ]
+    },
+    {
+      "version": "2.0.0",
+      "date": "2026-12-13",
+      "en": [
+        "Changes, behind the \"Allow changes\" setting: block, unblock, reconnect, rename and limit clients; reboot, locate and upgrade devices; switch ports and PoE; SSIDs; LEDs; rogue AP scan.",
+        "list_port_profiles."
+      ],
+      "fr": [
+        "Modifications, derrière le réglage « Autoriser les modifications » : bloquer, débloquer, reconnecter, renommer et limiter des clients ; redémarrer, localiser et mettre à jour des équipements ; ports de switch et PoE ; SSID ; LED ; scan des points d'accès pirates.",
+        "list_port_profiles."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-12",
+      "en": [
+        "First version as a bundle: sites, devices, clients, WAN, Wi-Fi networks, events and alerts, read only."
+      ],
+      "fr": [
+        "Première version en bundle : sites, équipements, clients, WAN, réseaux Wi-Fi, événements et alertes, en lecture seule."
+      ]
+    }
   ]
 }

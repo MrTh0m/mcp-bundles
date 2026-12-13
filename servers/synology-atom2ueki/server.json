@@ -149,7 +149,8 @@
         "synology_nfs_set_permission",
         "synology_reverse_proxy_create",
         "synology_reverse_proxy_update"
-      ]
+      ],
+      "changelogUrl": "https://github.com/atom2ueki/mcp-server-synology/releases"
     }
   }
 }

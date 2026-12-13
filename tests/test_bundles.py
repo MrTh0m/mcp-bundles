@@ -128,3 +128,14 @@ def test_packages_and_remotes(built):
             assert field["label"]["en"] and field["label"]["fr"]
     replaced = [r for i in catalog["servers"] for r in i["_meta"]["io.github.mrth0m.mcp-bundles"].get("replaces", [])]
     assert len(replaced) == len(set(replaced)) and {"omada", "freebox", "synology"} <= set(replaced)
+
+
+def test_every_bundle_has_a_changelog(built):
+    _, catalog = built
+    for item in catalog["servers"]:
+        server, meta = item["server"], item["_meta"]["io.github.mrth0m.mcp-bundles"]
+        if (server.get("packages") or [{}])[0].get("registryType") != "mcpb":
+            continue
+        log = meta["changelog"]
+        assert log[0]["version"] == server["version"], server["name"]
+        assert all(entry["en"] and entry["fr"] for entry in log)

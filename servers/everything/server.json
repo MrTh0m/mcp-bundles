@@ -29,7 +29,8 @@
       "defaultName": "everything",
       "replaces": [
         "everything"
-      ]
+      ],
+      "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
     }
   }
 }

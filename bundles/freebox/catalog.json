@@ -1,5 +1,37 @@
 {
   "replaces": [
     "freebox"
+  ],
+  "changelog": [
+    {
+      "version": "1.1.1",
+      "date": "2026-12-13",
+      "en": [
+        "Empty lists are kept in the answers (shared module)."
+      ],
+      "fr": [
+        "Les listes vides sont conservées dans les réponses (module partagé)."
+      ]
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-12-12",
+      "en": [
+        "Token file in the data folder of the add-on."
+      ],
+      "fr": [
+        "Fichier de jeton dans le dossier de données de l'add-on."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-12",
+      "en": [
+        "First version as a bundle: connection, Wi-Fi, devices, DHCP, port forwarding, calls, system; changes behind \"Allow changes\"."
+      ],
+      "fr": [
+        "Première version en bundle : connexion, Wi-Fi, appareils, DHCP, redirections, appels, système ; modifications derrière « Autoriser les modifications »."
+      ]
+    }
   ]
 }

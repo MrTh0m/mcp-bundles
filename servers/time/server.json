@@ -51,7 +51,8 @@
             "fr": "Fuseau horaire local"
           }
         }
-      }
+      },
+      "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
     }
   }
 }

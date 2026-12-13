@@ -1,0 +1,24 @@
+{
+  "changelog": [
+    {
+      "version": "1.0.1",
+      "date": "2026-12-13",
+      "en": [
+        "Empty lists are kept in the answers (shared module)."
+      ],
+      "fr": [
+        "Les listes vides sont conservées dans les réponses (module partagé)."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-13",
+      "en": [
+        "First version: connection log, file transfer log, auto block list and settings; block or unblock IP addresses behind \"Allow changes\"."
+      ],
+      "fr": [
+        "Première version : journal des connexions, journal des transferts de fichiers, liste et réglages de l'auto-blocage ; blocage et déblocage d'IP derrière « Autoriser les modifications »."
+      ]
+    }
+  ]
+}

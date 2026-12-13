@@ -1,0 +1,34 @@
+{
+  "changelog": [
+    {
+      "version": "1.0.2",
+      "date": "2026-12-13",
+      "en": [
+        "Empty lists are kept in the answers (shared module)."
+      ],
+      "fr": [
+        "Les listes vides sont conservées dans les réponses (module partagé)."
+      ]
+    },
+    {
+      "version": "1.0.1",
+      "date": "2026-12-13",
+      "en": [
+        "HTTP errors of the controller are described instead of \"error (None)\"."
+      ],
+      "fr": [
+        "Les erreurs HTTP du contrôleur sont décrites au lieu de « error (None) »."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "date": "2026-12-13",
+      "en": [
+        "First version: 145 tools generated from the Omada Open API (LAN, VLANs, WAN, routing, NAT, DHCP, DNS, IPTV, mDNS, VRRP, OSPF); changes behind \"Allow changes\"."
+      ],
+      "fr": [
+        "Première version : 145 outils générés depuis l'Open API Omada (LAN, VLAN, WAN, routage, NAT, DHCP, DNS, IPTV, mDNS, VRRP, OSPF) ; modifications derrière « Autoriser les modifications »."
+      ]
+    }
+  ]
+}

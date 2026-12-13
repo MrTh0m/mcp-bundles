@@ -50,7 +50,8 @@
             "fr": "Fichier du graphe de connaissances"
           }
         }
-      }
+      },
+      "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
     }
   }
 }

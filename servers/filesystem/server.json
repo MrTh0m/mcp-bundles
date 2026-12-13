@@ -46,7 +46,8 @@
             "fr": "Dossier autorisé"
           }
         }
-      }
+      },
+      "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
     }
   }
 }

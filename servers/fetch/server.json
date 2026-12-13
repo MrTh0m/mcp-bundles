@@ -29,7 +29,8 @@
       "defaultName": "fetch",
       "replaces": [
         "fetch"
-      ]
+      ],
+      "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
     }
   }
 }

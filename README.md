@@ -88,7 +88,8 @@ pre-configuration and file import or export operations are left out.
 bundles/<name>/
   manifest.json              MCPB manifest (v0.3); "tools" is filled by the build
   mcpb-resources/fr-FR.json  translations (MCPB localization)
-  catalog.json               optional extras for the catalog entry (not packed)
+  catalog.json               extras for the catalog entry (not packed): the
+                             changelog (newest first, en and fr), replaces
   server/<name>_mcp.py       the server
 shared/mcp_stdio.py          MCP over stdio and secret masking, copied into every bundle
 ```
