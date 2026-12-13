@@ -1,0 +1,34 @@
+{
+  "display_name": "TP-Link Omada Réseau",
+  "description": "Réglages réseau d'un site TP-Link Omada : LAN et VLAN, WAN, routage, NAT, DHCP, DNS, IPTV, mDNS, VRRP, OSPF ; modifications en option.",
+  "user_config": {
+    "url": {
+      "title": "Adresse d'accès à l'interface",
+      "description": "Affichée sur la page du contrôleur Paramètres > Platform Integration > Open API, par exemple https://192.168.1.2:8043"
+    },
+    "client_id": {
+      "title": "Client ID",
+      "description": "D'une application Open API en mode Client. Rôle Viewer pour la lecture seule ; Administrateur (ou un rôle avec les droits correspondants) pour autoriser les modifications."
+    },
+    "client_secret": {
+      "title": "Client Secret",
+      "description": "De la même application Open API."
+    },
+    "omada_id": {
+      "title": "Omada ID",
+      "description": "Laissez vide pour le lire sur le contrôleur."
+    },
+    "site": {
+      "title": "Site par défaut",
+      "description": "Nom du site utilisé quand aucun n'est précisé. Inutile avec un seul site."
+    },
+    "verify_ssl": {
+      "title": "Vérifier le certificat du contrôleur",
+      "description": "Laissez décoché si le contrôleur utilise un certificat auto-signé."
+    },
+    "allow_write": {
+      "title": "Autoriser les modifications",
+      "description": "Ajoute les opérations qui changent la configuration réseau (créer, modifier, supprimer des réseaux, routes, règles NAT...). Les modifications s'appliquent tout de suite au réseau."
+    }
+  }
+}

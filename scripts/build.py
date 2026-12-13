@@ -2,7 +2,7 @@
 """Build the MCP bundles of this repository and its catalog.
 
 For each bundles/<name>/ folder:
-  * copies the shared modules (shared/*.py) next to the server code, so a
+  * copies the shared modules (shared/*.py) the server imports next to its code, so a
     bundle is self-contained;
   * fills the "tools" list of manifest.json from the server code (TOOLS and,
     when present, WRITE_TOOLS), so the manifest cannot drift from the code;
@@ -35,6 +35,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -88,9 +89,18 @@ def validate(document: dict, schema_file: str, what: str) -> None:
 def stage(bundle: Path, into: Path) -> dict:
     """Copy a bundle and the shared modules; return its finished manifest."""
     shutil.copytree(bundle, into, ignore=shutil.ignore_patterns(*IGNORED))
-    for shared in sorted((ROOT / "shared").glob("*.py")):
-        shutil.copy2(shared, into / "server" / shared.name)
     manifest = json.loads((into / "manifest.json").read_text(encoding="utf-8"))
+    # Only the shared modules the server imports, directly or through another
+    # shared module: a bundle does not change when an unrelated one is added.
+    available = {p.stem: p for p in (ROOT / "shared").glob("*.py")}
+    todo, copied = [into / manifest["server"]["entry_point"]], set()
+    while todo:
+        source = todo.pop().read_text(encoding="utf-8")
+        for name in re.findall(r"^\s*(?:import|from)\s+(\w+)", source, re.M):
+            if name in available and name not in copied:
+                copied.add(name)
+                shutil.copy2(available[name], into / "server" / available[name].name)
+                todo.append(available[name])
     entry = into / manifest["server"]["entry_point"]
     module = load_module(entry)
     tools = list(getattr(module, "TOOLS", [])) + list(getattr(module, "WRITE_TOOLS", []))

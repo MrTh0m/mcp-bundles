@@ -1,0 +1,116 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "omada-network",
+  "display_name": "TP-Link Omada Network",
+  "version": "1.0.0",
+  "description": "Network settings of a TP-Link Omada site: LAN and VLANs, WAN, routing, NAT, DHCP, DNS, IPTV, mDNS, VRRP, OSPF; changes optional.",
+  "long_description": "One tool per operation of the official Omada Open API for the network settings of a site (LAN networks and VLANs, WAN and internet, static and policy routing, NAT and port forwarding, DHCP reservations, LAN DNS, DDNS, IP-MAC binding, IPTV, IGMP and MLD, mDNS, LAN multicast, UPnP, OUI based VLANs, VRRP, OSPF), generated from the Open API description. Reads by default; with 'Allow changes' the operations that change the configuration are added. The Open API describes the latest controllers: an operation your controller version does not have answers 'not found'. Use it with the TP-Link Omada bundle, which covers devices, clients and monitoring. Python standard library only.",
+  "author": {
+    "name": "MrTh0m",
+    "url": "https://github.com/MrTh0m"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MrTh0m/mcp-bundles"
+  },
+  "license": "MIT",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  },
+  "localization": {
+    "resources": "mcpb-resources/${locale}.json",
+    "default_locale": "en-US"
+  },
+  "homepage": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/omada-network",
+  "keywords": [
+    "omada",
+    "tp-link",
+    "network",
+    "vlan",
+    "routing",
+    "nat",
+    "dhcp"
+  ],
+  "server": {
+    "type": "python",
+    "entry_point": "server/omada_network_mcp.py",
+    "mcp_config": {
+      "command": "python3",
+      "args": [
+        "${__dirname}/server/omada_network_mcp.py"
+      ],
+      "env": {
+        "OMADA_URL": "${user_config.url}",
+        "OMADA_CLIENT_ID": "${user_config.client_id}",
+        "OMADA_CLIENT_SECRET": "${user_config.client_secret}",
+        "OMADA_ID": "${user_config.omada_id}",
+        "OMADA_SITE": "${user_config.site}",
+        "OMADA_VERIFY_SSL": "${user_config.verify_ssl}",
+        "OMADA_ALLOW_WRITE": "${user_config.allow_write}"
+      }
+    }
+  },
+  "user_config": {
+    "url": {
+      "type": "string",
+      "title": "Interface access address",
+      "required": true,
+      "description": "Shown on the controller page Settings > Platform Integration > Open API, e.g. https://192.168.1.2:8043"
+    },
+    "client_id": {
+      "type": "string",
+      "title": "Client ID",
+      "required": true,
+      "description": "Of an Open API application in Client mode. Role Viewer to only read; Administrator (or a role with the matching rights) to allow changes."
+    },
+    "client_secret": {
+      "type": "string",
+      "title": "Client secret",
+      "required": true,
+      "sensitive": true,
+      "description": "Of the same Open API application."
+    },
+    "omada_id": {
+      "type": "string",
+      "title": "Omada ID",
+      "required": false,
+      "default": "",
+      "description": "Leave empty to read it from the controller."
+    },
+    "site": {
+      "type": "string",
+      "title": "Default site",
+      "required": false,
+      "default": "",
+      "description": "Name of the site used when none is given. Not needed with a single site."
+    },
+    "verify_ssl": {
+      "type": "boolean",
+      "title": "Check the controller certificate",
+      "required": false,
+      "default": false,
+      "description": "Leave off when the controller uses a self-signed certificate."
+    },
+    "allow_write": {
+      "type": "boolean",
+      "title": "Allow changes",
+      "required": false,
+      "default": false,
+      "description": "Add the operations that change the network configuration (create, modify, delete networks, routes, NAT rules...). Changes apply at once to the live network."
+    }
+  },
+  "_meta": {
+    "io.github.mrth0m.mcp-bundles": {
+      "summary": "TP-Link Omada network settings: LAN, VLANs, WAN, routing, NAT, DHCP, DNS; changes optional",
+      "summary_fr": "Réglages réseau TP-Link Omada : LAN, VLAN, WAN, routage, NAT, DHCP, DNS ; modifications en option"
+    }
+  }
+}

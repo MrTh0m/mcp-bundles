@@ -73,6 +73,38 @@
     {
       "server": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/omada-network",
+        "title": "TP-Link Omada Network",
+        "description": "TP-Link Omada network settings: LAN, VLANs, WAN, routing, NAT, DHCP, DNS; changes optional",
+        "version": "1.0.0",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "bundles/omada-network"
+        },
+        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/omada-network",
+        "packages": [
+          {
+            "registryType": "mcpb",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-network-v1.0.0/omada-network-1.0.0.mcpb",
+            "version": "1.0.0",
+            "fileSha256": "23a8e042a59a72e5cc956e78275199c88db7575539cfaded7fbf22b036a853be",
+            "transport": {
+              "type": "stdio"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Réglages réseau TP-Link Omada : LAN, VLAN, WAN, routage, NAT, DHCP, DNS ; modifications en option",
+          "tools": 145
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": "io.github.mrth0m/everything",
         "title": "Everything (test)",
         "description": "Reference test server with sample tools, prompts and resources",
@@ -664,6 +696,6 @@
     }
   ],
   "metadata": {
-    "count": 11
+    "count": 12
   }
 }

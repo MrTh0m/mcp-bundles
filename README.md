@@ -8,6 +8,7 @@ code and a `manifest.json` that says how to run it and what to ask the user.
 | Bundle | What it does | Writes |
 |---|---|---|
 | [TP-Link Omada](bundles/omada) | Omada SDN controller through its official Open API: sites, devices, clients, WAN, Wi-Fi networks, events, alerts; clients, devices, switch ports and PoE, SSIDs, LEDs, firmware | optional, off by default |
+| [TP-Link Omada Network](bundles/omada-network) | Network settings of an Omada site, one tool per Open API operation (generated): LAN and VLANs, WAN, routing, NAT and port forwarding, DHCP, DNS, DDNS, IPTV, mDNS, VRRP, OSPF | optional, off by default |
 | [Freebox](bundles/freebox) | Freebox OS: connection, box state, history, network devices, Wi-Fi, guest access, DHCP, port forwarding, parental control, switch ports, call log | optional, off by default |
 
 The catalog also lists servers that are not bundles, described by a
@@ -67,6 +68,18 @@ versions** workflow (`scripts/update_packages.py`) looks for newer stable
 versions on PyPI and npm and proposes them in a pull request, with the
 checks run on it. Merge it after reading the release notes. By hand: change
 `version` in both places and rebuild the catalog.
+
+## Generated Omada bundles
+
+The Omada family bundles (`omada-network`, and the next ones) are generated
+from the Omada Open API description: `scripts/gen_omada.py <family>` writes
+`bundles/<family>/server/tools.json`, one tool per operation of the tags of
+the family, and the shared `shared/omada_openapi.py` serves them. The
+description is read at a pinned commit of the
+[Omada Go SDK](https://github.com/Tohaker/omada-go-sdk) (MIT), so the tools
+only change when `SPEC_COMMIT` changes; generating needs `pyyaml`, the
+bundles do not. The steps of the web wizards of the controller, cellular,
+pre-configuration and file import or export operations are left out.
 
 ## Add or change a bundle
 
