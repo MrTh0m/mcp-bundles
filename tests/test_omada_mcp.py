@@ -250,6 +250,22 @@ def test_events_without_the_noise(controller):
     assert result["coverage"]["complete"] is False and "max_scan" in result["coverage"]["note"]
 
 
+def test_coverage_is_never_complete_when_a_limit_stops_the_reading(controller):
+    # 50 lines asked over 7 days: the first 50 lines are read, older ones not.
+    error, result = call(controller, "list_events", {"hours": 168, "limit": 50})
+    coverage = result["coverage"]
+    assert not error and len(result["entries"]) == 50
+    assert coverage["complete"] is False and coverage["stopped"] == "limit" and "limit" in coverage["note"]
+    # The limit reached exactly on the last matching line: everything was read.
+    error, result = call(controller, "list_events", {"hours": 168, "exclude": ["DHCP"], "limit": 3})
+    assert [e["id"] for e in result["entries"]] == ["r1", "r2", "r3"]
+    assert result["coverage"]["complete"] is True and "stopped" not in result["coverage"]
+    error, result = call(controller, "summarize_events", {"hours": 168, "max_scan": 100})
+    assert result["coverage"]["complete"] is False and result["coverage"]["stopped"] == "max_scan"
+    error, result = call(controller, "summarize_events", {"hours": 168})
+    assert result["coverage"]["complete"] is True
+
+
 def test_event_summary(controller):
     error, result = call(controller, "summarize_events", {"hours": 168})
     assert not error and result["total"] == 323

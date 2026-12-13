@@ -41,7 +41,7 @@
         "name": "io.github.mrth0m/omada",
         "title": "TP-Link Omada",
         "description": "TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events; changes optional",
-        "version": "3.1.0",
+        "version": "3.1.1",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -51,9 +51,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.1.0/omada-3.1.0.mcpb",
-            "version": "3.1.0",
-            "fileSha256": "240e8cec0cb7c83847c37c85057d9fe8e2e689b1b7ad528963ae3621b26171a5",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.1.1/omada-3.1.1.mcpb",
+            "version": "3.1.1",
+            "fileSha256": "497a595665f02e6ffbdc7419ea2a216fbf10ea742154c1ecbdbe92aee5bf0f96",
             "transport": {
               "type": "stdio"
             }

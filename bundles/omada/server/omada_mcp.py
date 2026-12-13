@@ -45,7 +45,7 @@ from typing import Any, Callable
 import mcp_stdio
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "3.1.0"}
+SERVER_INFO = {"name": "omada", "version": "3.1.1"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
 # Logs: how many lines a call may read at most (pages of PAGE_SIZE).
@@ -605,10 +605,12 @@ class Tools:
             cap = max(PAGE_SIZE, min(int(args.get("max_scan") or SCAN_DEFAULT), SCAN_MAX))
         except (TypeError, ValueError):
             raise OmadaError("'max_scan' must be a number") from None
-        self.scan_state = {"scanned": 0, "complete": True, "oldest": None}
+        # complete: every line of the period was read. It only becomes true
+        # when the controller has no more lines, never when a limit stops us.
+        self.scan_state = {"scanned": 0, "complete": False, "stopped": None, "oldest": None}
         for row in self.client.pages(f"/sites/{self._site(args)}/logs/{kind}", query):
             if self.scan_state["scanned"] >= cap:
-                self.scan_state["complete"] = False
+                self.scan_state["stopped"] = "max_scan"
                 return
             self.scan_state["scanned"] += 1
             if isinstance(row, dict) and isinstance(row.get("time"), (int, float)):
@@ -616,13 +618,19 @@ class Tools:
             text = json.dumps(row, ensure_ascii=False).lower()
             kept = all(w in text for w in search) and not any(w in text for w in exclude)
             yield row, kept
+        self.scan_state["complete"] = True
 
     def _coverage(self, args: dict[str, Any]) -> dict[str, Any]:
         state = self.scan_state
         out: dict[str, Any] = {"hours": _hours(args), "scanned": state["scanned"], "complete": state["complete"]}
         if state["oldest"]:
             out["oldest"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(state["oldest"] / 1000))
-        if not state["complete"]:
+        if state["stopped"] == "limit":
+            out["stopped"] = "limit"
+            out["note"] = ("'limit' lines were found before the start of the period: older lines were not read. "
+                           "Raise limit, narrow with module / exclude / search, or use the summary tool.")
+        elif state["stopped"] == "max_scan":
+            out["stopped"] = "max_scan"
             out["note"] = ("max_scan reached before the start of the period: older lines were not read. "
                            "Raise max_scan, shorten hours, or narrow with module / exclude.")
         return out
@@ -630,10 +638,17 @@ class Tools:
     def _logs(self, args: dict[str, Any], kind: str) -> Any:
         limit = _limit(args, 100)
         entries = []
-        for row, kept in self._scan(args, kind):
+        scan = self._scan(args, kind)
+        for row, kept in scan:
             if kept:
                 entries.append(log_entry(row))
                 if len(entries) >= limit:
+                    # Full: the period is covered only if nothing else matches.
+                    for _row, more in scan:
+                        if more:
+                            self.scan_state["scanned"] -= 1  # that line was not given
+                            self.scan_state["stopped"] = "limit"
+                            break
                     break
         return {"entries": entries, "coverage": self._coverage(args)}
 
