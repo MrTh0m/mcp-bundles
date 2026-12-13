@@ -1,0 +1,26 @@
+{
+  "display_name": "Synology",
+  "description": "Sécurité d'un NAS Synology (DSM 7) : journal des connexions, journal des transferts de fichiers, liste d'auto-blocage ; blocage en option.",
+  "user_config": {
+    "url": {
+      "title": "Adresse de DSM",
+      "description": "Adresse de DSM, par exemple https://192.168.1.10:5001"
+    },
+    "username": {
+      "title": "Compte DSM",
+      "description": "Un compte dédié du groupe administrators (le Centre des journaux l'exige), sans authentification à deux facteurs."
+    },
+    "password": {
+      "title": "Mot de passe",
+      "description": "Mot de passe de ce compte."
+    },
+    "verify_ssl": {
+      "title": "Vérifier le certificat de DSM",
+      "description": "Laissez décoché si DSM utilise un certificat auto-signé."
+    },
+    "allow_write": {
+      "title": "Autoriser les modifications",
+      "description": "Bloquer ou débloquer des adresses IP dans la liste de blocage de DSM."
+    }
+  }
+}

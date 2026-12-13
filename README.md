@@ -9,6 +9,7 @@ code and a `manifest.json` that says how to run it and what to ask the user.
 |---|---|---|
 | [TP-Link Omada](bundles/omada) | Omada SDN controller through its official Open API: sites, devices, clients, WAN, Wi-Fi networks, events, alerts; clients, devices, switch ports and PoE, SSIDs, LEDs, firmware | optional, off by default |
 | [TP-Link Omada Network](bundles/omada-network) | Network settings of an Omada site, one tool per Open API operation (generated): LAN and VLANs, WAN, routing, NAT and port forwarding, DHCP, DNS, DDNS, IPTV, mDNS, VRRP, OSPF | optional, off by default |
+| [Synology](bundles/synology) | Security of a DSM 7 NAS: connection log (sign-ins, failures, blocks), file transfer log, auto block list and settings; block or unblock IP addresses | optional, off by default |
 | [Freebox](bundles/freebox) | Freebox OS: connection, box state, history, network devices, Wi-Fi, guest access, DHCP, port forwarding, parental control, switch ports, call log | optional, off by default |
 
 The catalog also lists servers that are not bundles, described by a
@@ -17,7 +18,7 @@ standard `server.json` in [`servers/`](servers): packages run with `uvx` or
 
 | Server | Kind | Source |
 |---|---|---|
-| [Synology NAS](servers/synology) | package (pypi) | [atom2ueki/mcp-server-synology](https://github.com/atom2ueki/mcp-server-synology) |
+| [Synology NAS (atom2ueki)](servers/synology-atom2ueki) | package (pypi) | [atom2ueki/mcp-server-synology](https://github.com/atom2ueki/mcp-server-synology) |
 | [Home Assistant (built-in MCP server)](servers/home-assistant) | remote | [MCP Server integration](https://www.home-assistant.io/integrations/mcp_server/) |
 | [Home Assistant (ha-mcp)](servers/ha-mcp) | remote | [homeassistant-ai/ha-mcp](https://github.com/homeassistant-ai/ha-mcp) |
 | [GitHub](servers/github) | remote | [github/github-mcp-server](https://github.com/github/github-mcp-server) |

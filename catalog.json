@@ -105,6 +105,38 @@
     {
       "server": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/synology",
+        "title": "Synology",
+        "description": "Synology DSM security: connection and file transfer logs, auto block list",
+        "version": "1.0.0",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "bundles/synology"
+        },
+        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/synology",
+        "packages": [
+          {
+            "registryType": "mcpb",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/synology-v1.0.0/synology-1.0.0.mcpb",
+            "version": "1.0.0",
+            "fileSha256": "f6382ea4114d7d4cda34581001ab1c41e57a02344c6a89f984132104a71e42a5",
+            "transport": {
+              "type": "stdio"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Sécurité Synology DSM : journaux de connexion et de transfert de fichiers, liste d'auto-blocage",
+          "tools": 6
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": "io.github.mrth0m/everything",
         "title": "Everything (test)",
         "description": "Reference test server with sample tools, prompts and resources",
@@ -481,14 +513,14 @@
     {
       "server": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-        "name": "io.github.mrth0m/synology",
-        "title": "Synology NAS",
+        "name": "io.github.mrth0m/synology-atom2ueki",
+        "title": "Synology NAS (atom2ueki)",
         "description": "Synology DSM 7: files, Download Station, health, Container Manager (atom2ueki)",
         "version": "1.10.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
-          "subfolder": "servers/synology"
+          "subfolder": "servers/synology-atom2ueki"
         },
         "websiteUrl": "https://github.com/atom2ueki/mcp-server-synology",
         "packages": [
@@ -696,6 +728,6 @@
     }
   ],
   "metadata": {
-    "count": 12
+    "count": 13
   }
 }

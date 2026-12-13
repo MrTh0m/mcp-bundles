@@ -1,0 +1,98 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "synology",
+  "display_name": "Synology",
+  "version": "1.0.0",
+  "description": "Security of a Synology NAS (DSM 7): connection log, file transfer log, auto block list; blocking optional.",
+  "long_description": "Reads the Log Center of DSM (connection log: sign-ins, failed sign-ins and addresses blocked by auto block; file transfer log: SMB, AFP, FTP, WebDAV, File Station) and the auto block list and settings. With 'Allow changes' it can also block or unblock IP addresses. Every tool calls a fixed DSM API. DSM shows the Log Center to administrators only: use a dedicated account of the administrators group, without two-factor authentication. It complements the community Synology server (files, Download Station, health...). Python standard library only.",
+  "author": {
+    "name": "MrTh0m",
+    "url": "https://github.com/MrTh0m"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MrTh0m/mcp-bundles"
+  },
+  "license": "MIT",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  },
+  "localization": {
+    "resources": "mcpb-resources/${locale}.json",
+    "default_locale": "en-US"
+  },
+  "homepage": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/synology",
+  "keywords": [
+    "synology",
+    "dsm",
+    "nas",
+    "security",
+    "logs"
+  ],
+  "server": {
+    "type": "python",
+    "entry_point": "server/synology_mcp.py",
+    "mcp_config": {
+      "command": "python3",
+      "args": [
+        "${__dirname}/server/synology_mcp.py"
+      ],
+      "env": {
+        "SYNOLOGY_URL": "${user_config.url}",
+        "SYNOLOGY_USERNAME": "${user_config.username}",
+        "SYNOLOGY_PASSWORD": "${user_config.password}",
+        "SYNOLOGY_VERIFY_SSL": "${user_config.verify_ssl}",
+        "SYNOLOGY_ALLOW_WRITE": "${user_config.allow_write}"
+      }
+    }
+  },
+  "user_config": {
+    "url": {
+      "type": "string",
+      "title": "DSM address",
+      "required": true,
+      "description": "Address of DSM, e.g. https://192.168.1.10:5001"
+    },
+    "username": {
+      "type": "string",
+      "title": "DSM account",
+      "required": true,
+      "description": "A dedicated account of the administrators group (the Log Center needs it), without two-factor authentication."
+    },
+    "password": {
+      "type": "string",
+      "title": "Password",
+      "required": true,
+      "sensitive": true,
+      "description": "Password of this account."
+    },
+    "verify_ssl": {
+      "type": "boolean",
+      "title": "Check the DSM certificate",
+      "required": false,
+      "default": false,
+      "description": "Leave off when DSM uses a self-signed certificate."
+    },
+    "allow_write": {
+      "type": "boolean",
+      "title": "Allow changes",
+      "required": false,
+      "default": false,
+      "description": "Block or unblock IP addresses in the block list of DSM."
+    }
+  },
+  "_meta": {
+    "io.github.mrth0m.mcp-bundles": {
+      "summary": "Synology DSM security: connection and file transfer logs, auto block list",
+      "summary_fr": "Sécurité Synology DSM : journaux de connexion et de transfert de fichiers, liste d'auto-blocage"
+    }
+  }
+}
