@@ -45,7 +45,7 @@ from typing import Any, Callable
 import mcp_stdio
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "3.1.2"}
+SERVER_INFO = {"name": "omada", "version": "3.1.3"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
 # Logs: how many lines a call may read at most (pages of PAGE_SIZE).
@@ -607,7 +607,8 @@ class Tools:
             raise OmadaError("'max_scan' must be a number") from None
         # complete: every line of the period was read. It only becomes true
         # when the controller has no more lines, never when a limit stops us.
-        self.scan_state = {"scanned": 0, "complete": False, "stopped": None, "oldest": None}
+        self.scan_state = {"scanned": 0, "complete": False, "stopped": None, "oldest": None,
+                           "from": start, "to": end, "excluded": 0, "notMatched": 0}
         for row in self.client.pages(f"/sites/{self._site(args)}/logs/{kind}", query):
             if self.scan_state["scanned"] >= cap:
                 self.scan_state["stopped"] = "max_scan"
@@ -616,23 +617,37 @@ class Tools:
             if isinstance(row, dict) and isinstance(row.get("time"), (int, float)):
                 self.scan_state["oldest"] = row["time"]
             text = json.dumps(row, ensure_ascii=False).lower()
-            kept = all(w in text for w in search) and not any(w in text for w in exclude)
-            yield row, kept
+            matched = all(w in text for w in search)
+            dropped = matched and any(w in text for w in exclude)
+            if not matched:
+                self.scan_state["notMatched"] += 1
+            elif dropped:
+                self.scan_state["excluded"] += 1
+            yield row, matched and not dropped
         self.scan_state["complete"] = True
 
     def _coverage(self, args: dict[str, Any]) -> dict[str, Any]:
         state = self.scan_state
-        out: dict[str, Any] = {"hours": _hours(args), "scanned": state["scanned"], "complete": state["complete"]}
+        fmt = lambda ms: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(ms / 1000))  # noqa: E731
+        # from / to: the period asked; oldest: the oldest line read. complete
+        # is true only when every line from 'from' to 'to' was read.
+        out: dict[str, Any] = {"hours": _hours(args), "from": fmt(state["from"]), "to": fmt(state["to"]),
+                               "scanned": state["scanned"], "complete": state["complete"]}
         if state["oldest"]:
-            out["oldest"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(state["oldest"] / 1000))
+            out["oldest"] = fmt(state["oldest"])
+        if args.get("exclude"):
+            out["excluded"] = state["excluded"]
+        if args.get("search"):
+            out["notMatched"] = state["notMatched"]
         if state["stopped"] == "limit":
             out["stopped"] = "limit"
-            out["note"] = ("'limit' lines were found before the start of the period: older lines were not read. "
-                           "Raise limit, narrow with module / exclude / search, or use the summary tool.")
+            out["note"] = ("'limit' matching lines were found before reaching the start of the period: older "
+                           "lines were not read. Raise limit, narrow with module / exclude / search, or use the "
+                           "summary tool.")
         elif state["stopped"] == "max_scan":
             out["stopped"] = "max_scan"
-            out["note"] = ("max_scan reached before the start of the period: older lines were not read. "
-                           "Raise max_scan, shorten hours, or narrow with module / exclude.")
+            out["note"] = ("max_scan lines were read before reaching the start of the period: older lines were "
+                           "not read. Raise max_scan, shorten hours, or narrow with module.")
         return out
 
     def _logs(self, args: dict[str, Any], kind: str) -> Any:
@@ -644,13 +659,12 @@ class Tools:
                 entries.append(log_entry(row))
                 if len(entries) >= limit:
                     # Full: the period is covered only if nothing else matches.
-                    last_time = row.get("time") if isinstance(row, dict) else None
+                    # The lines read to find out are not part of the answer:
+                    # if one matches, the coverage is that of the last line given.
+                    given = dict(self.scan_state)
                     for _row, more in scan:
                         if more:
-                            # That line was not given: coverage ends at the last line given.
-                            self.scan_state["scanned"] -= 1
-                            self.scan_state["oldest"] = last_time
-                            self.scan_state["stopped"] = "limit"
+                            self.scan_state.update(given, stopped="limit")
                             break
                     break
         return {"entries": entries, "coverage": self._coverage(args)}

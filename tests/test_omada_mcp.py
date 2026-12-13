@@ -243,8 +243,9 @@ def test_wan_events_alerts_overview(controller):
 def test_events_without_the_noise(controller):
     error, result = call(controller, "list_events", {"hours": 168, "exclude": ["DHCP"], "limit": 50})
     assert not error and [e["id"] for e in result["entries"]] == ["r1", "r2", "r3"]
-    assert result["coverage"] == {"hours": 168, "scanned": 323, "complete": True,
-                                  "oldest": result["coverage"]["oldest"]}
+    coverage = result["coverage"]
+    assert {k: coverage[k] for k in ("hours", "scanned", "complete", "excluded")} == \
+        {"hours": 168, "scanned": 323, "complete": True, "excluded": 320}
     error, result = call(controller, "list_events", {"exclude": "dhcp", "max_scan": 100})
     assert not error and [e["id"] for e in result["entries"]] == ["r1"]
     assert result["coverage"]["complete"] is False and "max_scan" in result["coverage"]["note"]
@@ -257,6 +258,19 @@ def test_coverage_is_never_complete_when_a_limit_stops_the_reading(controller):
     assert not error and len(result["entries"]) == 50
     assert coverage["complete"] is False and coverage["stopped"] == "limit" and "limit" in coverage["note"]
     assert coverage["oldest"] == result["entries"][-1]["at"] and coverage["scanned"] == 50
+    assert coverage["from"] < coverage["to"] and "before reaching the start" in coverage["note"]
+
+
+def test_empty_answers_and_counters(controller):
+    error, result = call(controller, "list_events", {"hours": 168, "exclude": ["DHCP", "salon", "WLAN", "WAN"]})
+    assert not error and result["entries"] == [] and result["coverage"]["excluded"] == 323
+    assert result["coverage"]["complete"] is True
+    error, result = call(controller, "list_events", {"hours": 168, "search": "nothing-like-this"})
+    assert result["entries"] == [] and result["coverage"]["notMatched"] == 323
+    # Lines read past the limit to check for more are not counted.
+    error, result = call(controller, "list_events", {"hours": 168, "exclude": ["DHCP"], "limit": 1})
+    assert [e["id"] for e in result["entries"]] == ["r1"] and result["coverage"]["stopped"] == "limit"
+    assert result["coverage"]["scanned"] == 41 and result["coverage"]["excluded"] == 40
     # The limit reached exactly on the last matching line: everything was read.
     error, result = call(controller, "list_events", {"hours": 168, "exclude": ["DHCP"], "limit": 3})
     assert [e["id"] for e in result["entries"]] == ["r1", "r2", "r3"]
@@ -277,7 +291,7 @@ def test_event_summary(controller):
     assert any(k["kind"] == "WAN# of [Gateway] link is down." for k in kinds)
     assert sorted(e["id"] for e in result["rare"]) == ["r1", "r2", "r3"]
     error, result = call(controller, "summarize_events", {"hours": 168, "rare_max": 0})
-    assert not error and "rare" not in result  # empty lists are left out
+    assert not error and result["rare"] == []
     error, result = call(controller, "summarize_alerts", {})
     assert not error and result["total"] == 1
 

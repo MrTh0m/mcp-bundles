@@ -27,11 +27,16 @@ def log(prefix: str, message: str) -> None:
     print(message if not sys.stderr.isatty() else f"[{prefix}] {message}", file=sys.stderr, flush=True)
 
 
+# Lists that say "nothing found" when empty: kept, so that an empty answer
+# is not mistaken for a missing one.
+KEEP_EMPTY = {"entries", "kinds", "rare"}
+
+
 def compact(value: Any) -> Any:
-    """Drop empty values to keep answers short."""
+    """Drop empty values to keep answers short (except the KEEP_EMPTY lists)."""
     if isinstance(value, dict):
         out = {k: compact(v) for k, v in value.items()}
-        return {k: v for k, v in out.items() if v not in (None, "", [], {})}
+        return {k: v for k, v in out.items() if v not in (None, "", [], {}) or (k in KEEP_EMPTY and v == [])}
     if isinstance(value, list):
         return [compact(v) for v in value]
     return value

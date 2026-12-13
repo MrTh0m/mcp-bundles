@@ -6,7 +6,7 @@
         "name": "io.github.mrth0m/freebox",
         "title": "Freebox",
         "description": "Freebox OS: connection, devices, Wi-Fi, guest access, forwarding, calls; writes optional",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -16,9 +16,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/freebox-v1.1.0/freebox-1.1.0.mcpb",
-            "version": "1.1.0",
-            "fileSha256": "c45b23fafd2eeae65b4fa8d33c0dc7c06d96245f830bfc034e3d6fa00ec0dcca",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/freebox-v1.1.1/freebox-1.1.1.mcpb",
+            "version": "1.1.1",
+            "fileSha256": "c3da8b4632fbf0bdbdab74f6764585c3897e40292bf8a100d453bd71dfed510a",
             "transport": {
               "type": "stdio"
             }
@@ -41,7 +41,7 @@
         "name": "io.github.mrth0m/omada",
         "title": "TP-Link Omada",
         "description": "TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events; changes optional",
-        "version": "3.1.2",
+        "version": "3.1.3",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -51,9 +51,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.1.2/omada-3.1.2.mcpb",
-            "version": "3.1.2",
-            "fileSha256": "6fa9fcef98572d65ab3336a8a43ca8e5936de880fda311add6953857cdb832e8",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.1.3/omada-3.1.3.mcpb",
+            "version": "3.1.3",
+            "fileSha256": "26b4ddb9f92d3640f6615d7e4123dba637217925697eb5cb3cbd921b2f49014c",
             "transport": {
               "type": "stdio"
             }
@@ -76,7 +76,7 @@
         "name": "io.github.mrth0m/omada-network",
         "title": "TP-Link Omada Network",
         "description": "TP-Link Omada network settings: LAN, VLANs, WAN, routing, NAT, DHCP, DNS; changes optional",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -86,9 +86,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-network-v1.0.1/omada-network-1.0.1.mcpb",
-            "version": "1.0.1",
-            "fileSha256": "4667f27b1dd4e82676e852aec7dc01c75d05079ac57a193f9b7af5727f57809c",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-network-v1.0.2/omada-network-1.0.2.mcpb",
+            "version": "1.0.2",
+            "fileSha256": "a56633b24e343a7bf6ca427b19d33a42523634dd29d73af2d86c5759f2397a0e",
             "transport": {
               "type": "stdio"
             }
@@ -108,7 +108,7 @@
         "name": "io.github.mrth0m/synology",
         "title": "Synology",
         "description": "Synology DSM security: connection and file transfer logs, auto block list",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -118,9 +118,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/synology-v1.0.0/synology-1.0.0.mcpb",
-            "version": "1.0.0",
-            "fileSha256": "f6382ea4114d7d4cda34581001ab1c41e57a02344c6a89f984132104a71e42a5",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/synology-v1.0.1/synology-1.0.1.mcpb",
+            "version": "1.0.1",
+            "fileSha256": "272009e0f5ac1e5f0188ea4a89336c3b56f5a319331b360d4034278e82e3ecb2",
             "transport": {
               "type": "stdio"
             }

@@ -47,7 +47,7 @@ from typing import Any, Callable
 import mcp_stdio
 from mcp_stdio import read_only, schema
 
-SERVER_INFO = {"name": "freebox", "version": "1.1.0"}
+SERVER_INFO = {"name": "freebox", "version": "1.1.1"}
 APP_ID = "fr.mcpgateway.readonly"
 APP_NAME = "MCP Gateway (lecture seule)"
 APP_NAME_WRITE = "MCP Gateway"  # when writes are allowed, at pairing time

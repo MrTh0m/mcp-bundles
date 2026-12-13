@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "omada",
   "display_name": "TP-Link Omada",
-  "version": "3.1.2",
+  "version": "3.1.3",
   "description": "TP-Link Omada SDN controller: sites, devices, clients, WAN, Wi-Fi networks, events and alerts; changes optional.",
   "long_description": "Uses the official Omada Open API with an application created on the controller (Settings > Platform Integration > Open API, Client mode). Reads by default. Every tool calls fixed Open API paths; no tool calls an arbitrary endpoint. With 'Allow changes' it can also block, reconnect, rename or limit clients, reboot, locate or upgrade devices, turn switch ports and PoE on or off, power cycle PoE, turn SSIDs and LEDs on or off, scan for rogue access points. The role of the Open API application is the other limit: Viewer for reading only, Administrator for changes. Wi-Fi passwords and other secrets are hidden from the answers. Python standard library only.",
   "author": {
