@@ -133,6 +133,13 @@ class FakeController:
                         {"ssidId": "s2", "name": "Invités", "security": 3}],
                     f"{s}/lan-profiles": [{"id": "p1", "name": "All"}],
                 }
+                # Like the controller: a missing required parameter is a
+                # Spring error, without the errorCode of the Open API.
+                required = {f"{s}/logs/events": ("filters.timeStart", "filters.timeEnd"),
+                            f"{s}/logs/alerts": ("filters.timeStart", "filters.timeEnd"),
+                            f"{s}/dashboard/wifi-summary": ("start", "end")}.get(path, ())
+                if any(k not in query for k in required):
+                    return self._send({"timestamp": 1, "status": 400, "error": "Bad Request", "path": url.path})
                 if path in routes:
                     rows = routes[path]
                     page, size = int(query.get("page", 1)), int(query.get("pageSize", 10))
@@ -144,6 +151,7 @@ class FakeController:
                     f"{s}/aps/AA-AA-AA-AA-AA-03": {"name": "AP salon", "channel": 36},
                     f"{s}/clients/BB-BB-BB-BB-BB-01": CLIENTS[0],
                     f"{s}/dashboard/overview-diagram": {"totalDeviceNum": 3},
+                    f"{s}/dashboard/wifi-summary": {"totalSsids": 2},
                 }
                 if path in single:
                     return self._send({"errorCode": 0, "result": single[path]})
@@ -206,11 +214,23 @@ def test_wan_events_alerts_overview(controller):
     _, events = call(controller, "list_events", {"hours": 2})
     assert events[0]["msg"] == "event"
     query = next(q for p, q in controller.seen if p.endswith("/logs/events"))
-    assert int(query["filters.endTime"]) - int(query["filters.startTime"]) == 2 * 3600 * 1000
-    _, alerts = call(controller, "list_alerts")
-    assert alerts[0]["msg"] == "alert"
+    assert int(query["filters.timeEnd"]) - int(query["filters.timeStart"]) == 2 * 3600 * 1000  # milliseconds
+    error, alerts = call(controller, "list_alerts", {"module": "Device", "resolved": False})
+    assert not error and alerts[0]["msg"] == "alert"
+    query = [q for p, q in controller.seen if p.endswith("/logs/alerts")][-1]
+    assert query["filters.module"] == "Device" and query["filters.resolved"] == "false"
+    _, found = call(controller, "list_events", {"search": "EVENT"})
+    assert len(found) == 1
     _, overview = call(controller, "get_site_overview")
-    assert overview["overview"]["totalDeviceNum"] == 3 and "wifiError" in overview
+    assert overview["overview"]["totalDeviceNum"] == 3 and overview["wifi"]["totalSsids"] == 2
+    query = [q for p, q in controller.seen if p.endswith("/wifi-summary")][-1]
+    assert int(query["end"]) - int(query["start"]) == 86400  # seconds
+
+
+def test_http_errors_are_described(controller):
+    client = om.OmadaClient(controller.url, "cid", "secret")
+    with pytest.raises(om.OmadaError, match=r"HTTP 400 Bad Request"):
+        client.get(f"/sites/{SITE}/logs/events")
 
 
 def test_wifi_keys_are_hidden(controller):

@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "omada-network",
   "display_name": "TP-Link Omada Network",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Network settings of a TP-Link Omada site: LAN and VLANs, WAN, routing, NAT, DHCP, DNS, IPTV, mDNS, VRRP, OSPF; changes optional.",
   "long_description": "One tool per operation of the official Omada Open API for the network settings of a site (LAN networks and VLANs, WAN and internet, static and policy routing, NAT and port forwarding, DHCP reservations, LAN DNS, DDNS, IP-MAC binding, IPTV, IGMP and MLD, mDNS, LAN multicast, UPnP, OUI based VLANs, VRRP, OSPF), generated from the Open API description. Reads by default; with 'Allow changes' the operations that change the configuration are added. The Open API describes the latest controllers: an operation your controller version does not have answers 'not found'. Use it with the TP-Link Omada bundle, which covers devices, clients and monitoring. Python standard library only.",
   "author": {

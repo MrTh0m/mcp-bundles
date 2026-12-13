@@ -38,6 +38,17 @@ class OmadaError(mcp_stdio.ToolError):
     """An error to report to the assistant as a failed tool call."""
 
 
+def describe_http_error(answer: dict[str, Any]) -> str:
+    """An HTTP error the controller answered in JSON (Spring: status, error, message)."""
+    status, error = answer.get("status"), answer.get("error") or answer.get("message")
+    if status or error:
+        text = f"HTTP {status} {error or ''}".strip()
+        if status == 404:
+            text += " (this controller version may not have this operation)"
+        return text
+    return "unexpected answer of the controller: " + json.dumps(answer, ensure_ascii=False)[:200]
+
+
 def normalize_mac(value: Any) -> str:
     text = str(value or "").strip()
     if not MAC_RE.match(text):
@@ -146,6 +157,8 @@ class OmadaClient:
             code = answer.get("errorCode")
             if code in AUTH_ERRORS and attempt == 0:
                 continue
+            if code is None:  # not an Open API answer: an HTTP error of the controller
+                raise OmadaError(describe_http_error(answer))
             if code != 0:
                 raise OmadaError(f"{answer.get('msg') or 'error'} ({code})")
             return answer.get("result")

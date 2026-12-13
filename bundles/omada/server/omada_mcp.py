@@ -45,7 +45,7 @@ from typing import Any, Callable
 import mcp_stdio
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "3.0.0"}
+SERVER_INFO = {"name": "omada", "version": "3.0.1"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
 # Error codes of an expired or invalid access token: authenticate again.
@@ -60,6 +60,17 @@ class OmadaError(mcp_stdio.ToolError):
 
 def log(message: str) -> None:
     mcp_stdio.log("omada", message)
+
+
+def describe_http_error(answer: dict[str, Any]) -> str:
+    """An HTTP error the controller answered in JSON (Spring: status, error, message)."""
+    status, error = answer.get("status"), answer.get("error") or answer.get("message")
+    if status or error:
+        text = f"HTTP {status} {error or ''}".strip()
+        if status == 404:
+            text += " (this controller version may not have this operation)"
+        return text
+    return "unexpected answer of the controller: " + json.dumps(answer, ensure_ascii=False)[:200]
 
 
 def normalize_mac(value: Any) -> str:
@@ -190,6 +201,8 @@ class OmadaClient:
             code = answer.get("errorCode")
             if code in AUTH_ERRORS and attempt == 0:
                 continue
+            if code is None:  # not an Open API answer: an HTTP error of the controller
+                raise OmadaError(f"{path}: {describe_http_error(answer)}")
             if code != 0:
                 raise OmadaError(f"{path}: {answer.get('msg') or 'error'} ({code})")
             return answer.get("result")
@@ -240,6 +253,7 @@ class OmadaClient:
 
 SITE_ARG = {"type": "string", "description": "Site name or id. Optional when the controller has one site or a default site is set."}
 MAC_ARG = {"type": "string", "description": "MAC address, e.g. AA-BB-CC-DD-EE-FF"}
+MODULE_ARG = {"type": "string", "enum": ["System", "Device", "Client"], "description": "Only this kind of event"}
 LIMIT_ARG = {"type": "integer", "minimum": 1, "maximum": MAX_ITEMS, "description": "Maximum number of items (default 200)"}
 
 
@@ -277,15 +291,19 @@ TOOLS = [
      "description": "WLAN groups of a site and their SSIDs (band, security, VLAN, enabled). Passwords are never returned.",
      "inputSchema": _schema({"site": SITE_ARG})},
     {"name": "list_events", "title": "List events",
-     "description": "Recent events of a site (connections, disconnections, configuration changes...).",
+     "description": "Recent events of a site (connections, disconnections, configuration changes...), newest first.",
      "inputSchema": _schema({"site": SITE_ARG,
                              "hours": {"type": "integer", "minimum": 1, "maximum": 720, "description": "How far back, default 24"},
-                             "search": {"type": "string", "description": "Text to search for"},
+                             "module": MODULE_ARG,
+                             "search": {"type": "string", "description": "Text to look for (client, device, IP...)"},
                              "limit": LIMIT_ARG})},
     {"name": "list_alerts", "title": "List alerts",
-     "description": "Recent alerts of a site (device offline, attacks, failures...).",
+     "description": "Recent alerts of a site (device offline, attacks, failures...), newest first.",
      "inputSchema": _schema({"site": SITE_ARG,
                              "hours": {"type": "integer", "minimum": 1, "maximum": 720, "description": "How far back, default 24"},
+                             "module": MODULE_ARG,
+                             "resolved": {"type": "boolean", "description": "Only resolved (true) or unresolved (false) alerts"},
+                             "search": {"type": "string", "description": "Text to look for (client, device, IP...)"},
                              "limit": LIMIT_ARG})},
     {"name": "list_port_profiles", "title": "List switch port profiles",
      "description": "Switch port profiles (LAN profiles) of a site, with their id, for set_switch_port.",
@@ -423,9 +441,11 @@ class Tools:
     def tool_get_site_overview(self, args: dict[str, Any]) -> Any:
         site = self._site(args)
         out: dict[str, Any] = {}
-        for key, path in (("overview", "/dashboard/overview-diagram"), ("wifi", "/dashboard/wifi-summary")):
+        now = int(time.time())
+        for key, path, query in (("overview", "/dashboard/overview-diagram", None),
+                                 ("wifi", "/dashboard/wifi-summary", {"start": now - 86400, "end": now})):
             try:
-                out[key] = self.client.get(f"/sites/{site}{path}")
+                out[key] = self.client.get(f"/sites/{site}{path}", query)
             except OmadaError as exc:
                 out[key + "Error"] = str(exc)
         return out
@@ -502,10 +522,18 @@ class Tools:
     def _logs(self, args: dict[str, Any], kind: str) -> Any:
         end = int(time.time() * 1000)
         start = end - _hours(args) * 3600 * 1000
-        query: dict[str, Any] = {"filters.startTime": start, "filters.endTime": end}
-        if args.get("search"):
-            query["searchKey"] = str(args["search"])
-        return self.client.get_all(f"/sites/{self._site(args)}/logs/{kind}", query, _limit(args, 100))
+        # Times in milliseconds; the Open API names them timeStart / timeEnd.
+        query: dict[str, Any] = {"filters.timeStart": start, "filters.timeEnd": end}
+        if args.get("module") in ("System", "Device", "Client"):
+            query["filters.module"] = args["module"]
+        if kind == "alerts" and isinstance(args.get("resolved"), bool):
+            query["filters.resolved"] = "true" if args["resolved"] else "false"
+        needle = str(args.get("search") or "").strip().lower()
+        rows = self.client.get_all(f"/sites/{self._site(args)}/logs/{kind}", query,
+                                   MAX_ITEMS if needle else _limit(args, 100))
+        if needle:
+            rows = [r for r in rows if needle in json.dumps(r, ensure_ascii=False).lower()]
+        return rows[:_limit(args, 100)]
 
     def tool_list_events(self, args: dict[str, Any]) -> Any:
         return self._logs(args, "events")
