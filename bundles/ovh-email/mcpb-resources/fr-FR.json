@@ -30,6 +30,14 @@
       "title": "Service par défaut",
       "description": "Domaine utilisé quand aucun n'est précisé (par exemple exemple.fr). Inutile avec un seul domaine e-mail."
     },
+    "services": {
+      "title": "Services autorisés",
+      "description": "Seulement ces domaines e-mail, séparés par des virgules, * accepté (par exemple nidobyte.fr). Les autres sont retirés des listes et refusés. Vide : tous ceux que les identifiants atteignent."
+    },
+    "excluded_services": {
+      "title": "Services exclus",
+      "description": "Domaines e-mail jamais utilisés, même s'ils sont autorisés au-dessus (même format)."
+    },
     "allow_write": {
       "title": "Autoriser les modifications",
       "description": "Ajoute les opérations qui changent les comptes et l'acheminement du courrier (comptes, mots de passe, redirections, filtres, répondeurs, listes, filtre MX). Les modifications s'appliquent tout de suite."

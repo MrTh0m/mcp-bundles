@@ -30,6 +30,14 @@
       "title": "Service par défaut",
       "description": "Nom de domaine utilisé quand aucun n'est précisé (par exemple exemple.fr). Inutile avec un seul domaine."
     },
+    "services": {
+      "title": "Services autorisés",
+      "description": "Seulement ces domaines, séparés par des virgules, * accepté (par exemple nidobyte.fr, *.fr). Les autres sont retirés des listes et refusés. Vide : tous ceux que les identifiants atteignent."
+    },
+    "excluded_services": {
+      "title": "Services exclus",
+      "description": "Domaines jamais utilisés, même s'ils sont autorisés au-dessus (même format)."
+    },
     "allow_write": {
       "title": "Autoriser les modifications",
       "description": "Ajoute les opérations qui changent les domaines et zones DNS (enregistrements, redirections, serveurs DNS, DNSSEC...). Les modifications s'appliquent tout de suite."

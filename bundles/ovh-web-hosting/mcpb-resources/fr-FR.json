@@ -30,6 +30,14 @@
       "title": "Service par défaut",
       "description": "Hébergement utilisé quand aucun n'est précisé (son nom de service). Inutile avec un seul hébergement."
     },
+    "services": {
+      "title": "Services autorisés",
+      "description": "Seulement ces hébergements, séparés par des virgules, * accepté (par exemple nidobyte.fr). Les autres sont retirés des listes et refusés. Vide : tous ceux que les identifiants atteignent."
+    },
+    "excluded_services": {
+      "title": "Services exclus",
+      "description": "Hébergements jamais utilisés, même s'ils sont autorisés au-dessus (même format)."
+    },
     "allow_write": {
       "title": "Autoriser les modifications",
       "description": "Ajoute les opérations qui changent l'hébergement (domaines attachés, SSL, PHP, bases, utilisateurs, cron, restaurations...). Les modifications s'appliquent tout de suite."

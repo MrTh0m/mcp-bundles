@@ -1,6 +1,18 @@
 {
   "changelog": [
     {
+      "version": "1.1.0",
+      "date": "2026-12-19",
+      "en": [
+        "New settings: allowed and excluded services, names or patterns with * (e.g. nidobyte.fr). The e-mail domains outside them are left out of the lists, refused as targets and never picked as default; the server instructions name the limit.",
+        "The default service only chooses the service when none is given: use the allowed services to limit the server."
+      ],
+      "fr": [
+        "Nouveaux réglages : services autorisés et services exclus, noms ou motifs avec * (par exemple nidobyte.fr). Les domaines e-mail hors de ces listes sont retirés des listes, refusés comme cible et jamais choisis par défaut ; les instructions du serveur indiquent la limite.",
+        "Le service par défaut ne fait que choisir le service quand aucun n'est précisé : utilisez les services autorisés pour limiter le serveur."
+      ]
+    },
+    {
       "version": "1.0.0",
       "date": "2026-12-19",
       "en": [

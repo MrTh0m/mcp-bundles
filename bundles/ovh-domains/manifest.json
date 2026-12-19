@@ -3,9 +3,9 @@
   "manifest_version": "0.3",
   "name": "ovh-domains",
   "display_name": "OVHcloud Domains & DNS",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Domain names and DNS zones of an OVHcloud account: records, redirections, DynHost, name servers, DNSSEC, tasks. Changes optional.",
-  "long_description": "One tool per operation of the OVHcloud API for domains and DNS zones (/domain), generated from the API description: domains (state, transfer lock, name servers, DNSSEC, DS and glue records, options, service dates, tasks) and DNS zones (records, redirections, DynHost, SOA, history and restore, export and import, DNSSEC). Reads by default; with 'Allow changes' the operations that change domains and zones are added, each saying what it can cut, with 'confirm' and the maintenance window on the riskiest ones. Left out: termination, contact change, renewal, outgoing transfers and the transfer code. Sign in with application keys (rights on /domain and /domain/*) or a service account with an IAM policy on its domains. Python standard library only.",
+  "long_description": "One tool per operation of the OVHcloud API for domains and DNS zones (/domain), generated from the API description: domains (state, transfer lock, name servers, DNSSEC, DS and glue records, options, service dates, tasks) and DNS zones (records, redirections, DynHost, SOA, history and restore, export and import, DNSSEC). Reads by default; with 'Allow changes' the operations that change domains and zones are added, each saying what it can cut, with 'confirm' and the maintenance window on the riskiest ones. Left out: termination, contact change, renewal, outgoing transfers and the transfer code. Sign in with application keys (rights on /domain and /domain/*) or a service account with an IAM policy on its domains. Allowed and excluded services can be set to limit it to some of the account's services. Python standard library only.",
   "author": {
     "name": "MrTh0m",
     "url": "https://github.com/MrTh0m"
@@ -54,6 +54,8 @@
         "OVH_CLIENT_ID": "${user_config.client_id}",
         "OVH_CLIENT_SECRET": "${user_config.client_secret}",
         "OVH_SERVICE": "${user_config.service}",
+        "OVH_SERVICES": "${user_config.services}",
+        "OVH_EXCLUDED_SERVICES": "${user_config.excluded_services}",
         "OVH_ALLOW_WRITE": "${user_config.allow_write}",
         "OVH_MAINTENANCE_WINDOW": "${user_config.maintenance_window}"
       }
@@ -111,6 +113,20 @@
       "required": false,
       "default": "",
       "description": "Domain name used when none is given (e.g. example.com). Not needed with a single domain."
+    },
+    "services": {
+      "type": "string",
+      "title": "Allowed services",
+      "required": false,
+      "default": "",
+      "description": "Only these domains, separated by commas, * allowed (e.g. nidobyte.fr, *.fr). The others are left out of the lists and refused. Empty: all those the credentials reach."
+    },
+    "excluded_services": {
+      "type": "string",
+      "title": "Excluded services",
+      "required": false,
+      "default": "",
+      "description": "Domains never used, even when allowed above (same format)."
     },
     "allow_write": {
       "type": "boolean",

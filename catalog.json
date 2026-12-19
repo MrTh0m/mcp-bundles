@@ -368,7 +368,7 @@
         "name": "io.github.mrth0m/ovh-domains",
         "title": "OVHcloud Domains & DNS",
         "description": "OVHcloud domains and DNS zones: records, redirections, name servers, DNSSEC; changes optional",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -378,9 +378,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/ovh-domains-v1.0.0/ovh-domains-1.0.0.mcpb",
-            "version": "1.0.0",
-            "fileSha256": "883122474f7c76301e0420e7103a98d350ae5425cc8b55a654da98ae41b374bb",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/ovh-domains-v1.1.0/ovh-domains-1.1.0.mcpb",
+            "version": "1.1.0",
+            "fileSha256": "147b66dfdfa1d917dcd536e7ab5ce3871c57f2a12f705b64e3b6e157076ec8a8",
             "transport": {
               "type": "stdio"
             }
@@ -391,6 +391,18 @@
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Domaines et zones DNS OVHcloud : enregistrements, redirections, serveurs DNS, DNSSEC ; modifications en option",
           "changelog": [
+            {
+              "version": "1.1.0",
+              "date": "2026-12-19",
+              "en": [
+                "New settings: allowed and excluded services, names or patterns with * (e.g. nidobyte.fr, *.fr). The domains outside them are left out of the lists, refused as targets and never picked as default; the server instructions name the limit.",
+                "The default service only chooses the service when none is given: use the allowed services to limit the server."
+              ],
+              "fr": [
+                "Nouveaux réglages : services autorisés et services exclus, noms ou motifs avec * (par exemple nidobyte.fr, *.fr). Les domaines hors de ces listes sont retirés des listes, refusés comme cible et jamais choisis par défaut ; les instructions du serveur indiquent la limite.",
+                "Le service par défaut ne fait que choisir le service quand aucun n'est précisé : utilisez les services autorisés pour limiter le serveur."
+              ]
+            },
             {
               "version": "1.0.0",
               "date": "2026-12-19",
@@ -416,7 +428,7 @@
         "name": "io.github.mrth0m/ovh-email",
         "title": "OVHcloud Email (MX Plan)",
         "description": "OVHcloud e-mail (MX Plan): mailboxes, redirections, replies, filters, lists; changes optional",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -426,9 +438,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/ovh-email-v1.0.0/ovh-email-1.0.0.mcpb",
-            "version": "1.0.0",
-            "fileSha256": "56020198e64342ac9f438a852e317fc2414226f59989cee510f6633779d2acfb",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/ovh-email-v1.1.0/ovh-email-1.1.0.mcpb",
+            "version": "1.1.0",
+            "fileSha256": "28391f4ca02fc8745ee4ed72f15045347bdc6aabc9a538f10daa4f285ec40ca6",
             "transport": {
               "type": "stdio"
             }
@@ -439,6 +451,18 @@
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "E-mails OVHcloud (MX Plan) : comptes, redirections, répondeurs, filtres, listes ; modifications en option",
           "changelog": [
+            {
+              "version": "1.1.0",
+              "date": "2026-12-19",
+              "en": [
+                "New settings: allowed and excluded services, names or patterns with * (e.g. nidobyte.fr). The e-mail domains outside them are left out of the lists, refused as targets and never picked as default; the server instructions name the limit.",
+                "The default service only chooses the service when none is given: use the allowed services to limit the server."
+              ],
+              "fr": [
+                "Nouveaux réglages : services autorisés et services exclus, noms ou motifs avec * (par exemple nidobyte.fr). Les domaines e-mail hors de ces listes sont retirés des listes, refusés comme cible et jamais choisis par défaut ; les instructions du serveur indiquent la limite.",
+                "Le service par défaut ne fait que choisir le service quand aucun n'est précisé : utilisez les services autorisés pour limiter le serveur."
+              ]
+            },
             {
               "version": "1.0.0",
               "date": "2026-12-19",
@@ -464,7 +488,7 @@
         "name": "io.github.mrth0m/ovh-web-hosting",
         "title": "OVHcloud Web Hosting",
         "description": "OVHcloud web hosting: domains, SSL, PHP, databases, FTP/SSH users, cron, logs; changes optional",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -474,9 +498,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/ovh-web-hosting-v1.0.0/ovh-web-hosting-1.0.0.mcpb",
-            "version": "1.0.0",
-            "fileSha256": "7bcd23ba3e4b6e142053e8e17b5b07112b4bd1cde4a49fe40fe1ea3367dd1c7a",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/ovh-web-hosting-v1.1.0/ovh-web-hosting-1.1.0.mcpb",
+            "version": "1.1.0",
+            "fileSha256": "7c937e6755f3bcc93baba79c0ab6283f871ae462c3d7c1c97fbadf71b657e5f8",
             "transport": {
               "type": "stdio"
             }
@@ -487,6 +511,18 @@
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Hébergement web OVHcloud : domaines, SSL, PHP, bases, utilisateurs FTP/SSH, cron, logs ; modifications en option",
           "changelog": [
+            {
+              "version": "1.1.0",
+              "date": "2026-12-19",
+              "en": [
+                "New settings: allowed and excluded services, names or patterns with * (e.g. nidobyte.fr). The hostings outside them are left out of the lists, refused as targets and never picked as default; the server instructions name the limit.",
+                "The default service only chooses the service when none is given: use the allowed services to limit the server."
+              ],
+              "fr": [
+                "Nouveaux réglages : services autorisés et services exclus, noms ou motifs avec * (par exemple nidobyte.fr). Les hébergements hors de ces listes sont retirés des listes, refusés comme cible et jamais choisis par défaut ; les instructions du serveur indiquent la limite.",
+                "Le service par défaut ne fait que choisir le service quand aucun n'est précisé : utilisez les services autorisés pour limiter le serveur."
+              ]
+            },
             {
               "version": "1.0.0",
               "date": "2026-12-19",

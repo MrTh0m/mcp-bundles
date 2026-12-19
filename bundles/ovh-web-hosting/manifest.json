@@ -3,9 +3,9 @@
   "manifest_version": "0.3",
   "name": "ovh-web-hosting",
   "display_name": "OVHcloud Web Hosting",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Web hostings of an OVHcloud account: attached domains, SSL, PHP and runtime, databases and dumps, FTP/SSH users, cron, logs. Changes optional.",
-  "long_description": "One tool per operation of the OVHcloud API for web hosting (/hosting/web), generated from the API description: attached domains, SSL certificate, runtime and PHP configuration, environment variables, databases with their dumps and copies, FTP/SSH users, cron tasks, modules, CDN, logs access, statistics, snapshots, tasks and incidents. Reads by default; with 'Allow changes' the operations that change the hosting are added, each saying what it can cut, with 'confirm' and the maintenance window on restores and runtime changes. Left out: termination, contact change, renewal, boosts and local SEO. Sign in with application keys (rights on /hosting/web and /hosting/web/*) or a service account with an IAM policy on its hostings. Python standard library only.",
+  "long_description": "One tool per operation of the OVHcloud API for web hosting (/hosting/web), generated from the API description: attached domains, SSL certificate, runtime and PHP configuration, environment variables, databases with their dumps and copies, FTP/SSH users, cron tasks, modules, CDN, logs access, statistics, snapshots, tasks and incidents. Reads by default; with 'Allow changes' the operations that change the hosting are added, each saying what it can cut, with 'confirm' and the maintenance window on restores and runtime changes. Left out: termination, contact change, renewal, boosts and local SEO. Sign in with application keys (rights on /hosting/web and /hosting/web/*) or a service account with an IAM policy on its hostings. Allowed and excluded services can be set to limit it to some of the account's services. Python standard library only.",
   "author": {
     "name": "MrTh0m",
     "url": "https://github.com/MrTh0m"
@@ -55,6 +55,8 @@
         "OVH_CLIENT_ID": "${user_config.client_id}",
         "OVH_CLIENT_SECRET": "${user_config.client_secret}",
         "OVH_SERVICE": "${user_config.service}",
+        "OVH_SERVICES": "${user_config.services}",
+        "OVH_EXCLUDED_SERVICES": "${user_config.excluded_services}",
         "OVH_ALLOW_WRITE": "${user_config.allow_write}",
         "OVH_MAINTENANCE_WINDOW": "${user_config.maintenance_window}"
       }
@@ -112,6 +114,20 @@
       "required": false,
       "default": "",
       "description": "Hosting used when none is given (its service name). Not needed with a single hosting."
+    },
+    "services": {
+      "type": "string",
+      "title": "Allowed services",
+      "required": false,
+      "default": "",
+      "description": "Only these hostings, separated by commas, * allowed (e.g. nidobyte.fr). The others are left out of the lists and refused. Empty: all those the credentials reach."
+    },
+    "excluded_services": {
+      "type": "string",
+      "title": "Excluded services",
+      "required": false,
+      "default": "",
+      "description": "Hostings never used, even when allowed above (same format)."
     },
     "allow_write": {
       "type": "boolean",
