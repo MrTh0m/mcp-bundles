@@ -89,7 +89,7 @@
         "name": "io.github.mrth0m/omada",
         "title": "TP-Link Omada",
         "description": "TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events; changes optional",
-        "version": "3.3.1",
+        "version": "3.3.2",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -99,9 +99,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.3.1/omada-3.3.1.mcpb",
-            "version": "3.3.1",
-            "fileSha256": "2cda89b87cd5999b553afc521f04dc3beef9b73c1a6a6bda2d897b486c80c359",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.3.2/omada-3.3.2.mcpb",
+            "version": "3.3.2",
+            "fileSha256": "1fc979e36348ecb076fdb562cdee07e66acbaf49568d28e4d8fd3b1135249101",
             "transport": {
               "type": "stdio"
             }
@@ -115,6 +115,18 @@
             "omada"
           ],
           "changelog": [
+            {
+              "version": "3.3.2",
+              "date": "2026-12-19",
+              "en": [
+                "Upgrade plans: the step of an upgrade is marked done or failed as soon as firmware_status sees its end, the last step included (it stayed 'started').",
+                "Online upgrade: the end is kept; when the controller no longer knows a finished upgrade, the device back online with another version counts as done, instead of an 'unknown' state that blocked the next upgrade."
+              ],
+              "fr": [
+                "Plans de mise à jour : l'étape d'une mise à jour passe à « done » ou « failed » dès que firmware_status en voit la fin, y compris la dernière étape (elle restait « started »).",
+                "Mise à jour en ligne : la fin est conservée ; quand le contrôleur ne connaît plus une mise à jour terminée, l'équipement revenu en ligne avec une autre version compte comme terminé, au lieu d'un état « unknown » qui bloquait la mise à jour suivante."
+              ]
+            },
             {
               "version": "3.3.1",
               "date": "2026-12-19",

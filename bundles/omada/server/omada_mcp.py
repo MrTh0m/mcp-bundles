@@ -52,7 +52,7 @@ import guards
 import mcp_stdio
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "3.3.1"}
+SERVER_INFO = {"name": "omada", "version": "3.3.2"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
 # Logs: how many lines a call may read at most (pages of PAGE_SIZE).
@@ -1059,23 +1059,35 @@ class Tools:
         return out
 
     def _progress(self) -> dict[str, Any] | None:
-        """State of the upgrade started last: running, done, failed."""
+        """State of the upgrade started last: running, restarting, done, failed.
+        Once done or failed, the end is kept, so it never turns back to unknown."""
         if not self.active:
             return None
         active = self.active
+        if active.get("final"):
+            return {**_public(active), **({"to": active["to"]} if active.get("to") else {}), **active["final"]}
         if active.get("task"):
             return self._manual_progress(active)
+        device = next((d for d in self._devices(active["site"])
+                       if normalize_mac_safe(d.get("mac")) == active["mac"]), {})
         try:
             result = self.client.get(f"/sites/{active['site']}/devices/{active['mac']}/online-upgrade-result") or {}
         except OmadaError as exc:
+            # The controller may forget a finished upgrade: the device back with
+            # another version than before says it is done.
+            if (device.get("status") == 1 and active.get("from")
+                    and device.get("firmwareVersion") not in (None, "", active["from"])):
+                return {**_public(active), **self._finish(active, {"state": "done",
+                                                                   "current": device.get("firmwareVersion")})}
             return {**_public(active), "state": "unknown", "error": str(exc)}
-        state = "running" if not result.get("finished") else ("done" if result.get("success") else "failed")
-        if state == "done":
-            device = next((d for d in self._devices(active["site"])
-                           if normalize_mac_safe(d.get("mac")) == active["mac"]), {})
-            if device.get("status") != 1:
-                state = "restarting"  # upgraded, not back online yet
-        return {**_public(active), "state": state}
+        if not result.get("finished"):
+            return {**_public(active), "state": "running"}
+        if not result.get("success"):
+            return {**_public(active), **self._finish(active, {"state": "failed"})}
+        if device.get("status") != 1:
+            return {**_public(active), "state": "restarting"}  # upgraded, not back online yet
+        return {**_public(active), **self._finish(active, {"state": "done",
+                                                           "current": device.get("firmwareVersion")})}
 
     def _manual_progress(self, active: dict[str, Any]) -> dict[str, Any]:
         """State of a manual upgrade. The device decides: back online with the
@@ -1110,11 +1122,15 @@ class Tools:
                                                 "current": device.get("firmwareVersion")})}
 
     def _finish(self, active: dict[str, Any], final: dict[str, Any]) -> dict[str, Any]:
-        """Keep the end of a manual upgrade, and mark the step of its plan."""
+        """Keep the end of an upgrade, and mark the step of its plan; a failure stops the plan."""
         active["final"] = final
         plan = self.plans.get(str(active.get("plan") or ""))
         if plan:
-            plan["steps"][0]["state"] = final["state"]
+            for step in plan["steps"]:
+                if step["mac"] == active["mac"] and step["state"] == "started":
+                    step["state"] = final["state"]
+                    if final["state"] == "failed" and not plan["stopped"]:
+                        plan["stopped"] = f"the upgrade of {step['name']} failed"
         return final
 
     def _check_free(self) -> None:
@@ -1132,7 +1148,7 @@ class Tools:
         mac = normalize_mac_safe(device.get("mac"))
         self.client.request("POST", f"/sites/{site}/devices/{mac}/start-online-upgrade")
         self.active = {"site": site, "mac": mac, "name": _name(device), "kind": _device_kind(device),
-                       "started": time.strftime("%Y-%m-%d %H:%M:%S")}
+                       "started": time.strftime("%Y-%m-%d %H:%M:%S"), "from": device.get("firmwareVersion")}
         return {"ok": True, "action": f"firmware upgrade of {_name(device)} started",
                 "effect": IMPACT.get(_device_kind(device), IMPACT["switch"]),
                 "next": "Wait a few minutes, then read firmware_status until this upgrade is done and the device is back online."}
@@ -1204,27 +1220,22 @@ class Tools:
             raise OmadaError("unknown or expired plan: make a new one with plan_upgrades")
         if plan.get("manual"):
             raise OmadaError("this is a manual upgrade plan: apply it with apply_manual_upgrade")
+        progress = self._progress()  # also marks the step that just ended
         if plan["stopped"]:
-            raise OmadaError(f"this plan is stopped: {plan['stopped']}. Make a new one with plan_upgrades.")
-        progress = self._progress()
+            raise OmadaError(f"stopped: {plan['stopped']}. Check the device before anything else, "
+                             "then make a new plan with plan_upgrades.")
         running = next((s for s in plan["steps"] if s["state"] == "started"), None)
         if running:
-            if progress and progress["mac"] == running["mac"] and progress["state"] == "failed":
-                running["state"] = "failed"
-                plan["stopped"] = f"the upgrade of {running['name']} failed"
-                raise OmadaError(f"stopped: the upgrade of {running['name']} failed. Check the device before anything else.")
-            if progress and progress["mac"] == running["mac"] and progress["state"] == "done":
-                running["state"] = "done"
-            else:
-                state = progress["state"] if progress else "unknown"
-                raise OmadaError(f"refused: step {running['step']} ({running['name']}) is not finished ({state}); "
-                                 "read firmware_status and try again in a few minutes")
+            state = progress["state"] if progress and progress["mac"] == running["mac"] else "unknown"
+            raise OmadaError(f"refused: step {running['step']} ({running['name']}) is not finished ({state}); "
+                             "read firmware_status and try again in a few minutes")
         step = next((s for s in plan["steps"] if s["state"] == "pending"), None)
         if step is None:
             return {"plan_id": plan["id"], "done": True, "steps": plan["steps"], "next": "all steps done: check firmware_status"}
         guards.confirm(args, step["name"], step["mac"], what=f"device of step {step['step']}")
         device = self._device(plan["site"], step["mac"])
         result = self._start_upgrade(plan["site"], device)
+        self.active["plan"] = plan["id"]
         step["state"] = "started"
         remaining = [s["name"] for s in plan["steps"] if s["state"] == "pending"]
         return {**result, "plan_id": plan["id"], "step": step["step"], "remaining": remaining or "none, last step"}
