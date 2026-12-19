@@ -4,6 +4,24 @@
   ],
   "changelog": [
     {
+      "version": "3.2.0",
+      "date": "2026-12-19",
+      "en": [
+        "Firmware: firmware_status, check_firmware_updates and plan_upgrades (read only), apply_upgrade_plan (changes).",
+        "Upgrades follow a plan: one device at a time, access points first, the gateway last, each step started only once the previous one is done; a failure stops the plan.",
+        "reboot_device and upgrade_device_firmware ask for 'confirm', the device name; the gateway upgrade is refused while other devices wait.",
+        "New setting: maintenance window, outside which upgrades and reboots are refused.",
+        "Server instructions and tool descriptions give the rules to follow before and after a change."
+      ],
+      "fr": [
+        "Firmware : firmware_status, check_firmware_updates et plan_upgrades (lecture), apply_upgrade_plan (modification).",
+        "Les mises à jour suivent un plan : un équipement à la fois, les points d'accès d'abord, la passerelle en dernier, chaque étape lancée seulement quand la précédente est terminée ; un échec arrête le plan.",
+        "reboot_device et upgrade_device_firmware demandent « confirm », le nom de l'équipement ; la mise à jour de la passerelle est refusée tant que d'autres équipements attendent.",
+        "Nouveau réglage : fenêtre de maintenance, hors de laquelle mises à jour et redémarrages sont refusés.",
+        "Les instructions du serveur et les descriptions des outils donnent les règles à suivre avant et après une modification."
+      ]
+    },
+    {
       "version": "3.1.3",
       "date": "2026-12-13",
       "en": [

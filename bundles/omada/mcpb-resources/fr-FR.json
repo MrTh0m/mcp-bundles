@@ -29,6 +29,10 @@
     "allow_write": {
       "title": "Autoriser les modifications",
       "description": "Bloquer ou reconnecter des clients, redémarrer ou mettre à jour des équipements, ports de switch et PoE, SSID, LED. Les modifications s'appliquent tout de suite au réseau."
+    },
+    "maintenance_window": {
+      "title": "Fenêtre de maintenance",
+      "description": "Heures où les mises à jour de firmware et les redémarrages peuvent démarrer, par exemple 01:00-06:00 ou 01:00-06:00 Europe/Paris. Vide : à toute heure."
     }
   }
 }

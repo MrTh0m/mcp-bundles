@@ -25,6 +25,8 @@ Environment:
                        controller has a single site
   OMADA_VERIFY_SSL     "true" to check the controller certificate
   OMADA_ALLOW_WRITE    "true" to add the tools that change the network
+  OMADA_MAINTENANCE_WINDOW  hours when firmware upgrades and reboots may start,
+                       e.g. "01:00-06:00" or "01:00-06:00 Europe/Paris" (empty: any time)
   OMADA_TIMEOUT        HTTP timeout in seconds (default 30)
 """
 
@@ -45,7 +47,7 @@ from typing import Any, Callable
 import mcp_stdio
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "3.1.3"}
+SERVER_INFO = {"name": "omada", "version": "3.2.0"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
 # Logs: how many lines a call may read at most (pages of PAGE_SIZE).
@@ -185,12 +187,14 @@ class OmadaClient:
         return self.request("GET", path, query, version=version)
 
     def request(self, method: str, path: str, query: dict[str, Any] | None = None,
-                body: Any = None, version: str = "v1") -> Any:
-        """Call an Open API path relative to /openapi/<version>/<omadacId>."""
+                body: Any = None, version: str = "v1", changes_nothing: bool = False) -> Any:
+        """Call an Open API path relative to /openapi/<version>/<omadacId>.
+        changes_nothing: a POST that only asks the controller something (a
+        firmware check), allowed on a read-only server."""
         method = method.upper()
         if method not in ("GET", "POST", "PUT", "PATCH", "DELETE"):
             raise OmadaError(f"unsupported method {method}")
-        if method != "GET" and not self.allow_write:
+        if method != "GET" and not self.allow_write and not changes_nothing:
             raise OmadaError(f"refused: {method} {path} (read-only server: allow changes in its settings)")
         if version not in ("v1", "v2", "v3"):
             raise OmadaError(f"unsupported Open API version {version!r}")
@@ -345,6 +349,29 @@ TOOLS = [
 ]
 read_only(TOOLS)
 
+FIRMWARE_TOOLS = [
+    {"name": "firmware_status", "title": "Firmware status",
+     "description": ("Firmware of every device of a site: current version, latest version the controller offers, "
+                     "whether an upgrade is waiting, its release notes, the device status, and the upgrade in "
+                     "progress or the plan being applied, if any. Read this before any upgrade."),
+     "inputSchema": _schema({"site": SITE_ARG,
+                             "notes": {"type": "boolean", "description": "Include the release notes (default true)"}})},
+    {"name": "check_firmware_updates", "title": "Check for firmware updates",
+     "description": ("Ask the controller to look for new firmware for every device of the site (it changes no "
+                     "device), wait for the answer and give the devices with an update."),
+     "inputSchema": _schema({"site": SITE_ARG})},
+    {"name": "plan_upgrades", "title": "Plan firmware upgrades",
+     "description": ("Prepare the firmware upgrades of a site, without changing anything: the devices with an update, "
+                     "one at a time, access points first, then switches, the gateway last; for each step the "
+                     "version, the release notes, what it cuts and for how long, and the 'confirm' value it will "
+                     "ask for. Show the plan to the user before applying it with apply_upgrade_plan."),
+     "inputSchema": _schema({"site": SITE_ARG,
+                             "devices": {"type": "array", "items": {"type": "string"},
+                                         "description": "Only these devices (names or MAC addresses); default all"}})},
+]
+read_only(FIRMWARE_TOOLS)
+TOOLS += FIRMWARE_TOOLS
+
 
 def _write(tool: dict[str, Any], destructive: bool, idempotent: bool = False) -> dict[str, Any]:
     tool["annotations"] = {"title": tool["title"], "readOnlyHint": False, "destructiveHint": destructive,
@@ -353,6 +380,8 @@ def _write(tool: dict[str, Any], destructive: bool, idempotent: bool = False) ->
 
 
 CLIENT_ARGS = {"site": SITE_ARG, "mac": MAC_ARG}
+CONFIRM_ARG = {"type": "string", "description": ("The name (or MAC address) of the device, repeated after the user "
+                                                  "agreed: a safeguard against acting on the wrong device")}
 WRITE_TOOLS = [
     _write({"name": "block_client", "title": "Block a client",
             "description": "Block a client: it can no longer connect to the network until it is unblocked.",
@@ -377,17 +406,34 @@ WRITE_TOOLS = [
                                                     "description": "0 or absent: no limit"}},
                                    ["mac"])}, destructive=False, idempotent=True),
     _write({"name": "reboot_device", "title": "Reboot a device",
-            "description": "Reboot an Omada device (gateway, switch or access point). Its clients lose the network for a few minutes.",
-            "inputSchema": _schema({"site": SITE_ARG, "mac": MAC_ARG}, ["mac"])}, destructive=True),
+            "description": ("Reboot an Omada device. EFFECT: its clients lose the network for a few minutes; the "
+                            "gateway cuts the internet access of the whole site, and remote access with it. "
+                            "BEFORE: tell the user what it cuts and get their agreement; 'confirm' must repeat the "
+                            "device name or MAC address. Refused outside the maintenance window, if one is set."),
+            "inputSchema": _schema({"site": SITE_ARG, "mac": MAC_ARG, "confirm": CONFIRM_ARG}, ["mac", "confirm"])},
+           destructive=True),
     _write({"name": "locate_device", "title": "Locate a device",
             "description": "Make the LED of a device blink to find it, or stop it.",
             "inputSchema": _schema({"site": SITE_ARG, "mac": MAC_ARG,
                                     "enable": {"type": "boolean", "description": "Default true"}}, ["mac"])},
            destructive=False, idempotent=True),
-    _write({"name": "upgrade_device_firmware", "title": "Upgrade a device's firmware",
-            "description": ("Start the online firmware upgrade of a device to the latest version the controller "
-                            "offers (see 'needUpgrade' in list_devices). The device reboots during the upgrade."),
-            "inputSchema": _schema({"site": SITE_ARG, "mac": MAC_ARG}, ["mac"])}, destructive=True),
+    _write({"name": "upgrade_device_firmware", "title": "Upgrade one device's firmware",
+            "description": ("Start the online firmware upgrade of one device. Prefer plan_upgrades and "
+                            "apply_upgrade_plan, which keep the right order. EFFECT: the device reboots, its clients "
+                            "lose the network for 3 to 10 minutes; the gateway cuts the internet. RULES, enforced: "
+                            "one upgrade at a time, the gateway only when no other device of the site waits for an "
+                            "upgrade, only in the maintenance window if one is set, 'confirm' repeating the device "
+                            "name or MAC address. AFTER: follow it with firmware_status."),
+            "inputSchema": _schema({"site": SITE_ARG, "mac": MAC_ARG, "confirm": CONFIRM_ARG}, ["mac", "confirm"])},
+           destructive=True),
+    _write({"name": "apply_upgrade_plan", "title": "Apply the next step of an upgrade plan",
+            "description": ("Start the NEXT step of a plan made by plan_upgrades, and only that one: one device at a time. "
+                            "Call it again for the next step once firmware_status shows the previous upgrade finished and "
+                            "the device back online; until then it refuses. A failed step stops the plan. 'confirm' must "
+                            "repeat the device name of the step, as given in the plan. Refused outside the maintenance "
+                            "window, if one is set."),
+            "inputSchema": _schema({"plan_id": {"type": "string"}, "confirm": CONFIRM_ARG}, ["plan_id", "confirm"])},
+           destructive=True),
     _write({"name": "set_site_leds", "title": "Device LEDs",
             "description": "Turn the LEDs of the devices of a site on or off (site setting).",
             "inputSchema": _schema({"site": SITE_ARG, "enable": {"type": "boolean"}}, ["enable"])},
@@ -420,6 +466,82 @@ WRITE_TOOLS = [
 _MAC = re.compile(r"\b[0-9A-Fa-f]{2}([-:][0-9A-Fa-f]{2}){5}\b")
 _IP = re.compile(r"\b\d{1,3}(\.\d{1,3}){3}\b")
 _NUM = re.compile(r"\d+")
+
+
+STATUS = {0: "disconnected", 1: "connected", 2: "pending", 3: "heartbeat missed", 4: "isolated"}
+# Upgrade order: what cuts the least first, the gateway (internet) last.
+ORDER = {"ap": 0, "switch": 1, "gateway": 2}
+IMPACT = {
+    "ap": "its Wi-Fi clients move to another access point or lose Wi-Fi for 3 to 5 minutes",
+    "switch": "the devices wired to it, and the access points it powers, lose the network for 3 to 10 minutes",
+    "gateway": "the whole site loses the internet for 5 to 10 minutes, and remote access to this server with it",
+}
+PLAN_HOURS = 6
+CHECK_POLLS, CHECK_PAUSE = 10, 3.0
+
+
+class Window:
+    """Hours when the actions that cut the network may start, e.g.
+    "01:00-06:00" or "01:00-06:00 Europe/Paris"; empty: any time."""
+
+    def __init__(self, text: str) -> None:
+        self.text = (text or "").strip()
+        self.start = self.end = None
+        self.zone = None
+        if not self.text:
+            return
+        match = re.fullmatch(r"(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})(?:\s+(\S+))?", self.text)
+        if not match:
+            raise OmadaError(f"invalid maintenance window {self.text!r}: expected e.g. 01:00-06:00 Europe/Paris")
+        h1, m1, h2, m2, zone = match.groups()
+        self.start, self.end = int(h1) * 60 + int(m1), int(h2) * 60 + int(m2)
+        if zone:
+            try:
+                from zoneinfo import ZoneInfo
+                self.zone = ZoneInfo(zone)
+            except Exception:  # noqa: BLE001 (unknown zone, or no time zone data)
+                raise OmadaError(f"unknown time zone {zone!r} in the maintenance window") from None
+
+    def describe(self) -> str:
+        return self.text or "none (any time)"
+
+    def now_minutes(self) -> int:
+        import datetime
+        now = datetime.datetime.now(self.zone) if self.zone else datetime.datetime.now()
+        return now.hour * 60 + now.minute
+
+    def check(self, action: str) -> None:
+        if self.start is None:
+            return
+        now = self.now_minutes()
+        inside = self.start <= now < self.end if self.start <= self.end else (now >= self.start or now < self.end)
+        if not inside:
+            raise OmadaError(f"refused: {action} only in the maintenance window ({self.text}); "
+                             "change the window in the server settings if needed")
+
+
+def _name(device: dict[str, Any]) -> str:
+    return str(device.get("name") or device.get("mac") or "?")
+
+
+def _check_confirm(args: dict[str, Any], device: dict[str, Any]) -> None:
+    confirm = str(args.get("confirm") or "").strip().lower()
+    mac = normalize_mac_safe(device.get("mac")).lower()
+    if confirm not in (_name(device).lower(), mac, mac.replace("-", ":")):
+        raise OmadaError(f"refused: 'confirm' must repeat the device name ({_name(device)!r}) once the user agreed")
+
+
+def _public(active: dict[str, Any]) -> dict[str, Any]:
+    return {k: active[k] for k in ("name", "mac", "kind", "started") if k in active}
+
+
+def _plan_over(plan: dict[str, Any]) -> bool:
+    return time.time() - plan["created"] > PLAN_HOURS * 3600
+
+
+def _public_plan(plan: dict[str, Any]) -> dict[str, Any]:
+    return {"plan_id": plan["id"], "stopped": plan["stopped"],
+            "steps": [{k: s[k] for k in ("step", "name", "kind", "to", "state")} for s in plan["steps"]]}
 
 
 def log_entry(row: Any) -> Any:
@@ -484,9 +606,12 @@ def _matches(client: dict[str, Any], needle: str) -> bool:
 
 
 class Tools:
-    def __init__(self, client: OmadaClient, default_site: str = "") -> None:
+    def __init__(self, client: OmadaClient, default_site: str = "", window: "Window | None" = None) -> None:
         self.client = client
         self.default_site = default_site
+        self.window = window or Window("")
+        self.plans: dict[str, dict[str, Any]] = {}
+        self.active: dict[str, Any] | None = None  # the upgrade started last: {site, mac, name, started}
 
     def _site(self, args: dict[str, Any]) -> str:
         return urllib.parse.quote(self.client.site_id(args.get("site"), self.default_site), safe="")
@@ -768,7 +893,10 @@ class Tools:
 
     def tool_reboot_device(self, args: dict[str, Any]) -> Any:
         path, mac = self._device_path(args)
-        return self._done(f"device {mac} rebooting", self.client.request("POST", path + "/reboot"))
+        device = self._device(self._site(args), mac)
+        self.window.check("reboot")
+        _check_confirm(args, device)
+        return self._done(f"device {_name(device)} rebooting", self.client.request("POST", path + "/reboot"))
 
     def tool_locate_device(self, args: dict[str, Any]) -> Any:
         path, mac = self._device_path(args)
@@ -777,9 +905,172 @@ class Tools:
         return self._done(f"device {mac}: locate {'on' if enable else 'off'}", result)
 
     def tool_upgrade_device_firmware(self, args: dict[str, Any]) -> Any:
-        path, mac = self._device_path(args)
-        return self._done(f"device {mac}: firmware upgrade started",
-                          self.client.request("POST", path + "/start-online-upgrade"))
+        site = self._site(args)
+        mac = normalize_mac(args.get("mac"))
+        device = self._device(site, mac)
+        _check_confirm(args, device)
+        if _device_kind(device) == "gateway":
+            waiting = [_name(d) for d in self._firmware(site) if d["upgrade"] and d["kind"] != "gateway"]
+            if waiting:
+                raise OmadaError("refused: upgrade the gateway last, it cuts the internet; these devices wait for "
+                                 "an upgrade first: " + ", ".join(waiting))
+        return self._start_upgrade(site, device)
+
+    # ------------------------------------------------------------- firmware
+
+    def _device(self, site: str, mac: str) -> dict[str, Any]:
+        found = next((d for d in self._devices(site) if normalize_mac_safe(d.get("mac")) == mac), None)
+        if found is None:
+            raise OmadaError(f"no device {mac} on this site")
+        return found
+
+    def _firmware(self, site: str, notes: bool = True) -> list[dict[str, Any]]:
+        """Each device with its current and latest firmware."""
+        out = []
+        for device in self._devices(site):
+            mac = normalize_mac_safe(device.get("mac"))
+            row: dict[str, Any] = {"name": _name(device), "mac": mac, "kind": _device_kind(device),
+                                   "model": device.get("model"), "status": STATUS.get(device.get("status"), device.get("status")),
+                                   "current": device.get("firmwareVersion")}
+            try:
+                info = self.client.get(f"/sites/{site}/devices/{mac}/latest-firmware-info") or {}
+                row["current"] = info.get("curFwVer") or row["current"]
+                row["latest"] = info.get("lastFwVer")
+                if notes and info.get("fwReleaseLog") and info.get("lastFwVer") != info.get("curFwVer"):
+                    row["notes"] = str(info["fwReleaseLog"]).strip()[:2000]
+            except OmadaError as exc:
+                row["latestError"] = str(exc)
+            latest = row.get("latest")
+            row["upgrade"] = bool(device.get("needUpgrade")) or bool(latest and latest != row["current"])
+            out.append(row)
+        return out
+
+    def _progress(self) -> dict[str, Any] | None:
+        """State of the upgrade started last: running, done, failed."""
+        if not self.active:
+            return None
+        active = self.active
+        try:
+            result = self.client.get(f"/sites/{active['site']}/devices/{active['mac']}/online-upgrade-result") or {}
+        except OmadaError as exc:
+            return {**_public(active), "state": "unknown", "error": str(exc)}
+        state = "running" if not result.get("finished") else ("done" if result.get("success") else "failed")
+        if state == "done":
+            device = next((d for d in self._devices(active["site"])
+                           if normalize_mac_safe(d.get("mac")) == active["mac"]), {})
+            if device.get("status") != 1:
+                state = "restarting"  # upgraded, not back online yet
+        return {**_public(active), "state": state}
+
+    def _start_upgrade(self, site: str, device: dict[str, Any]) -> dict[str, Any]:
+        self.window.check("firmware upgrade")
+        progress = self._progress()
+        if progress and progress["state"] in ("running", "restarting", "unknown"):
+            raise OmadaError(f"refused: the upgrade of {progress['name']} is not finished ({progress['state']}); "
+                             "one upgrade at a time: check firmware_status, then try again")
+        if device.get("status") != 1:
+            raise OmadaError(f"refused: {_name(device)} is not connected")
+        mac = normalize_mac_safe(device.get("mac"))
+        self.client.request("POST", f"/sites/{site}/devices/{mac}/start-online-upgrade")
+        self.active = {"site": site, "mac": mac, "name": _name(device), "kind": _device_kind(device),
+                       "started": time.strftime("%Y-%m-%d %H:%M:%S")}
+        return {"ok": True, "action": f"firmware upgrade of {_name(device)} started",
+                "effect": IMPACT.get(_device_kind(device), IMPACT["switch"]),
+                "next": "Wait a few minutes, then read firmware_status until this upgrade is done and the device is back online."}
+
+    def tool_firmware_status(self, args: dict[str, Any]) -> Any:
+        site = self._site(args)
+        devices = self._firmware(site, args.get("notes", True) is not False)
+        out: dict[str, Any] = {"devices": devices, "waiting": [d["name"] for d in devices if d["upgrade"]],
+                               "maintenanceWindow": self.window.describe()}
+        progress = self._progress()
+        if progress:
+            out["lastUpgrade"] = progress
+        plans = [_public_plan(p) for p in self.plans.values() if p["site"] == site and not _plan_over(p)]
+        if plans:
+            out["plans"] = plans
+        return out
+
+    def tool_check_firmware_updates(self, args: dict[str, Any]) -> Any:
+        site = self._site(args)
+        task = self.client.request("POST", f"/sites/{site}/all-devices/start-check-latest-firmware",
+                                   changes_nothing=True) or {}
+        task_id = urllib.parse.quote(str(task.get("taskId") or ""), safe="")
+        if not task_id:
+            raise OmadaError("the controller gave no task for the check")
+        result: dict[str, Any] = {}
+        for _ in range(CHECK_POLLS):
+            result = self.client.get(f"/sites/{site}/all-devices/check-latest-firmware-tasks/{task_id}") or {}
+            if result.get("finished"):
+                break
+            time.sleep(CHECK_PAUSE)
+        found = [m for key in ("apMacList", "switchMacList", "gatewayMacList") for m in result.get(key) or []]
+        names = {normalize_mac_safe(d.get("mac")): _name(d) for d in self._devices(site)}
+        return {"finished": bool(result.get("finished")),
+                "withUpdate": [names.get(normalize_mac_safe(m), m) for m in found],
+                "next": "plan_upgrades prepares the upgrades" if found else "no update"}
+
+    def tool_plan_upgrades(self, args: dict[str, Any]) -> Any:
+        site = self._site(args)
+        wanted = [str(w).strip().lower() for w in args.get("devices") or [] if str(w).strip()]
+        devices = [d for d in self._firmware(site) if d["upgrade"]]
+        if wanted:
+            devices = [d for d in devices if d["name"].lower() in wanted or d["mac"].lower() in wanted
+                       or d["mac"].replace("-", ":").lower() in wanted]
+        steps, skipped = [], []
+        for d in sorted(devices, key=lambda d: (ORDER.get(d["kind"], 1), d["name"].lower())):
+            if d["status"] != "connected":
+                skipped.append({"name": d["name"], "reason": f"not connected ({d['status']})"})
+                continue
+            steps.append({"step": len(steps) + 1, "name": d["name"], "mac": d["mac"], "kind": d["kind"],
+                          "model": d.get("model"), "from": d["current"], "to": d.get("latest"),
+                          "effect": IMPACT.get(d["kind"], IMPACT["switch"]), "notes": d.get("notes"),
+                          "confirm": d["name"], "state": "pending"})
+        if not steps:
+            return {"steps": [], "skipped": skipped, "note": "nothing to upgrade"}
+        plan_id = f"plan-{int(time.time())}-{len(self.plans) + 1}"
+        self.plans[plan_id] = {"id": plan_id, "site": site, "steps": steps, "created": time.time(), "stopped": None}
+        if steps[-1]["kind"] == "gateway" and len(steps) > 1:
+            last = " The gateway comes last: during its upgrade the internet, and remote access to this server, is cut."
+        else:
+            last = ""
+        return {"plan_id": plan_id, "steps": steps, "skipped": skipped,
+                "maintenanceWindow": self.window.describe(), "expires": f"in {PLAN_HOURS} hours",
+                "next": ("Show this plan to the user. Once they agree, call apply_upgrade_plan with the plan_id and "
+                         "the 'confirm' value of step 1; then one step at a time." + last)}
+
+    def tool_apply_upgrade_plan(self, args: dict[str, Any]) -> Any:
+        plan = self.plans.get(str(args.get("plan_id") or ""))
+        if plan is None or _plan_over(plan):
+            raise OmadaError("unknown or expired plan: make a new one with plan_upgrades")
+        if plan["stopped"]:
+            raise OmadaError(f"this plan is stopped: {plan['stopped']}. Make a new one with plan_upgrades.")
+        progress = self._progress()
+        running = next((s for s in plan["steps"] if s["state"] == "started"), None)
+        if running:
+            if progress and progress["mac"] == running["mac"] and progress["state"] == "failed":
+                running["state"] = "failed"
+                plan["stopped"] = f"the upgrade of {running['name']} failed"
+                raise OmadaError(f"stopped: the upgrade of {running['name']} failed. Check the device before anything else.")
+            if progress and progress["mac"] == running["mac"] and progress["state"] == "done":
+                running["state"] = "done"
+            else:
+                state = progress["state"] if progress else "unknown"
+                raise OmadaError(f"refused: step {running['step']} ({running['name']}) is not finished ({state}); "
+                                 "read firmware_status and try again in a few minutes")
+        step = next((s for s in plan["steps"] if s["state"] == "pending"), None)
+        if step is None:
+            return {"plan_id": plan["id"], "done": True, "steps": plan["steps"], "next": "all steps done: check firmware_status"}
+        confirm = str(args.get("confirm") or "").strip().lower()
+        if confirm not in (step["name"].lower(), step["mac"].lower(), step["mac"].replace("-", ":").lower()):
+            raise OmadaError(f"refused: 'confirm' must be {step['name']!r}, the device of step {step['step']}, "
+                             "once the user agreed to it")
+        device = self._device(plan["site"], step["mac"])
+        result = self._start_upgrade(plan["site"], device)
+        step["state"] = "started"
+        remaining = [s["name"] for s in plan["steps"] if s["state"] == "pending"]
+        return {**result, "plan_id": plan["id"], "step": step["step"], "remaining": remaining or "none, last step"}
+
 
     def tool_set_site_leds(self, args: dict[str, Any]) -> Any:
         if not isinstance(args.get("enable"), bool):
@@ -866,12 +1157,19 @@ def normalize_mac_safe(value: Any) -> str:
 
 # ------------------------------------------------------------------- protocol
 
-INSTRUCTIONS = ("Read-only access to a TP-Link Omada network: sites, devices, "
-                "clients, WAN, Wi-Fi networks, events and alerts.")
-INSTRUCTIONS_WRITE = ("Access to a TP-Link Omada network: sites, devices, clients, WAN, Wi-Fi networks, "
-                      "events and alerts, and changes: block or reconnect clients, reboot devices, switch "
-                      "ports and PoE, SSIDs, LEDs, firmware. Changes apply at once "
-                      "to the live network: confirm with the user before one that cuts access.")
+INSTRUCTIONS = ("Read-only access to a TP-Link Omada network: sites, devices, clients, WAN, Wi-Fi networks, "
+                "events and alerts, and the firmware of the devices (firmware_status, check_firmware_updates, "
+                "plan_upgrades: they change no device).")
+INSTRUCTIONS_WRITE = (
+    "Access to a TP-Link Omada network: sites, devices, clients, WAN, Wi-Fi networks, events and alerts, and "
+    "changes: block or reconnect clients, reboot devices, switch ports and PoE, SSIDs, LEDs, firmware. Changes "
+    "apply at once to the live network. Rules: (1) before a change that cuts access (reboot, firmware, port, PoE, "
+    "SSID, block), say what it cuts and for how long, and get the user's agreement; the tools that cut most ask "
+    "for 'confirm', the device name, repeated after that agreement. (2) Firmware: read firmware_status and the "
+    "release notes, make a plan with plan_upgrades, show it, then apply_upgrade_plan one step at a time, checking "
+    "firmware_status between steps; access points first, switches next, the gateway last. Stop at the first "
+    "failure. (3) The gateway cuts the internet, and remote access to this server: do it only when the user can "
+    "reach the site another way. (4) Respect the maintenance window; do not ask the user to widen it to go faster.")
 
 
 def Server(tools: Tools) -> mcp_stdio.Server:  # noqa: N802 (kept as a factory for the tests)
@@ -895,8 +1193,14 @@ def main() -> int:
     except (OmadaError, ValueError) as exc:
         log(str(exc))
         return 2
-    log(f"ready, controller {client.base} ({'read and write' if client.allow_write else 'read-only'})")
-    Server(Tools(client, env.get("OMADA_SITE", "").strip())).serve()
+    try:
+        window = Window(env.get("OMADA_MAINTENANCE_WINDOW", ""))
+    except OmadaError as exc:
+        log(str(exc))
+        return 2
+    log(f"ready, controller {client.base} ({'read and write' if client.allow_write else 'read-only'}), "
+        f"maintenance window: {window.describe()}")
+    Server(Tools(client, env.get("OMADA_SITE", "").strip(), window)).serve()
     return 0
 
 

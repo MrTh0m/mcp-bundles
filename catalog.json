@@ -73,7 +73,7 @@
         "name": "io.github.mrth0m/omada",
         "title": "TP-Link Omada",
         "description": "TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events; changes optional",
-        "version": "3.1.3",
+        "version": "3.2.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -83,9 +83,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.1.3/omada-3.1.3.mcpb",
-            "version": "3.1.3",
-            "fileSha256": "26b4ddb9f92d3640f6615d7e4123dba637217925697eb5cb3cbd921b2f49014c",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.2.0/omada-3.2.0.mcpb",
+            "version": "3.2.0",
+            "fileSha256": "090a6a4d6c9c20d655784bfc764d0fa530f00066015e806247f0634006083b4d",
             "transport": {
               "type": "stdio"
             }
@@ -99,6 +99,24 @@
             "omada"
           ],
           "changelog": [
+            {
+              "version": "3.2.0",
+              "date": "2026-12-19",
+              "en": [
+                "Firmware: firmware_status, check_firmware_updates and plan_upgrades (read only), apply_upgrade_plan (changes).",
+                "Upgrades follow a plan: one device at a time, access points first, the gateway last, each step started only once the previous one is done; a failure stops the plan.",
+                "reboot_device and upgrade_device_firmware ask for 'confirm', the device name; the gateway upgrade is refused while other devices wait.",
+                "New setting: maintenance window, outside which upgrades and reboots are refused.",
+                "Server instructions and tool descriptions give the rules to follow before and after a change."
+              ],
+              "fr": [
+                "Firmware : firmware_status, check_firmware_updates et plan_upgrades (lecture), apply_upgrade_plan (modification).",
+                "Les mises à jour suivent un plan : un équipement à la fois, les points d'accès d'abord, la passerelle en dernier, chaque étape lancée seulement quand la précédente est terminée ; un échec arrête le plan.",
+                "reboot_device et upgrade_device_firmware demandent « confirm », le nom de l'équipement ; la mise à jour de la passerelle est refusée tant que d'autres équipements attendent.",
+                "Nouveau réglage : fenêtre de maintenance, hors de laquelle mises à jour et redémarrages sont refusés.",
+                "Les instructions du serveur et les descriptions des outils donnent les règles à suivre avant et après une modification."
+              ]
+            },
             {
               "version": "3.1.3",
               "date": "2026-12-13",
@@ -196,7 +214,7 @@
               ]
             }
           ],
-          "tools": 27
+          "tools": 31
         }
       }
     },

@@ -1,0 +1,106 @@
+# Writing a server
+
+How the servers of this repository are designed, so that an assistant using
+them does the right thing, and cannot do much harm when it does not. Every new
+bundle follows these rules; existing bundles move to them at their next
+version.
+
+The idea: a tool gives the assistant a capability, not judgment. The server
+brings the judgment it can: it says what each tool does and how to use it, and
+it enforces in code the rules that matter most. Text guides, code protects.
+
+## 1. Read and write
+
+- Every tool is either a read or a change. Reads change nothing and are always
+  available. Changes are only listed when the user turned on the bundle's
+  "Allow changes" setting (`allow_write`, off by default), and the HTTP client
+  refuses any request that changes something when it is off, whatever the tool.
+- A request that only asks the device something (a firmware check, a test) is a
+  read, even when the API uses POST: mark it as such explicitly at the call.
+- No generic tool that calls any path of the API. Each tool does one thing,
+  with typed arguments, so that access can be granted tool by tool.
+- Annotations: `readOnlyHint` on reads; `destructiveHint`, `idempotentHint` on
+  changes, matching what they really do.
+
+## 2. Server instructions
+
+The `instructions` of the server (sent at initialization) say, in a few
+sentences: what the server reaches, that changes apply at once to the live
+system, and the rules of the domain. There are two texts: one for read-only,
+one when changes are allowed. Rules are short and numbered, for example:
+
+1. Before a change that cuts access, say what it cuts and for how long, and
+   get the user's agreement.
+2. Do risky operations as a plan, shown to the user, then applied one step at
+   a time, checking the result between steps.
+3. Name what can cut the assistant itself off (a gateway, the host of the MCP
+   gateway) and do it last, only when the user can reach the system another way.
+4. Respect the limits set by the user (maintenance window); never ask the user
+   to loosen them to go faster.
+
+## 3. Tool descriptions
+
+The description of a change says, in this order, whatever applies:
+
+- **EFFECT**: what it does and what it cuts, for whom, for how long.
+- **BEFORE**: what to read or check first, what to tell the user.
+- **RULES**: what the server enforces (it is refused otherwise).
+- **AFTER**: how to check the result.
+- Which tool to prefer when there is a safer path ("Prefer plan_upgrades").
+
+A read says what it returns and when to use it ("Read this before any
+upgrade"). Answers can guide the next step too: a `next` field saying what to
+do now, an `effect` field repeating what the change cuts.
+
+## 4. Guardrails in code
+
+What would be costly to get wrong is enforced by the server, not left to the
+text. The answer of a refusal starts with `refused:` and says why and what to
+do instead.
+
+- **Confirmation**: a change that cuts access takes a `confirm` argument that
+  repeats the name (or identifier) of its target, given once the user agreed.
+  It is checked against the target, so a wrong target is refused.
+- **Plan then apply**: for operations in several steps, a read tool builds the
+  plan (ordered steps, effect of each, the `confirm` value expected) and
+  returns its id; a change tool applies only the next step of that plan. Plans
+  expire after a few hours.
+- **Order**: the server orders the steps (what cuts least first) and refuses a
+  step out of order.
+- **One at a time**: a step starts only once the previous one finished and the
+  target is back; a failed step stops the plan.
+- **Maintenance window**: a setting (`maintenance_window`, e.g.
+  `01:00-06:00 Europe/Paris`, empty: any time) outside which the riskiest
+  changes are refused.
+- **No hidden values**: secrets are never returned (see `scrub` in
+  `shared/mcp_stdio.py`).
+
+State kept in the server (plans, the change in progress) lives in memory: it is
+lost on restart, which is safe since a plan can be made again.
+
+## 5. Answers
+
+- Compact JSON (`compact`): empty values left out, except lists whose
+  emptiness says something (`entries`).
+- Long reads say what they cover: period asked, lines read, whether the end was
+  reached, and why the reading stopped.
+- Errors from the device are described in words, never `error (None)`.
+
+## 6. Tests and versions
+
+- Each bundle has tests against a fake device: reads, every change with the
+  request it sends, every guardrail refusing what it must refuse.
+- A bundle's version follows semver; every version has its entry in the
+  bundle's `catalog.json` changelog, in English and in French.
+
+## Checklist for a new server
+
+- [ ] Reads and changes split, changes behind `allow_write`, HTTP client refusing changes when off
+- [ ] No generic API tool
+- [ ] Two instruction texts, with the rules of the domain
+- [ ] Descriptions of changes: EFFECT, BEFORE, RULES, AFTER
+- [ ] `confirm` on every change that cuts access
+- [ ] Plan then apply, ordered, one step at a time, for operations in several steps
+- [ ] Maintenance window setting if the server can reboot or upgrade something
+- [ ] Tests for every guardrail
+- [ ] Changelog entry, en and fr

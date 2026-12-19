@@ -56,6 +56,10 @@ class FakeController:
         self.expire_next = False
         self.seen = []
         self.writes = []
+        # Firmware: current and latest version per device, result of the last upgrade.
+        self.firmware = {"AA-AA-AA-AA-AA-01": ("1.0", "1.1"), "AA-AA-AA-AA-AA-02": ("2.0", "2.1"),
+                         "AA-AA-AA-AA-AA-03": ("3.0", "3.1")}
+        self.upgrade = {"finished": True, "success": True}
         handler = self._handler()
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
@@ -102,6 +106,10 @@ class FakeController:
                 fake.writes.append((method, path, body))
                 if path.endswith("/fail"):
                     return self._send({"errorCode": -1001, "msg": "Invalid request parameters."})
+                if path.endswith("/start-check-latest-firmware"):
+                    return self._send({"errorCode": 0, "result": {"taskId": "t1"}})
+                if path.endswith("/start-online-upgrade"):
+                    fake.upgrade = {"finished": False, "success": False}
                 return self._send({"errorCode": 0, "msg": "Success."})
 
             def _other(self, method):
@@ -165,6 +173,12 @@ class FakeController:
                     f"{s}/dashboard/overview-diagram": {"totalDeviceNum": 3},
                     f"{s}/dashboard/wifi-summary": {"totalSsids": 2},
                 }
+                for mac, (cur, last) in fake.firmware.items():
+                    single[f"{s}/devices/{mac}/latest-firmware-info"] = {
+                        "curFwVer": cur, "lastFwVer": last, "fwReleaseLog": f"Fixes for {last}"}
+                    single[f"{s}/devices/{mac}/online-upgrade-result"] = fake.upgrade
+                single[f"{s}/all-devices/check-latest-firmware-tasks/t1"] = {
+                    "finished": True, "apMacList": ["AA-AA-AA-AA-AA-03"], "switchMacList": [], "gatewayMacList": []}
                 if path in single:
                     return self._send({"errorCode": 0, "result": single[path]})
                 self._send({"errorCode": -1001, "msg": "Invalid request parameters."})
@@ -387,9 +401,9 @@ def test_write_tools(controller):
     ok("rename_client", {"mac": c, "name": "Télé"})
     ok("set_client_rate_limit", {"mac": c, "download_mbps": 50})
     ok("set_client_rate_limit", {"mac": c})
-    ok("reboot_device", {"mac": d})
+    ok("reboot_device", {"mac": d, "confirm": "AP salon"})
     ok("locate_device", {"mac": d, "enable": False})
-    ok("upgrade_device_firmware", {"mac": d})
+    ok("upgrade_device_firmware", {"mac": d, "confirm": "ap salon"})
     ok("set_site_leds", {"enable": False})
     assert "disabled" in ok("set_ssid_enabled", {"ssid": "invités", "enable": False})["action"]
     ok("set_switch_port", {"mac": sw, "port": 5, "poe": False, "name": "Caméra"})
@@ -427,3 +441,96 @@ def test_write_errors(controller):
     client = om.OmadaClient(controller.url, "cid", "secret", allow_write=True)
     with pytest.raises(om.OmadaError, match="invalid path"):
         client.request("POST", "/../authorize/token")
+
+
+# ------------------------------------------------------------------ firmware
+
+def test_firmware_reads_work_read_only(controller):
+    error, status = call(controller, "firmware_status")
+    assert not error, status
+    assert status["waiting"] == ["Gateway", "Switch", "AP salon"]
+    gw = status["devices"][0]
+    assert (gw["current"], gw["latest"], gw["upgrade"], gw["notes"]) == ("1.0", "1.1", True, "Fixes for 1.1")
+    error, check = call(controller, "check_firmware_updates")
+    assert not error, check
+    assert check["withUpdate"] == ["AP salon"]
+    # The check is the only POST, and changes no device.
+    assert controller.writes == [("POST", f"/sites/{SITE}/all-devices/start-check-latest-firmware", None)]
+    error, plan = call(controller, "plan_upgrades")
+    assert not error and [s["name"] for s in plan["steps"]] == ["AP salon", "Switch", "Gateway"]
+    assert plan["steps"][-1]["kind"] == "gateway" and "internet" in plan["steps"][-1]["effect"]
+    assert "apply_upgrade_plan" not in {t["name"] for t in om.available_tools(tools_for(controller).client)}
+
+
+def test_upgrade_plan_one_step_at_a_time(controller):
+    tools = tools_for(controller, allow_write=True)
+    server = om.Server(tools)
+
+    def run(name, args=None):
+        result = server.call_tool(name, args or {})
+        text = result["content"][0]["text"]
+        return result["isError"], (text if result["isError"] else json.loads(text))
+
+    _, plan = run("plan_upgrades", {"devices": ["ap salon", "Gateway"]})
+    pid = plan["plan_id"]
+    assert [s["name"] for s in plan["steps"]] == ["AP salon", "Gateway"]
+    error, text = run("apply_upgrade_plan", {"plan_id": pid, "confirm": "Gateway"})
+    assert error and "'AP salon'" in text
+    error, step = run("apply_upgrade_plan", {"plan_id": pid, "confirm": "AP salon"})
+    assert not error and step["step"] == 1 and step["remaining"] == ["Gateway"]
+    # Still running: the next step waits.
+    error, text = run("apply_upgrade_plan", {"plan_id": pid, "confirm": "Gateway"})
+    assert error and "not finished" in text
+    # Another upgrade is refused too.
+    error, text = run("upgrade_device_firmware", {"mac": "AA-AA-AA-AA-AA-02", "confirm": "Switch"})
+    assert error and "one upgrade at a time" in text
+    _, status = run("firmware_status")
+    assert status["lastUpgrade"]["state"] == "running" and status["plans"][0]["steps"][0]["state"] == "started"
+    controller.upgrade = {"finished": True, "success": True}
+    controller.firmware["AA-AA-AA-AA-AA-03"] = ("3.1", "3.1")
+    error, step = run("apply_upgrade_plan", {"plan_id": pid, "confirm": "gateway"})
+    assert not error and step["step"] == 2 and step["remaining"] == "none, last step"
+    upgrades = [w[1] for w in controller.writes if w[1].endswith("start-online-upgrade")]
+    assert upgrades == [f"/sites/{SITE}/devices/AA-AA-AA-AA-AA-03/start-online-upgrade",
+                        f"/sites/{SITE}/devices/AA-AA-AA-AA-AA-01/start-online-upgrade"]
+
+
+def test_failed_step_stops_the_plan(controller):
+    tools = tools_for(controller, allow_write=True)
+    server = om.Server(tools)
+    plan = json.loads(server.call_tool("plan_upgrades", {})["content"][0]["text"])
+    pid = plan["plan_id"]
+    assert not server.call_tool("apply_upgrade_plan", {"plan_id": pid, "confirm": "AP salon"})["isError"]
+    controller.upgrade = {"finished": True, "success": False}
+    result = server.call_tool("apply_upgrade_plan", {"plan_id": pid, "confirm": "Switch"})
+    assert result["isError"] and "failed" in result["content"][0]["text"]
+    result = server.call_tool("apply_upgrade_plan", {"plan_id": pid, "confirm": "Switch"})
+    assert result["isError"] and "stopped" in result["content"][0]["text"]
+
+
+def test_gateway_last_and_confirm(controller):
+    error, text = call(controller, "upgrade_device_firmware",
+                       {"mac": "AA-AA-AA-AA-AA-01", "confirm": "Gateway"}, allow_write=True)
+    assert error and "gateway last" in text and "Switch" in text
+    error, text = call(controller, "reboot_device", {"mac": "AA-AA-AA-AA-AA-01", "confirm": "Switch"}, allow_write=True)
+    assert error and "'Gateway'" in text
+    assert controller.writes == []
+
+
+def test_maintenance_window(controller, monkeypatch):
+    window = om.Window("01:00-06:00")
+    tools = om.Tools(tools_for(controller, allow_write=True).client, "", window)
+    server = om.Server(tools)
+    monkeypatch.setattr(om.Window, "now_minutes", lambda self: 14 * 60)
+    result = server.call_tool("reboot_device", {"mac": "AA-AA-AA-AA-AA-03", "confirm": "AP salon"})
+    assert result["isError"] and "maintenance window" in result["content"][0]["text"]
+    monkeypatch.setattr(om.Window, "now_minutes", lambda self: 2 * 60)
+    assert not server.call_tool("reboot_device", {"mac": "AA-AA-AA-AA-AA-03", "confirm": "AP salon"})["isError"]
+    night = om.Window("23:00-02:00")
+    monkeypatch.setattr(om.Window, "now_minutes", lambda self: 30)
+    night.check("x")
+    monkeypatch.setattr(om.Window, "now_minutes", lambda self: 12 * 60)
+    with pytest.raises(om.OmadaError):
+        night.check("x")
+    with pytest.raises(om.OmadaError):
+        om.Window("tonight")

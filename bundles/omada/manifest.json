@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "omada",
   "display_name": "TP-Link Omada",
-  "version": "3.1.3",
+  "version": "3.2.0",
   "description": "TP-Link Omada SDN controller: sites, devices, clients, WAN, Wi-Fi networks, events and alerts; changes optional.",
   "long_description": "Uses the official Omada Open API with an application created on the controller (Settings > Platform Integration > Open API, Client mode). Reads by default. Every tool calls fixed Open API paths; no tool calls an arbitrary endpoint. With 'Allow changes' it can also block, reconnect, rename or limit clients, reboot, locate or upgrade devices, turn switch ports and PoE on or off, power cycle PoE, turn SSIDs and LEDs on or off, scan for rogue access points. The role of the Open API application is the other limit: Viewer for reading only, Administrator for changes. Wi-Fi passwords and other secrets are hidden from the answers. Python standard library only.",
   "author": {
@@ -52,7 +52,8 @@
         "OMADA_ID": "${user_config.omada_id}",
         "OMADA_SITE": "${user_config.site}",
         "OMADA_VERIFY_SSL": "${user_config.verify_ssl}",
-        "OMADA_ALLOW_WRITE": "${user_config.allow_write}"
+        "OMADA_ALLOW_WRITE": "${user_config.allow_write}",
+        "OMADA_MAINTENANCE_WINDOW": "${user_config.maintenance_window}"
       }
     }
   },
@@ -103,6 +104,13 @@
       "required": false,
       "default": false,
       "description": "Block or reconnect clients, reboot or upgrade devices, switch ports and PoE, SSIDs, LEDs. Changes apply at once to the live network."
+    },
+    "maintenance_window": {
+      "type": "string",
+      "title": "Maintenance window",
+      "required": false,
+      "default": "",
+      "description": "Hours when firmware upgrades and reboots may start, e.g. 01:00-06:00 or 01:00-06:00 Europe/Paris. Empty: any time."
     }
   },
   "_meta": {

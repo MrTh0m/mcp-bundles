@@ -84,6 +84,10 @@ pre-configuration and file import or export operations are left out.
 
 ## Add or change a bundle
 
+Servers follow [GUIDELINES.md](GUIDELINES.md): reads and changes split, rules in the
+instructions and descriptions, guardrails in code (confirmation, plan then apply,
+order, maintenance window).
+
 ```
 bundles/<name>/
   manifest.json              MCPB manifest (v0.3); "tools" is filled by the build
