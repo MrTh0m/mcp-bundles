@@ -6,8 +6,12 @@ WLANs, events and alerts, with pagination and token expiry; it records the
 changes (POST, PUT, PATCH, DELETE) it receives.
 """
 
+import copy
+import io
 import json
 import os
+import time
+import zipfile
 import subprocess
 import sys
 import threading
@@ -30,7 +34,8 @@ SITE = "site1"
 DEVICES = [
     {"mac": "AA-AA-AA-AA-AA-01", "name": "Gateway", "type": "gateway", "status": 1},
     {"mac": "AA-AA-AA-AA-AA-02", "name": "Switch", "type": "switch", "status": 1},
-    {"mac": "AA-AA-AA-AA-AA-03", "name": "AP salon", "type": "ap", "status": 1, "ip": ""},
+    {"mac": "AA-AA-AA-AA-AA-03", "name": "AP salon", "type": "ap", "status": 1, "ip": "",
+     "model": "EAP115-Wall(EU) v1.0", "firmwareVersion": "5.0.4 Build 20220216 Rel. 57495"},
 ]
 # Newest first, like the controller: DHCP noise around a few rare events.
 EVENTS = []
@@ -60,6 +65,10 @@ class FakeController:
         self.firmware = {"AA-AA-AA-AA-AA-01": ("1.0", "1.1"), "AA-AA-AA-AA-AA-02": ("2.0", "2.1"),
                          "AA-AA-AA-AA-AA-03": ("3.0", "3.1")}
         self.upgrade = {"finished": True, "success": True}
+        self.devices = copy.deepcopy(DEVICES)
+        self.backups = []  # backup files kept on the controller
+        self.manual = {"finished": False, "unfinishedCount": 1}
+        self.uploads = []
         handler = self._handler()
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
@@ -86,7 +95,12 @@ class FakeController:
             def do_POST(self):
                 url = urlparse(self.path)
                 length = int(self.headers.get("Content-Length") or 0)
-                body = json.loads(self.rfile.read(length)) if length else None
+                raw = self.rfile.read(length) if length else b""
+                if self.headers.get("Content-Type", "").startswith("multipart/form-data"):
+                    fake.uploads.append(raw)
+                    body = {"multipart": len(raw)}
+                else:
+                    body = json.loads(raw) if raw else None
                 query = parse_qs(url.query)
                 if url.path.startswith("/openapi/v"):
                     return self._write("POST", url, body)
@@ -110,6 +124,13 @@ class FakeController:
                     return self._send({"errorCode": 0, "result": {"taskId": "t1"}})
                 if path.endswith("/start-online-upgrade"):
                     fake.upgrade = {"finished": False, "success": False}
+                if path == "/maintenance/backup/self-server":
+                    fake.backups.append({"fileName": f"backup{len(fake.backups)}.cfg", "size": 1000,
+                                         "backupTime": int(time.time() * 1000)})
+                if path.endswith("/devices/upgrade-file"):
+                    return self._send({"errorCode": 0, "result": {"fileId": "f1"}})
+                if path.endswith("/start-manually-upgrade"):
+                    return self._send({"errorCode": 0, "result": {"taskId": "m1"}})
                 return self._send({"errorCode": 0, "msg": "Success."})
 
             def _other(self, method):
@@ -144,7 +165,7 @@ class FakeController:
                 s = f"/sites/{SITE}"
                 routes = {
                     "/sites": fake.sites,
-                    f"{s}/devices": DEVICES,
+                    f"{s}/devices": fake.devices,
                     f"{s}/clients": CLIENTS,
                     f"{s}/logs/events": EVENTS,
                     f"{s}/logs/alerts": [{"msg": "alert", "time": 2}],
@@ -177,6 +198,9 @@ class FakeController:
                     single[f"{s}/devices/{mac}/latest-firmware-info"] = {
                         "curFwVer": cur, "lastFwVer": last, "fwReleaseLog": f"Fixes for {last}"}
                     single[f"{s}/devices/{mac}/online-upgrade-result"] = fake.upgrade
+                single["/maintenance/backup/result"] = {"status": 0}
+                single["/maintenance/backup/files"] = {"fileList": fake.backups}
+                single[f"{s}/multi-devices/manually-upgrade-tasks/m1"] = fake.manual
                 single[f"{s}/all-devices/check-latest-firmware-tasks/t1"] = {
                     "finished": True, "apMacList": ["AA-AA-AA-AA-AA-03"], "switchMacList": [], "gatewayMacList": []}
                 if path in single:
@@ -369,7 +393,8 @@ def test_tool_lists_and_annotations():
         assert tool["annotations"]["readOnlyHint"] is True
         assert hasattr(om.Tools, "tool_" + tool["name"])
     for tool in om.WRITE_TOOLS:
-        assert tool["annotations"]["readOnlyHint"] is False
+        # plan_manual_upgrade changes nothing, but only makes sense with download_firmware.
+        assert tool["annotations"]["readOnlyHint"] is (tool["name"] == "plan_manual_upgrade")
         assert hasattr(om.Tools, "tool_" + tool["name"])
     assert {t["name"] for t in om.WRITE_TOOLS} >= {"block_client", "reboot_device", "set_switch_port"}
     # No generic access: every tool calls fixed paths.
@@ -534,3 +559,178 @@ def test_maintenance_window(controller, monkeypatch):
         night.check("x")
     with pytest.raises(om.mcp_stdio.ToolError):
         om.Window("tonight")
+
+
+# ------------------------------------------------------------ manual firmware
+
+def firmware_zip(*names):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for name in names:
+            archive.writestr(name, b"firmware " + name.encode())
+    return buffer.getvalue()
+
+
+class FakeDownload:
+    def __init__(self, data, url):
+        self.data, self.url = data, url
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self, limit=-1):
+        return self.data
+
+    def geturl(self):
+        return self.url
+
+
+def manual_server(controller, files=None, final_url=None):
+    tools = tools_for(controller, allow_write=True)
+    asked = []
+
+    def fetch(request, timeout=None):
+        asked.append(request.full_url)
+        return FakeDownload(files or firmware_zip("EAP115-Wall(EU)_V1_5.1.2 Build 20250709.bin", "Release Note.pdf"),
+                            final_url or request.full_url)
+
+    tools.fetch = fetch
+    server = om.Server(tools)
+
+    def run(name, args=None):
+        result = server.call_tool(name, args or {})
+        text = result["content"][0]["text"]
+        return result["isError"], (text if result["isError"] else json.loads(text))
+
+    return run, asked
+
+
+URL = "https://static.tp-link.com/upload/firmware/2025/EAP115-Wall(EU)_V1_5.1.2 Build 20250709.zip"
+PLAN = {"device": "AP salon", "version": "5.1.2 Build 20250709", "min_version": "none", "controller_version": "5.7",
+        "irreversible": True}
+
+
+def test_manual_tools_only_with_changes(controller):
+    names = {t["name"] for t in om.available_tools(tools_for(controller).client)}
+    assert "list_controller_backups" in names
+    assert not names & {"backup_controller", "download_firmware", "plan_manual_upgrade", "apply_manual_upgrade"}
+
+
+def test_download_only_from_tp_link(controller):
+    run, asked = manual_server(controller)
+    for url in ("http://static.tp-link.com/a.zip", "https://evil.example/tp-link.com/a.zip",
+                "https://static.tp-link.com.evil.example/a.zip"):
+        error, text = run("download_firmware", {"url": url})
+        assert error and text.startswith("refused:"), url
+    assert asked == []
+    run, _ = manual_server(controller, final_url="https://evil.example/a.zip")
+    error, text = run("download_firmware", {"url": URL})
+    assert error and "outside the TP-Link sites" in text
+
+
+def test_download_takes_the_bin_of_the_zip(controller):
+    run, asked = manual_server(controller)
+    error, fw = run("download_firmware", {"url": URL})
+    assert not error, fw
+    assert fw["file"] == "EAP115-Wall(EU)_V1_5.1.2 Build 20250709.bin" and fw["versionInName"] == "5.1.2 Build 20250709"
+    assert "%20" in asked[0]  # spaces of TP-Link links are encoded
+    run, _ = manual_server(controller, files=firmware_zip("a_5.1.2.bin", "b_5.1.3.bin"))
+    error, text = run("download_firmware", {"url": URL})
+    assert error and "choose one with 'file'" in text
+
+
+def test_manual_plan_checks(controller):
+    run, _ = manual_server(controller)
+    _, fw = run("download_firmware", {"url": URL})
+    base = {**PLAN, "firmware_id": fw["firmware_id"]}
+    # Another model.
+    error, text = run("plan_manual_upgrade", {**base, "device": "Switch"})
+    assert error and "not for" in text
+    # Version of the name differs.
+    error, text = run("plan_manual_upgrade", {**base, "version": "5.1.37 Build 20261111"})
+    assert error and "file name says 5.1.2" in text
+    # Below the minimum version: intermediate version first.
+    error, text = run("plan_manual_upgrade", {**base, "min_version": "5.1.1 Build 20250101"})
+    assert error and "below the minimum" in text and "first" in text
+    # Controller too old.
+    error, text = run("plan_manual_upgrade", {**base, "controller_version": "6.2"})
+    assert error and "upgrade the controller first" in text
+    # No downgrade.
+    controller.devices[2]["firmwareVersion"] = "5.1.2 Build 20250709 Rel. 66838"
+    error, text = run("plan_manual_upgrade", base)
+    assert error and "no downgrade" in text
+    controller.devices[2]["firmwareVersion"] = "5.0.4 Build 20220216 Rel. 57495"
+    error, plan = run("plan_manual_upgrade", base)
+    assert not error, plan
+    step = plan["steps"][0]
+    assert (step["name"], step["confirm"], step["to"]) == ("AP salon", "AP salon", "5.1.2 Build 20250709")
+    assert "cannot be undone" in step["effect"] and "backup_controller" in plan["backup"]
+    assert controller.writes == []  # planning changes nothing
+
+
+def test_hardware_version_must_match(controller):
+    run, _ = manual_server(controller, files=firmware_zip("EAP115-Wall(EU)_V1.6_5.1.2 Build 20250709.bin"))
+    _, fw = run("download_firmware", {"url": URL.replace("_V1_", "_V1.6_")})
+    error, text = run("plan_manual_upgrade", {**PLAN, "firmware_id": fw["firmware_id"]})
+    assert error and "hardware V1.6" in text
+
+
+def test_manual_upgrade_needs_backup_then_runs_once(controller):
+    run, _ = manual_server(controller)
+    _, fw = run("download_firmware", {"url": URL})
+    _, plan = run("plan_manual_upgrade", {**PLAN, "firmware_id": fw["firmware_id"]})
+    pid = plan["plan_id"]
+    error, text = run("apply_manual_upgrade", {"plan_id": pid, "confirm": "Switch"})
+    assert error and "'AP salon'" in text
+    error, text = run("apply_manual_upgrade", {"plan_id": pid, "confirm": "AP salon"})
+    assert error and "backup_controller first" in text
+    assert controller.writes == []
+    error, backup = run("backup_controller")
+    assert not error and backup["file"]["fileName"] == "backup0.cfg"
+    error, text = run("apply_upgrade_plan", {"plan_id": pid, "confirm": "AP salon"})
+    assert error and "apply_manual_upgrade" in text
+    error, started = run("apply_manual_upgrade", {"plan_id": pid, "confirm": "ap salon"})
+    assert not error, started
+    paths = [w[1] for w in controller.writes]
+    assert paths == ["/maintenance/backup/self-server", f"/sites/{SITE}/devices/upgrade-file",
+                     f"/sites/{SITE}/multi-devices/start-manually-upgrade"]
+    assert b"firmware EAP115-Wall(EU)_V1_5.1.2" in controller.uploads[0]
+    assert controller.writes[-1][2] == {"fileId": "f1", "macs": ["AA-AA-AA-AA-AA-03"]}
+    # Applied once; nothing else while it runs.
+    error, text = run("apply_manual_upgrade", {"plan_id": pid, "confirm": "AP salon"})
+    assert error and "already applied" in text
+    error, text = run("upgrade_device_firmware", {"mac": "AA-AA-AA-AA-AA-02", "confirm": "Switch"})
+    assert error and "one upgrade at a time" in text
+    _, status = run("firmware_status", {"notes": False})
+    assert status["lastUpgrade"]["state"] == "running"
+    # Task over, device back with the new version: done.
+    controller.manual = {"finished": True, "unfinishedCount": 0}
+    controller.devices[2]["firmwareVersion"] = "5.1.2 Build 20250709 Rel. 66838"
+    _, status = run("firmware_status", {"notes": False})
+    assert status["lastUpgrade"]["state"] == "done" and status["lastUpgrade"]["to"] == "5.1.2 Build 20250709"
+
+
+def test_manual_upgrade_wrong_version_fails(controller, monkeypatch):
+    run, _ = manual_server(controller)
+    _, fw = run("download_firmware", {"url": URL})
+    _, plan = run("plan_manual_upgrade", {**PLAN, "firmware_id": fw["firmware_id"]})
+    run("backup_controller")
+    run("apply_manual_upgrade", {"plan_id": plan["plan_id"], "confirm": "AP salon"})
+    controller.manual = {"finished": True, "unfinishedCount": 0}
+    _, status = run("firmware_status", {"notes": False})
+    assert status["lastUpgrade"]["state"] == "restarting"
+    monkeypatch.setattr(om, "MANUAL_SETTLE_MINUTES", 0)
+    _, status = run("firmware_status", {"notes": False})
+    assert status["lastUpgrade"]["state"] == "failed" and "new version" in status["lastUpgrade"]["error"]
+
+
+def test_version_helpers():
+    assert om.parse_version("5.0.4 Build 20220216 Rel. 57495") == (5, 0, 4, 20220216)
+    assert om.parse_version("EAP115-Wall(EU)_V1_5.1.37 Build 20261111.bin") == (5, 1, 37, 20261111)
+    assert om.older((5, 0, 4, 20220216), (5, 1, 2)) and not om.older((5, 1, 2, 1), (5, 1, 2))
+    assert om.model_key("EAP115-Wall(EU) v1.0") == "eap115wall" and om.hardware_of("ER605 v2.30") == "2.30"
+    assert om.file_hardware("ER605(UN)_V2.30_2.4.4.zip") == {"2.30"}
+    assert om.file_hardware("TL-SG2210MP(UN)_V1_1.0.13 Build 20250117.bin") == {"1"}

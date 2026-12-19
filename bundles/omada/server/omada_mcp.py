@@ -32,23 +32,27 @@ Environment:
 
 from __future__ import annotations
 
+import hashlib
+import io
 import json
 import os
 import re
 import ssl
 import sys
+import tempfile
 import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from typing import Any, Callable
 
 import guards
 import mcp_stdio
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "3.2.1"}
+SERVER_INFO = {"name": "omada", "version": "3.3.0"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
 # Logs: how many lines a call may read at most (pages of PAGE_SIZE).
@@ -57,6 +61,14 @@ SCAN_DEFAULT, SCAN_MAX = 5000, 20000
 AUTH_ERRORS = {-44106, -44111, -44112, -44113, -44114, -44116}
 MAC_RE = re.compile(r"^[0-9A-Fa-f]{2}([-:]?[0-9A-Fa-f]{2}){5}$")
 SITE_CACHE_SECONDS = 300
+# Manual firmware: where it may come from, how big, how long uploads may take.
+FIRMWARE_HOSTS = ("tp-link.com", "omadanetworks.com", "tplinkcloud.com")
+FIRMWARE_MAX_BYTES = 200 * 1024 * 1024
+UPLOAD_TIMEOUT = 600
+BACKUP_MAX_AGE_HOURS = 24
+BACKUP_POLLS, BACKUP_PAUSE = 60, 3.0
+# After its task ends, how long a manually upgraded device may take to come back with the new version.
+MANUAL_SETTLE_MINUTES = 15
 
 
 class OmadaError(mcp_stdio.ToolError):
@@ -116,19 +128,20 @@ class OmadaClient:
     # -------------------------------------------------------------- transport
 
     def _http(self, method: str, path: str, query: dict[str, Any] | None = None,
-              body: Any = None, token: str | None = None) -> Any:
+              body: Any = None, token: str | None = None, raw: bytes | None = None,
+              content_type: str = "", timeout: float | None = None) -> Any:
         url = self.base + path
         if query:
             url += "?" + urllib.parse.urlencode({k: v for k, v in query.items() if v is not None})
-        data = json.dumps(body).encode() if body is not None else None
+        data = raw if raw is not None else (json.dumps(body).encode() if body is not None else None)
         headers = {"Accept": "application/json"}
         if data is not None:
-            headers["Content-Type"] = "application/json"
+            headers["Content-Type"] = content_type or "application/json"
         if token:
             headers["Authorization"] = f"AccessToken={token}"
         request = urllib.request.Request(url, data=data, method=method, headers=headers)
         try:
-            with self._open(request, timeout=self.timeout, context=self.context) as response:
+            with self._open(request, timeout=timeout or self.timeout, context=self.context) as response:
                 raw = response.read()
         except urllib.error.HTTPError as exc:
             raw = exc.read()
@@ -188,7 +201,8 @@ class OmadaClient:
         return self.request("GET", path, query, version=version)
 
     def request(self, method: str, path: str, query: dict[str, Any] | None = None,
-                body: Any = None, version: str = "v1", changes_nothing: bool = False) -> Any:
+                body: Any = None, version: str = "v1", changes_nothing: bool = False,
+                raw: bytes | None = None, content_type: str = "", timeout: float | None = None) -> Any:
         """Call an Open API path relative to /openapi/<version>/<omadacId>.
         changes_nothing: a POST that only asks the controller something (a
         firmware check), allowed on a read-only server."""
@@ -204,7 +218,8 @@ class OmadaClient:
         omada_id = self._ensure_omada_id()
         full = f"/openapi/{version}/{urllib.parse.quote(omada_id, safe='')}{path}"
         for attempt in range(2):
-            answer = self._http(method, full, query, body, token=self._get_token(force=attempt > 0))
+            answer = self._http(method, full, query, body, token=self._get_token(force=attempt > 0),
+                                raw=raw, content_type=content_type, timeout=timeout)
             code = answer.get("errorCode")
             if code in AUTH_ERRORS and attempt == 0:
                 continue
@@ -214,6 +229,16 @@ class OmadaClient:
                 raise OmadaError(f"{path}: {answer.get('msg') or 'error'} ({code})")
             return answer.get("result")
         raise OmadaError(f"{path}: access token refused")
+
+    def upload(self, path: str, filename: str, data: bytes) -> Any:
+        """POST a file as multipart/form-data (field 'file'); a change."""
+        boundary = "----omada-mcp-" + hashlib.sha256(data[:4096] + filename.encode()).hexdigest()[:24]
+        safe_name = re.sub(r'[^A-Za-z0-9._ ()\[\]-]', "_", filename)
+        head = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{safe_name}\"\r\n"
+                "Content-Type: application/octet-stream\r\n\r\n").encode()
+        body = head + data + f"\r\n--{boundary}--\r\n".encode()
+        return self.request("POST", path, raw=body, content_type=f"multipart/form-data; boundary={boundary}",
+                            timeout=max(self.timeout, UPLOAD_TIMEOUT))
 
     def pages(self, path: str, query: dict[str, Any] | None = None):
         """Every item of a paginated list, page after page, read lazily."""
@@ -369,6 +394,11 @@ FIRMWARE_TOOLS = [
      "inputSchema": _schema({"site": SITE_ARG,
                              "devices": {"type": "array", "items": {"type": "string"},
                                          "description": "Only these devices (names or MAC addresses); default all"}})},
+    {"name": "list_controller_backups", "title": "List controller backups",
+     "description": ("Backups of the controller kept on the controller itself, newest first, with their time and size. "
+                     "Read this before a manual firmware upgrade: apply_manual_upgrade needs one younger than "
+                     f"{BACKUP_MAX_AGE_HOURS} hours."),
+     "inputSchema": _schema()},
 ]
 read_only(FIRMWARE_TOOLS)
 TOOLS += FIRMWARE_TOOLS
@@ -432,6 +462,64 @@ WRITE_TOOLS = [
                             "the device back online; until then it refuses. A failed step stops the plan. 'confirm' must "
                             "repeat the device name of the step, as given in the plan. Refused outside the maintenance "
                             "window, if one is set."),
+            "inputSchema": _schema({"plan_id": {"type": "string"}, "confirm": CONFIRM_ARG}, ["plan_id", "confirm"])},
+           destructive=True),
+    _write({"name": "backup_controller", "title": "Back up the controller",
+            "description": guards.describe(
+                "Make a backup of the whole controller configuration (sites, devices, users), kept on the controller.",
+                effect="no cut; the controller is busy for up to a few minutes.",
+                before="nothing to agree: do it before any manual firmware upgrade or risky change.",
+                after="the answer gives the new file; list_controller_backups lists them all."),
+            "inputSchema": _schema({"retain_users": {"type": "boolean",
+                                                     "description": "Keep the controller users in the backup (default true)"}})},
+           destructive=False),
+    _write({"name": "download_firmware", "title": "Download a firmware from TP-Link",
+            "description": guards.describe(
+                "Download a device firmware from the TP-Link site into this server (nothing is sent to the "
+                "controller or a device), for plan_manual_upgrade.",
+                before=("take the link of the firmware file from the official download page of the exact model "
+                        "and hardware version (Omada download center), and read its release note: minimum "
+                        "version to upgrade from, controller version, whether it is irreversible."),
+                rules=(f"https only, from a host of {', '.join(FIRMWARE_HOSTS)}; at most "
+                       f"{FIRMWARE_MAX_BYTES // (1024 * 1024)} MB; a .zip is opened and its firmware file taken "
+                       "('file' chooses when it holds several)."),
+                after="the answer gives firmware_id, the file, its size, SHA-256 and the version read in its name."),
+            "inputSchema": _schema({"url": {"type": "string", "description": "https link of the .zip or .bin file"},
+                                    "file": {"type": "string", "description": "Name of the firmware file in the .zip, when it holds several"}},
+                                   ["url"])}, destructive=False, idempotent=True),
+    {"name": "plan_manual_upgrade", "title": "Plan a manual firmware upgrade",
+     "description": guards.describe(
+         "Check that a downloaded firmware fits a device and prepare its manual upgrade, changing nothing.",
+         before=("give the values of the firmware's release note: its version, the minimum version to upgrade from "
+                 "('none' if it gives none), the controller version it is adapted to or recommends, and whether it "
+                 "is irreversible."),
+         rules=("refused when the file is for another model or hardware version, when the version in its name "
+                "differs from 'version', when it is not newer than the device's firmware, when the device is below "
+                "the minimum version (install the intermediate version first, with its own plan), or when the "
+                "controller is older than 'controller_version'."),
+         after="show the plan to the user, then apply_manual_upgrade with its plan_id and 'confirm'."),
+     "inputSchema": _schema({"site": SITE_ARG,
+                             "device": {"type": "string", "description": "Device name or MAC address"},
+                             "firmware_id": {"type": "string", "description": "Given by download_firmware"},
+                             "version": {"type": "string", "description": "Firmware version, as in the release note, e.g. 5.1.2 Build 20250709"},
+                             "min_version": {"type": "string", "description": "Minimum firmware version for update, from the release note, or 'none'"},
+                             "controller_version": {"type": "string", "description": "Controller version the firmware is adapted to or recommends, from the release note, e.g. 5.7 (empty if it says none)"},
+                             "irreversible": {"type": "boolean", "description": "The release note says the upgrade cannot be undone"}},
+                            ["device", "firmware_id", "version", "min_version"]),
+     "annotations": {"title": "Plan a manual firmware upgrade", "readOnlyHint": True, "destructiveHint": False,
+                     "idempotentHint": True, "openWorldHint": False}},
+    _write({"name": "apply_manual_upgrade", "title": "Apply a manual firmware upgrade",
+            "description": guards.describe(
+                "Send the firmware of a plan made by plan_manual_upgrade to the controller and start the upgrade "
+                "of its device.",
+                effect=("the device installs the firmware and reboots; its clients lose the network for 3 to 10 "
+                        "minutes (the gateway: the internet of the whole site). Often irreversible."),
+                before="show the plan, get the user's agreement; 'confirm' repeats the device name.",
+                rules=(f"a controller backup younger than {BACKUP_MAX_AGE_HOURS} hours (backup_controller); one "
+                       "upgrade at a time; the device connected and still on the version of the plan; the gateway "
+                       "only when no other device waits for an upgrade; only in the maintenance window if one is "
+                       "set; a plan is applied once."),
+                after="read firmware_status until lastUpgrade is done (the device back with the new version)."),
             "inputSchema": _schema({"plan_id": {"type": "string"}, "confirm": CONFIRM_ARG}, ["plan_id", "confirm"])},
            destructive=True),
     _write({"name": "set_site_leds", "title": "Device LEDs",
@@ -561,6 +649,66 @@ def _device_kind(device: dict[str, Any]) -> str:
     return text
 
 
+# ------------------------------------------------------------ manual firmware
+
+def parse_version(text: Any) -> tuple[int, ...] | None:
+    """A firmware version as numbers: '5.1.2 Build 20250709 Rel. 66838' ->
+    (5, 1, 2, 20250709); the build date counts when present."""
+    found = re.search(r"(?<![\d.])(\d+)\.(\d+)\.(\d+)(?![\d])", str(text or ""))
+    if not found:
+        return None
+    build = re.search(r"(?<!\d)(20\d{6})(?!\d)", str(text)[found.end():])
+    return tuple(int(n) for n in found.groups()) + ((int(build[1]),) if build else ())
+
+
+def parse_dotted(text: Any) -> tuple[int, ...] | None:
+    """A controller version: '5.15.24.19' -> (5, 15, 24, 19), '6.2' -> (6, 2)."""
+    found = re.search(r"\d+(?:\.\d+)*", str(text or ""))
+    return tuple(int(n) for n in found[0].split(".")) if found else None
+
+
+def same_release(a: tuple[int, ...], b: tuple[int, ...]) -> bool:
+    """Same x.y.z, and same build when both have one."""
+    return a[:3] == b[:3] and (len(a) < 4 or len(b) < 4 or a[3] == b[3])
+
+
+def older(a: tuple[int, ...], b: tuple[int, ...]) -> bool:
+    """a is older than b; the build only counts when both have one."""
+    if a[:3] != b[:3]:
+        return a[:3] < b[:3]
+    return len(a) > 3 and len(b) > 3 and a[3] < b[3]
+
+
+def _alnum(text: Any) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(text or "").lower())
+
+
+def model_key(model: Any) -> str:
+    """'EAP115-Wall(EU) v1.0' -> 'eap115wall'."""
+    return _alnum(re.split(r"[\s(]", str(model or "").strip(), maxsplit=1)[0])
+
+
+def hardware_of(model: Any) -> str:
+    """'EAP115-Wall(EU) v1.0' -> '1', 'ER605 v2.30' -> '2.30'."""
+    found = re.search(r"\bv(\d+(?:\.\d+)?)\s*$", str(model or "").strip(), re.IGNORECASE)
+    return re.sub(r"\.0$", "", found[1]) if found else ""
+
+
+def file_hardware(*names: str) -> set[str]:
+    """Hardware versions named in file names: '..._V1_...', '(UN)_V2.30_...'."""
+    out = set()
+    for name in names:
+        for found in re.finditer(r"(?<![a-z0-9])v(\d+(?:\.\d+)?)(?=[_\s)\-]|$)", name.lower()):
+            out.add(re.sub(r"\.0$", "", found[1]))
+    return out
+
+
+def _host_allowed(url: str) -> bool:
+    parts = urllib.parse.urlsplit(url)
+    host = (parts.hostname or "").lower()
+    return parts.scheme == "https" and any(host == h or host.endswith("." + h) for h in FIRMWARE_HOSTS)
+
+
 def _matches(client: dict[str, Any], needle: str) -> bool:
     fields = ("name", "hostName", "mac", "ip", "ssid", "apName", "switchName")
     return any(needle in str(client.get(f) or "").lower() for f in fields)
@@ -573,6 +721,10 @@ class Tools:
         self.window = window or Window("")
         self.plans: dict[str, dict[str, Any]] = {}
         self.active: dict[str, Any] | None = None  # the upgrade started last: {site, mac, name, started}
+        self.firmwares: dict[str, dict[str, Any]] = {}  # downloaded by download_firmware
+        self.last_backup: float | None = None  # time of the last backup_controller that finished
+        self.fetch: Callable[..., Any] = urllib.request.urlopen  # for download_firmware
+        self._workdir: str | None = None
 
     def _site(self, args: dict[str, Any]) -> str:
         return urllib.parse.quote(self.client.site_id(args.get("site"), self.default_site), safe="")
@@ -911,6 +1063,8 @@ class Tools:
         if not self.active:
             return None
         active = self.active
+        if active.get("task"):
+            return self._manual_progress(active)
         try:
             result = self.client.get(f"/sites/{active['site']}/devices/{active['mac']}/online-upgrade-result") or {}
         except OmadaError as exc:
@@ -923,12 +1077,39 @@ class Tools:
                 state = "restarting"  # upgraded, not back online yet
         return {**_public(active), "state": state}
 
-    def _start_upgrade(self, site: str, device: dict[str, Any]) -> dict[str, Any]:
-        self.window.check("firmware upgrade")
+    def _manual_progress(self, active: dict[str, Any]) -> dict[str, Any]:
+        """State of a manual upgrade: its task, then the device back with the expected version."""
+        out = {**_public(active), "to": active.get("to")}
+        try:
+            task = urllib.parse.quote(str(active["task"]), safe="")
+            result = self.client.get(f"/sites/{active['site']}/multi-devices/manually-upgrade-tasks/{task}") or {}
+        except OmadaError as exc:
+            return {**out, "state": "unknown", "error": str(exc)}
+        if not result.get("finished"):
+            return {**out, "state": "running"}
+        device = next((d for d in self._devices(active["site"])
+                       if normalize_mac_safe(d.get("mac")) == active["mac"]), {})
+        out["current"] = device.get("firmwareVersion")
+        now = parse_version(device.get("firmwareVersion"))
+        expected = tuple(active.get("expect") or ())
+        if device.get("status") == 1 and now and expected and same_release(now, expected):
+            return {**out, "state": "done"}
+        if time.time() - active.get("t0", 0) < MANUAL_SETTLE_MINUTES * 60:
+            return {**out, "state": "restarting"}
+        return {**out, "state": "failed",
+                "error": "the device did not come back with the new version" if device.get("status") == 1
+                else "the device is not back online"}
+
+    def _check_free(self) -> None:
+        """One upgrade at a time."""
         progress = self._progress()
         if progress and progress["state"] in ("running", "restarting", "unknown"):
             raise OmadaError(f"refused: the upgrade of {progress['name']} is not finished ({progress['state']}); "
                              "one upgrade at a time: check firmware_status, then try again")
+
+    def _start_upgrade(self, site: str, device: dict[str, Any]) -> dict[str, Any]:
+        self.window.check("firmware upgrade")
+        self._check_free()
         if device.get("status") != 1:
             raise OmadaError(f"refused: {_name(device)} is not connected")
         mac = normalize_mac_safe(device.get("mac"))
@@ -1004,6 +1185,8 @@ class Tools:
         plan = self.plans.get(str(args.get("plan_id") or ""))
         if plan is None or _plan_over(plan):
             raise OmadaError("unknown or expired plan: make a new one with plan_upgrades")
+        if plan.get("manual"):
+            raise OmadaError("this is a manual upgrade plan: apply it with apply_manual_upgrade")
         if plan["stopped"]:
             raise OmadaError(f"this plan is stopped: {plan['stopped']}. Make a new one with plan_upgrades.")
         progress = self._progress()
@@ -1029,6 +1212,241 @@ class Tools:
         remaining = [s["name"] for s in plan["steps"] if s["state"] == "pending"]
         return {**result, "plan_id": plan["id"], "step": step["step"], "remaining": remaining or "none, last step"}
 
+
+    # ------------------------------------------------- backup, manual firmware
+
+    def _backups(self) -> list[dict[str, Any]]:
+        result = self.client.get("/maintenance/backup/files") or {}
+        files = result.get("fileList") if isinstance(result, dict) else result
+        rows = []
+        for f in files or []:
+            row = dict(f)
+            if isinstance(f.get("backupTime"), (int, float)):
+                row["at"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(f["backupTime"] / 1000))
+            rows.append(row)
+        return sorted(rows, key=lambda r: r.get("backupTime") or 0, reverse=True)
+
+    def tool_list_controller_backups(self, args: dict[str, Any]) -> Any:
+        return {"entries": self._backups()}
+
+    def tool_backup_controller(self, args: dict[str, Any]) -> Any:
+        started = time.time()
+        retain = args.get("retain_users", True) is not False
+        self.client.request("POST", "/maintenance/backup/self-server", body={"retainUser": retain})
+        status = None
+        for _ in range(BACKUP_POLLS):
+            status = (self.client.get("/maintenance/backup/result") or {}).get("status")
+            if status == 0:
+                break
+            time.sleep(BACKUP_PAUSE)
+        if status != 0:
+            raise OmadaError("the backup is still running after "
+                             f"{int(BACKUP_POLLS * BACKUP_PAUSE)} s: read list_controller_backups in a moment")
+        self.last_backup = time.time()
+        out: dict[str, Any] = {"ok": True, "action": "controller backed up"}
+        try:
+            files = self._backups()
+            new = [f for f in files if (f.get("backupTime") or 0) >= (started - 60) * 1000]
+            out["file"] = (new or files[:1] or [None])[0]
+        except OmadaError as exc:
+            out["listError"] = str(exc)
+        return out
+
+    def _recent_backup(self) -> bool:
+        if self.last_backup and time.time() - self.last_backup < BACKUP_MAX_AGE_HOURS * 3600:
+            return True
+        try:
+            newest = next(iter(self._backups()), None)
+        except OmadaError:
+            return False
+        stamp = (newest or {}).get("backupTime") or 0
+        return time.time() * 1000 - stamp < BACKUP_MAX_AGE_HOURS * 3600 * 1000
+
+    def _dir(self) -> str:
+        if not self._workdir:
+            self._workdir = tempfile.mkdtemp(prefix="omada-fw-")
+        return self._workdir
+
+    def tool_download_firmware(self, args: dict[str, Any]) -> Any:
+        url = str(args.get("url") or "").strip()
+        if not _host_allowed(url):
+            raise guards.Refused(f"firmware only by https from {', '.join(FIRMWARE_HOSTS)} (the TP-Link sites): "
+                                 "take the link from the official download page of the model")
+        # Spaces and brackets are common in TP-Link links.
+        parts = urllib.parse.urlsplit(url)
+        url = urllib.parse.urlunsplit(parts._replace(path=urllib.parse.quote(urllib.parse.unquote(parts.path),
+                                                                              safe="/()[]-_.~")))
+        request = urllib.request.Request(url, headers={"User-Agent": "omada-mcp"})
+        try:
+            with self.fetch(request, timeout=max(self.client.timeout, 120)) as response:
+                final = response.geturl() if hasattr(response, "geturl") else url
+                if not _host_allowed(final):
+                    raise guards.Refused(f"the link leads outside the TP-Link sites ({urllib.parse.urlsplit(final).hostname})")
+                data = response.read(FIRMWARE_MAX_BYTES + 1)
+        except (urllib.error.URLError, OSError) as exc:
+            raise OmadaError(f"cannot download {url}: {getattr(exc, 'reason', exc)}") from None
+        if len(data) > FIRMWARE_MAX_BYTES:
+            raise guards.Refused(f"file larger than {FIRMWARE_MAX_BYTES // (1024 * 1024)} MB")
+        source = urllib.parse.unquote(urllib.parse.urlsplit(url).path.rsplit("/", 1)[-1])
+        files: list[str] = []
+        name, payload = source, data
+        if zipfile.is_zipfile(io.BytesIO(data)):
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                files = [i.filename for i in archive.infolist() if not i.is_dir()]
+                wanted = str(args.get("file") or "").strip()
+                candidates = [f for f in files if f.lower().endswith(".bin")]
+                if wanted:
+                    candidates = [f for f in files if f == wanted or f.rsplit("/", 1)[-1] == wanted]
+                if len(candidates) != 1:
+                    raise OmadaError(("no firmware file (.bin) in the archive" if not candidates else
+                                      "several firmware files: choose one with 'file'") + "; it holds: " + ", ".join(files))
+                name = candidates[0]
+                payload = archive.read(name)
+        elif not source.lower().endswith(".bin"):
+            raise OmadaError(f"not a .zip nor a .bin file: {source}")
+        digest = hashlib.sha256(payload).hexdigest()
+        firmware_id = "fw-" + digest[:12]
+        path = os.path.join(self._dir(), firmware_id + ".bin")
+        with open(path, "wb") as handle:
+            handle.write(payload)
+        label = name.rsplit("/", 1)[-1]
+        version = parse_version(label) or parse_version(source)
+        self.firmwares[firmware_id] = {"id": firmware_id, "path": path, "file": label, "source": source,
+                                       "url": url, "size": len(payload), "sha256": digest, "version": version,
+                                       "downloaded": time.time()}
+        return {"firmware_id": firmware_id, "file": label, "from": source, "size": len(payload), "sha256": digest,
+                "versionInName": ".".join(str(n) for n in version[:3]) + (f" Build {version[3]}" if version and len(version) > 3 else "")
+                if version else None, "archive": files or None,
+                "next": "plan_manual_upgrade with this firmware_id and the values of the release note"}
+
+    def _find_device(self, site: str, wanted: Any) -> dict[str, Any]:
+        key = str(wanted or "").strip()
+        if not key:
+            raise OmadaError("give the device name or MAC address")
+        mac = normalize_mac_safe(key)
+        for device in self._devices(site):
+            if (mac and normalize_mac_safe(device.get("mac")) == mac) or key.lower() == _name(device).lower():
+                return device
+        raise OmadaError(f"no device {key!r} on this site")
+
+    def tool_plan_manual_upgrade(self, args: dict[str, Any]) -> Any:
+        site = self._site(args)
+        device = self._find_device(site, args.get("device"))
+        firmware = self.firmwares.get(str(args.get("firmware_id") or ""))
+        if firmware is None or not os.path.exists(firmware["path"]):
+            raise OmadaError("unknown firmware_id: download the firmware again with download_firmware")
+        name, model = _name(device), str(device.get("model") or device.get("showModel") or "")
+        names = f"{firmware['source']} {firmware['file']}"
+        key = model_key(model)
+        if not key or key not in _alnum(names):
+            raise guards.Refused(f"this file ({firmware['file']}) is not for {model or 'this model'}: "
+                                 "take the firmware of the exact model")
+        hardware, in_file = hardware_of(model), file_hardware(firmware["source"], firmware["file"])
+        if hardware and in_file and hardware not in in_file:
+            raise guards.Refused(f"this file is for hardware V{'/V'.join(sorted(in_file))}, the device is "
+                                 f"{model}: take the firmware of its hardware version")
+        target = parse_version(args.get("version"))
+        if not target:
+            raise OmadaError("give 'version' as in the release note, e.g. 5.1.2 Build 20250709")
+        if firmware["version"] and not same_release(firmware["version"], target):
+            raise guards.Refused(f"the file name says {'.'.join(map(str, firmware['version'][:3]))}, not "
+                                 f"{args.get('version')}: check the file and the release note")
+        current = parse_version(device.get("firmwareVersion"))
+        if not current:
+            raise OmadaError(f"cannot read the firmware version of {name} ({device.get('firmwareVersion')!r})")
+        if not older(current, target):
+            raise guards.Refused(f"{name} already runs {device.get('firmwareVersion')}, not older than "
+                                 f"{args.get('version')}: no downgrade")
+        minimum_text = str(args.get("min_version") or "").strip()
+        if not minimum_text:
+            raise OmadaError("give 'min_version' from the release note, or 'none' if it gives none")
+        if minimum_text.lower() not in ("none", "no", "n/a", "-"):
+            minimum = parse_version(minimum_text)
+            if not minimum:
+                raise OmadaError(f"cannot read min_version {minimum_text!r}")
+            if older(current, minimum):
+                raise guards.Refused(f"{name} runs {device.get('firmwareVersion')}, below the minimum "
+                                     f"{minimum_text} of this firmware: install a version at least {minimum_text} "
+                                     "first, with its own plan, then this one")
+        controller_text = str(args.get("controller_version") or "").strip()
+        controller_now = str(self.client.controller_info().get("controllerVer") or "")
+        if controller_text:
+            wanted_ctl, have_ctl = parse_dotted(controller_text), parse_dotted(controller_now)
+            if wanted_ctl and have_ctl and have_ctl < wanted_ctl:
+                raise guards.Refused(f"this firmware is adapted to controller {controller_text}; this controller "
+                                     f"is {controller_now}: upgrade the controller first, or choose a firmware "
+                                     "adapted to it")
+        if device.get("status") != 1:
+            raise guards.Refused(f"{name} is not connected")
+        kind = _device_kind(device)
+        effect = IMPACT.get(kind, IMPACT["switch"])
+        if args.get("irreversible"):
+            effect += "; the upgrade cannot be undone"
+        plan_id = f"manual-{int(time.time())}-{len(self.plans) + 1}"
+        step = {"step": 1, "name": name, "mac": normalize_mac_safe(device.get("mac")), "kind": kind, "model": model,
+                "from": device.get("firmwareVersion"), "to": args.get("version"), "expect": list(target),
+                "current": list(current), "effect": effect, "confirm": name, "state": "pending"}
+        self.plans[plan_id] = {"id": plan_id, "site": site, "steps": [step], "created": time.time(), "stopped": None,
+                               "manual": True, "firmware": firmware["id"]}
+        backup = "a backup younger than 24 hours exists" if self._recent_backup() else \
+            "no controller backup younger than 24 hours: run backup_controller first"
+        return {"plan_id": plan_id, "steps": [step],
+                "firmware": {k: firmware[k] for k in ("file", "size", "sha256", "source")},
+                "controller": controller_now, "backup": backup,
+                "maintenanceWindow": self.window.describe(), "expires": f"in {PLAN_HOURS} hours",
+                "next": ("Show this plan to the user. Once they agree, call apply_manual_upgrade with the plan_id "
+                         f"and confirm={name!r}.")}
+
+    def tool_apply_manual_upgrade(self, args: dict[str, Any]) -> Any:
+        plan = self.plans.get(str(args.get("plan_id") or ""))
+        if plan is None or _plan_over(plan):
+            raise OmadaError("unknown or expired plan: make a new one with plan_manual_upgrade")
+        if not plan.get("manual"):
+            raise OmadaError("this plan is for online upgrades: apply it with apply_upgrade_plan")
+        step = plan["steps"][0]
+        if step["state"] != "pending":
+            raise guards.Refused(f"this plan was already applied ({step['state']}): follow it with firmware_status")
+        guards.confirm(args, step["name"], step["mac"], what="device name")
+        self.window.check("firmware upgrade")
+        self._check_free()
+        if not self._recent_backup():
+            raise guards.Refused(f"no controller backup younger than {BACKUP_MAX_AGE_HOURS} hours: "
+                                 "run backup_controller first")
+        firmware = self.firmwares.get(plan["firmware"])
+        if firmware is None or not os.path.exists(firmware["path"]):
+            raise OmadaError("the firmware of this plan is gone: download it again and make a new plan")
+        site = plan["site"]
+        device = self._device(site, step["mac"])
+        if device.get("status") != 1:
+            raise guards.Refused(f"{step['name']} is not connected")
+        if parse_version(device.get("firmwareVersion")) != tuple(step["current"]):
+            raise guards.Refused(f"{step['name']} now runs {device.get('firmwareVersion')}, not the version of the "
+                                 "plan: make a new plan")
+        if step["kind"] == "gateway":
+            waiting = [_name(d) for d in self._firmware(site, notes=False) if d["upgrade"] and d["kind"] != "gateway"]
+            if waiting:
+                raise guards.Refused("upgrade the gateway last, it cuts the internet; these devices wait for an "
+                                     "upgrade first: " + ", ".join(waiting))
+        with open(firmware["path"], "rb") as handle:
+            data = handle.read()
+        if hashlib.sha256(data).hexdigest() != firmware["sha256"]:
+            raise OmadaError("the firmware file changed since its download: download it again")
+        uploaded = self.client.upload(f"/sites/{site}/devices/upgrade-file", firmware["file"], data) or {}
+        file_id = uploaded.get("fileId") or uploaded.get("id")
+        if not file_id:
+            raise OmadaError("the controller gave no id for the uploaded firmware")
+        task = self.client.request("POST", f"/sites/{site}/multi-devices/start-manually-upgrade",
+                                   body={"fileId": file_id, "macs": [step["mac"]]}) or {}
+        task_id = task.get("taskId")
+        if not task_id:
+            raise OmadaError("the controller gave no task for the upgrade")
+        step["state"] = "started"
+        self.active = {"site": site, "mac": step["mac"], "name": step["name"], "kind": step["kind"],
+                       "started": time.strftime("%Y-%m-%d %H:%M:%S"), "t0": time.time(), "task": task_id,
+                       "expect": step["expect"], "to": step["to"]}
+        return {"ok": True, "action": f"manual firmware upgrade of {step['name']} to {step['to']} started",
+                "effect": step["effect"],
+                "next": "Wait a few minutes, then read firmware_status until lastUpgrade is done."}
 
     def tool_set_site_leds(self, args: dict[str, Any]) -> Any:
         if not isinstance(args.get("enable"), bool):
@@ -1127,7 +1545,12 @@ INSTRUCTIONS_WRITE = (
     "release notes, make a plan with plan_upgrades, show it, then apply_upgrade_plan one step at a time, checking "
     "firmware_status between steps; access points first, switches next, the gateway last. Stop at the first "
     "failure. (3) The gateway cuts the internet, and remote access to this server: do it only when the user can "
-    "reach the site another way. (4) Respect the maintenance window; do not ask the user to widen it to go faster.")
+    "reach the site another way. (4) Respect the maintenance window; do not ask the user to widen it to go faster. "
+    "(5) A firmware the controller does not offer: back up the controller (backup_controller), take the file from "
+    "the official TP-Link download page of the exact model and hardware version (download_firmware), read its "
+    "release note (minimum version, controller version, irreversible), make the plan with plan_manual_upgrade, "
+    "show it, then apply_manual_upgrade; when the device is below the minimum version, install the intermediate "
+    "version first, each with its own plan, checking firmware_status in between.")
 
 
 def Server(tools: Tools) -> mcp_stdio.Server:  # noqa: N802 (kept as a factory for the tests)

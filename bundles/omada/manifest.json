@@ -3,9 +3,9 @@
   "manifest_version": "0.3",
   "name": "omada",
   "display_name": "TP-Link Omada",
-  "version": "3.2.1",
+  "version": "3.3.0",
   "description": "TP-Link Omada SDN controller: sites, devices, clients, WAN, Wi-Fi networks, events and alerts; changes optional.",
-  "long_description": "Uses the official Omada Open API with an application created on the controller (Settings > Platform Integration > Open API, Client mode). Reads by default. Every tool calls fixed Open API paths; no tool calls an arbitrary endpoint. With 'Allow changes' it can also block, reconnect, rename or limit clients, reboot, locate or upgrade devices, turn switch ports and PoE on or off, power cycle PoE, turn SSIDs and LEDs on or off, scan for rogue access points. The role of the Open API application is the other limit: Viewer for reading only, Administrator for changes. Wi-Fi passwords and other secrets are hidden from the answers. Python standard library only.",
+  "long_description": "Uses the official Omada Open API with an application created on the controller (Settings > Platform Integration > Open API, Client mode). Reads by default. Every tool calls fixed Open API paths; no tool calls an arbitrary endpoint. With 'Allow changes' it can also block, reconnect, rename or limit clients, reboot, locate or upgrade devices (online, or manually with a firmware downloaded from the TP-Link sites, after a controller backup), turn switch ports and PoE on or off, power cycle PoE, turn SSIDs and LEDs on or off, scan for rogue access points. The role of the Open API application is the other limit: Viewer for reading only, Administrator for changes. Wi-Fi passwords and other secrets are hidden from the answers. Python standard library only.",
   "author": {
     "name": "MrTh0m",
     "url": "https://github.com/MrTh0m"
@@ -103,7 +103,7 @@
       "title": "Allow changes",
       "required": false,
       "default": false,
-      "description": "Block or reconnect clients, reboot or upgrade devices, switch ports and PoE, SSIDs, LEDs. Changes apply at once to the live network."
+      "description": "Block or reconnect clients, reboot or upgrade devices (also manually with a firmware downloaded from the TP-Link sites), back up the controller, switch ports and PoE, SSIDs, LEDs. Changes apply at once to the live network."
     },
     "maintenance_window": {
       "type": "string",

@@ -4,6 +4,22 @@
   ],
   "changelog": [
     {
+      "version": "3.3.0",
+      "date": "2026-12-19",
+      "en": [
+        "Manual firmware upgrade, for a firmware the controller does not offer: download_firmware (from the TP-Link sites only), plan_manual_upgrade (read only), apply_manual_upgrade (changes).",
+        "plan_manual_upgrade refuses a file for another model or hardware version, a version that differs from the file name, a downgrade, a device below the minimum version of the firmware (install the intermediate version first) and a controller older than the version the firmware is adapted to.",
+        "apply_manual_upgrade asks for 'confirm', the device name, a controller backup younger than 24 hours, one upgrade at a time and the maintenance window; firmware_status follows it until the device is back with the new version.",
+        "Controller backup: backup_controller (changes) and list_controller_backups (read only)."
+      ],
+      "fr": [
+        "Mise à jour manuelle de firmware, pour un firmware que le contrôleur ne propose pas : download_firmware (depuis les sites de TP-Link uniquement), plan_manual_upgrade (lecture), apply_manual_upgrade (modification).",
+        "plan_manual_upgrade refuse un fichier d'un autre modèle ou d'une autre version matérielle, une version différente de celle du nom du fichier, un retour en arrière, un équipement sous la version minimale du firmware (installer d'abord la version intermédiaire) et un contrôleur plus ancien que la version à laquelle le firmware est adapté.",
+        "apply_manual_upgrade demande « confirm », le nom de l'équipement, une sauvegarde du contrôleur de moins de 24 heures, une seule mise à jour à la fois et la fenêtre de maintenance ; firmware_status la suit jusqu'au retour de l'équipement avec la nouvelle version.",
+        "Sauvegarde du contrôleur : backup_controller (modification) et list_controller_backups (lecture)."
+      ]
+    },
+    {
       "version": "3.2.1",
       "date": "2026-12-19",
       "en": [

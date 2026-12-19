@@ -109,7 +109,7 @@ refused outside the maintenance window.
 
 | Bundle | Rules in instructions and descriptions | `confirm` | Maintenance window | Plan then apply |
 |---|---|---|---|---|
-| omada | yes | reboot, firmware, upgrade plan | reboot, firmware | firmware |
+| omada | yes | reboot, firmware, upgrade plan, manual upgrade | reboot, firmware | firmware, manual firmware |
 | omada-network | yes, by family | deletions and changes that can cut access | WAN and Internet changes | no |
 | freebox | yes | Wi-Fi off, port forwarding off or deleted, blocking, parental denied, reboot | reboot | no |
 | synology | yes | block_ip (and local or too wide addresses refused) | no reboot or upgrade tool | no |
