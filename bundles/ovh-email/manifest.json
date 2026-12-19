@@ -1,0 +1,136 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "ovh-email",
+  "display_name": "OVHcloud Email (MX Plan)",
+  "version": "1.0.0",
+  "description": "E-mail of domains at OVHcloud (MX Plan): mailboxes, redirections, automatic replies, filters, mailing lists, MX filter. Changes optional.",
+  "long_description": "One tool per operation of the OVHcloud API for the e-mail of domains (MX Plan, /email/domain), generated from the API description: mailboxes and their usage, delegations and ACL, redirections, automatic replies, filters and rules, mailing lists with moderators and subscribers, MX filter and recommended DNS records, tasks, delegated accounts. Reads by default; with 'Allow changes' the operations that change mailboxes and mail routing are added, each saying what it can cut, with 'confirm' on deletions, passwords and routing, and the maintenance window on the MX filter. Left out: termination and contact change. Sign in with application keys (rights on /email/domain and /email/domain/*) or a service account with an IAM policy on its e-mail domains. Python standard library only.",
+  "author": {
+    "name": "MrTh0m",
+    "url": "https://github.com/MrTh0m"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MrTh0m/mcp-bundles"
+  },
+  "license": "MIT",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  },
+  "localization": {
+    "resources": "mcpb-resources/${locale}.json",
+    "default_locale": "en-US"
+  },
+  "homepage": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/ovh-email",
+  "keywords": [
+    "ovh",
+    "ovhcloud",
+    "email",
+    "mail",
+    "mx plan",
+    "mailbox"
+  ],
+  "server": {
+    "type": "python",
+    "entry_point": "server/ovh_email_mcp.py",
+    "mcp_config": {
+      "command": "python3",
+      "args": [
+        "${__dirname}/server/ovh_email_mcp.py"
+      ],
+      "env": {
+        "OVH_ENDPOINT": "${user_config.endpoint}",
+        "OVH_APPLICATION_KEY": "${user_config.application_key}",
+        "OVH_APPLICATION_SECRET": "${user_config.application_secret}",
+        "OVH_CONSUMER_KEY": "${user_config.consumer_key}",
+        "OVH_CLIENT_ID": "${user_config.client_id}",
+        "OVH_CLIENT_SECRET": "${user_config.client_secret}",
+        "OVH_SERVICE": "${user_config.service}",
+        "OVH_ALLOW_WRITE": "${user_config.allow_write}",
+        "OVH_MAINTENANCE_WINDOW": "${user_config.maintenance_window}"
+      }
+    }
+  },
+  "user_config": {
+    "endpoint": {
+      "type": "string",
+      "title": "API endpoint",
+      "required": true,
+      "default": "ovh-eu",
+      "description": "ovh-eu (OVHcloud Europe, ovh.com), ovh-ca (Canada and the rest of the world) or ovh-us (OVHcloud US)."
+    },
+    "application_key": {
+      "type": "string",
+      "title": "Application key",
+      "required": false,
+      "default": "",
+      "description": "Sign-in with application keys: create them on https://eu.api.ovh.com/createToken/ (ca.api.ovh.com or api.us.ovhcloud.com for the other endpoints) with GET rights on /email/domain and /email/domain/* to read, and PUT, POST, DELETE on the same paths to allow changes. Leave empty with a service account."
+    },
+    "application_secret": {
+      "type": "string",
+      "title": "Application secret",
+      "required": false,
+      "default": "",
+      "sensitive": true,
+      "description": "Of the same application."
+    },
+    "consumer_key": {
+      "type": "string",
+      "title": "Consumer key",
+      "required": false,
+      "default": "",
+      "sensitive": true,
+      "description": "Given with the rights chosen when creating the keys."
+    },
+    "client_id": {
+      "type": "string",
+      "title": "Service account client ID",
+      "required": false,
+      "default": "",
+      "description": "Sign-in with a service account (OAuth2), instead of application keys: create it in Identity and Access Management of the OVHcloud Control Panel and give it a policy with the actions to allow."
+    },
+    "client_secret": {
+      "type": "string",
+      "title": "Service account client secret",
+      "required": false,
+      "default": "",
+      "sensitive": true,
+      "description": "Of the same service account."
+    },
+    "service": {
+      "type": "string",
+      "title": "Default service",
+      "required": false,
+      "default": "",
+      "description": "Domain used when none is given (e.g. example.com). Not needed with a single e-mail domain."
+    },
+    "allow_write": {
+      "type": "boolean",
+      "title": "Allow changes",
+      "required": false,
+      "default": false,
+      "description": "Add the operations that change mailboxes and mail routing (accounts, passwords, redirections, filters, replies, mailing lists, MX filter). Changes apply at once."
+    },
+    "maintenance_window": {
+      "type": "string",
+      "title": "Maintenance window",
+      "required": false,
+      "default": "",
+      "description": "Hours when the riskiest changes (MX filter, mailbox migration) may start, e.g. 01:00-06:00 Europe/Paris. Empty: any time."
+    }
+  },
+  "_meta": {
+    "io.github.mrth0m.mcp-bundles": {
+      "summary": "OVHcloud e-mail (MX Plan): mailboxes, redirections, replies, filters, lists; changes optional",
+      "summary_fr": "E-mails OVHcloud (MX Plan) : comptes, redirections, répondeurs, filtres, listes ; modifications en option"
+    }
+  }
+}

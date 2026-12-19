@@ -1,0 +1,3798 @@
+{
+ "source": "https://raw.githubusercontent.com/UrielCh/api-ovh-node/edbd42e89ca711f64ad85063086f5d77625598d3/code/gen/models/ovh-api/{file}.ts",
+ "tools": [
+  {
+   "name": "list_email_domain",
+   "title": "List available services",
+   "description": "List available services",
+   "method": "GET",
+   "path": "/email/domain",
+   "pathParams": [],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/{domain}",
+   "serviceParam": ""
+  },
+  {
+   "name": "get_email_domain",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.DomainServiceWithIAM",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_account",
+   "title": "Get accounts",
+   "description": "Get accounts",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {
+    "accountName": {
+     "schema": {
+      "type": "string",
+      "description": "Account name"
+     },
+     "required": false
+    },
+    "description": {
+     "schema": {
+      "type": "string",
+      "description": "Account description"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/{domain}/account/{accountName}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "create_account",
+   "title": "Create new mailbox in server",
+   "description": "Create new mailbox in server",
+   "method": "POST",
+   "path": "/email/domain/{domain}/account",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "accountName": {
+     "schema": {
+      "type": "string",
+      "description": "Account name"
+     },
+     "required": true
+    },
+    "description": {
+     "schema": {
+      "type": "string",
+      "description": "Description Account"
+     },
+     "required": false
+    },
+    "password": {
+     "schema": {
+      "type": "string",
+      "description": "Account password"
+     },
+     "required": true
+    },
+    "size": {
+     "schema": {
+      "type": "integer",
+      "description": "Account size in bytes (default : 5000000000) (possible values : /email/domain/{domain}/allowedAccountSize )"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskPop",
+   "effect": "creates, changes or deletes a mailbox: a deletion destroys every message in it",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "delete_account",
+   "title": "Delete an existing mailbox in server",
+   "description": "Delete an existing mailbox in server",
+   "method": "DELETE",
+   "path": "/email/domain/{domain}/account/{accountName}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskPop",
+   "effect": "creates, changes or deletes a mailbox: a deletion destroys every message in it",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_account",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account/{accountName}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.Account",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "update_account",
+   "title": "Alter this object properties",
+   "description": "Alter this object properties",
+   "method": "PUT",
+   "path": "/email/domain/{domain}/account/{accountName}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "description": {
+       "type": "string",
+       "description": "Account description"
+      },
+      "size": {
+       "type": "integer",
+       "description": "Size of your account in bytes"
+      }
+     },
+     "description": "New object properties"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "creates, changes or deletes a mailbox: a deletion destroys every message in it",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "change_password_account",
+   "title": "Change mailbox password (length : [9;30], no space at begin and end, no accent)",
+   "description": "Change mailbox password (length : [9;30], no space at begin and end, no accent)",
+   "method": "POST",
+   "path": "/email/domain/{domain}/account/{accountName}/changePassword",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "password": {
+     "schema": {
+      "type": "string",
+      "description": "New password"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskPop",
+   "effect": "changes who can open the mailboxes: mail apps using the old password are cut",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_account_delegation",
+   "title": "Get delegations",
+   "description": "Get delegations",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account/{accountName}/delegation",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/{domain}/account/{accountName}/delegation/{accountId}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "create_account_delegation",
+   "title": "Create delegation for this account",
+   "description": "Create delegation for this account",
+   "method": "POST",
+   "path": "/email/domain/{domain}/account/{accountName}/delegation",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "accountId": {
+     "schema": {
+      "type": "string",
+      "description": "OVH customer unique identifier"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "string",
+   "effect": "changes who can open the mailboxes: mail apps using the old password are cut",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "delete_account_delegation",
+   "title": "Delete an existing delegation",
+   "description": "Delete an existing delegation",
+   "method": "DELETE",
+   "path": "/email/domain/{domain}/account/{accountName}/delegation/{accountId}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "accountId",
+     "schema": {
+      "type": "string",
+      "description": "OVH customer unique identifier"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "string",
+   "effect": "changes who can open the mailboxes: mail apps using the old password are cut",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_account_delegation",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account/{accountName}/delegation/{accountId}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "accountId",
+     "schema": {
+      "type": "string",
+      "description": "OVH customer unique identifier"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.Delegation",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_account_filter",
+   "title": "Get filters",
+   "description": "Get filters",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account/{accountName}/filter",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/{domain}/account/{accountName}/filter/{name}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "create_account_filter",
+   "title": "Create new filter for account",
+   "description": "Create new filter for account",
+   "method": "POST",
+   "path": "/email/domain/{domain}/account/{accountName}/filter",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "action": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "accept",
+       "account",
+       "delete",
+       "redirect"
+      ],
+      "description": "Action of filter"
+     },
+     "required": true
+    },
+    "actionParam": {
+     "schema": {
+      "type": "string",
+      "description": "Action parameter of filter"
+     },
+     "required": false
+    },
+    "active": {
+     "schema": {
+      "type": "boolean",
+      "description": "If true filter is active"
+     },
+     "required": true
+    },
+    "header": {
+     "schema": {
+      "type": "string",
+      "description": "Header to be filtered"
+     },
+     "required": true
+    },
+    "name": {
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     },
+     "required": true
+    },
+    "operand": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "checkspf",
+       "contains",
+       "noContains"
+      ],
+      "description": "Rule of filter"
+     },
+     "required": true
+    },
+    "priority": {
+     "schema": {
+      "type": "integer",
+      "description": "Priority of filter"
+     },
+     "required": true
+    },
+    "value": {
+     "schema": {
+      "type": "string",
+      "description": "Rule parameter of filter"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskFilter",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "delete_account_filter",
+   "title": "Delete an existing filter",
+   "description": "Delete an existing filter",
+   "method": "DELETE",
+   "path": "/email/domain/{domain}/account/{accountName}/filter/{name}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskFilter[]",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_account_filter",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account/{accountName}/filter/{name}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.Filter",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "change_activity_account_filter",
+   "title": "Change filter activity",
+   "description": "Change filter activity",
+   "method": "POST",
+   "path": "/email/domain/{domain}/account/{accountName}/filter/{name}/changeActivity",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "activity": {
+     "schema": {
+      "type": "boolean",
+      "description": "New activity"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskFilter",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "change_priority_account_filter",
+   "title": "Change filter priority",
+   "description": "Change filter priority",
+   "method": "POST",
+   "path": "/email/domain/{domain}/account/{accountName}/filter/{name}/changePriority",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "priority": {
+     "schema": {
+      "type": "integer",
+      "description": "New priority"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskFilter",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_account_filter_rule",
+   "title": "Get rules",
+   "description": "Get rules",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account/{accountName}/filter/{name}/rule",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/email/domain/{domain}/account/{accountName}/filter/{name}/rule/{id}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "create_account_filter_rule",
+   "title": "Create new rule for filter",
+   "description": "Create new rule for filter",
+   "method": "POST",
+   "path": "/email/domain/{domain}/account/{accountName}/filter/{name}/rule",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "header": {
+     "schema": {
+      "type": "string",
+      "description": "Header to be filtered"
+     },
+     "required": true
+    },
+    "operand": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "checkspf",
+       "contains",
+       "noContains"
+      ],
+      "description": "Rule of filter"
+     },
+     "required": true
+    },
+    "value": {
+     "schema": {
+      "type": "string",
+      "description": "Rule parameter of filter"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskFilter",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "delete_account_filter_rule",
+   "title": "Delete an existing filter",
+   "description": "Delete an existing filter",
+   "method": "DELETE",
+   "path": "/email/domain/{domain}/account/{accountName}/filter/{name}/rule/{id}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskFilter[]",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_account_filter_rule",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account/{accountName}/filter/{name}/rule/{id}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.Rule",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_account_migrate",
+   "title": "Get migration service (OVHcloud: beta operation)",
+   "description": "Get migration service (OVHcloud: beta operation)",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account/{accountName}/migrate",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {
+    "type": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "EMAIL PRO",
+       "HOSTED EXCHANGE",
+       "PRIVATE EXCHANGE",
+       "PROVIDER EXCHANGE"
+      ],
+      "description": "Type of migration service"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/{domain}/account/{accountName}/migrate/{destinationServiceName}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_account_migrate",
+   "title": "Get this object properties (OVHcloud: beta operation)",
+   "description": "Get this object properties (OVHcloud: beta operation)",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account/{accountName}/migrate/{destinationServiceName}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "destinationServiceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name allowed as migration destination"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.MigrationService",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_account_migrate_addresses",
+   "title": "List of email address available for migration (OVHcloud: beta operation)",
+   "description": "List of email address available for migration (OVHcloud: beta operation)",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account/{accountName}/migrate/{destinationServiceName}/destinationEmailAddress",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "destinationServiceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name allowed as migration destination"
+     }
+    }
+   ],
+   "query": {
+    "quota": {
+     "schema": {
+      "type": "integer",
+      "description": "Account maximum size"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/{domain}/account/{accountName}/migrate/{destinationServiceName}/destinationEmailAddress/{destinationEmailAddress}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_account_migrate_address",
+   "title": "Get this object properties (OVHcloud: beta operation)",
+   "description": "Get this object properties (OVHcloud: beta operation)",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account/{accountName}/migrate/{destinationServiceName}/destinationEmailAddress/{destinationEmailAddress}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "destinationServiceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name allowed as migration destination"
+     }
+    },
+    {
+     "name": "destinationEmailAddress",
+     "schema": {
+      "type": "string",
+      "description": "Destination account name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.MigrationAccount",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "check_account_migrate",
+   "title": "Check if it's possible to migrate (OVHcloud: beta operation)",
+   "description": "Check if it's possible to migrate (OVHcloud: beta operation)",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account/{accountName}/migrate/{destinationServiceName}/destinationEmailAddress/{destinationEmailAddress}/checkMigrate",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "destinationServiceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name allowed as migration destination"
+     }
+    },
+    {
+     "name": "destinationEmailAddress",
+     "schema": {
+      "type": "string",
+      "description": "Destination account name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.MigrationCheckStruct",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "migrate_account",
+   "title": "Migrate account to destination account (OVHcloud: beta operation)",
+   "description": "Migrate account to destination account (OVHcloud: beta operation)",
+   "method": "POST",
+   "path": "/email/domain/{domain}/account/{accountName}/migrate/{destinationServiceName}/destinationEmailAddress/{destinationEmailAddress}/migrate",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    },
+    {
+     "name": "destinationServiceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name allowed as migration destination"
+     }
+    },
+    {
+     "name": "destinationEmailAddress",
+     "schema": {
+      "type": "string",
+      "description": "Destination account name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "password": {
+     "schema": {
+      "type": "string",
+      "description": "New password used for migration"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskPop",
+   "effect": "moves the mailbox and its content to another service",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "update_usage_account",
+   "title": "Update usage of account",
+   "description": "Update usage of account",
+   "method": "POST",
+   "path": "/email/domain/{domain}/account/{accountName}/updateUsage",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "changes the e-mail service of the domain",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_account_usage",
+   "title": "usage of account",
+   "description": "usage of account",
+   "method": "GET",
+   "path": "/email/domain/{domain}/account/{accountName}/usage",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountName",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.DomainUsageAccountStruct",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_acl",
+   "title": "Get ACL on your domain",
+   "description": "Get ACL on your domain",
+   "method": "GET",
+   "path": "/email/domain/{domain}/acl",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/{domain}/acl/{accountId}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "create_acl",
+   "title": "Create new ACL",
+   "description": "Create new ACL",
+   "method": "POST",
+   "path": "/email/domain/{domain}/acl",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "accountId": {
+     "schema": {
+      "type": "string",
+      "description": "Deleguates rights to"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.Acl",
+   "effect": "changes who can open the mailboxes: mail apps using the old password are cut",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "delete_acl",
+   "title": "Delete ACL",
+   "description": "Delete ACL",
+   "method": "DELETE",
+   "path": "/email/domain/{domain}/acl/{accountId}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountId",
+     "schema": {
+      "type": "string",
+      "description": "OVH customer unique identifier"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "changes who can open the mailboxes: mail apps using the old password are cut",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_acl",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}/acl/{accountId}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "accountId",
+     "schema": {
+      "type": "string",
+      "description": "OVH customer unique identifier"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.Acl",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "change_dns_mx_filter",
+   "title": "Change MX filter, so change MX DNS records",
+   "description": "Change MX filter, so change MX DNS records",
+   "method": "POST",
+   "path": "/email/domain/{domain}/changeDnsMXFilter",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "customTarget": {
+     "schema": {
+      "type": "string",
+      "description": "Target server for custom MX"
+     },
+     "required": false
+    },
+    "mxFilter": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "CUSTOM",
+       "FULL_FILTERING",
+       "NO_FILTERING",
+       "REDIRECT",
+       "SIMPLE_FILTERING"
+      ],
+      "description": "New MX filter"
+     },
+     "required": true
+    },
+    "subDomain": {
+     "schema": {
+      "type": "string",
+      "description": "Sub domain"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "changes the MX records of the domain: a mistake stops the e-mail of the whole domain",
+   "destructive": false,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_dns_mx_filter",
+   "title": "Domain MX filter",
+   "description": "Domain MX filter",
+   "method": "GET",
+   "path": "/email/domain/{domain}/dnsMXFilter",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {
+    "subDomain": {
+     "schema": {
+      "type": "string",
+      "description": "Sub domain"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.DomainMXFilterEnum",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_dns_mx_records",
+   "title": "Domain MX records",
+   "description": "Domain MX records",
+   "method": "GET",
+   "path": "/email/domain/{domain}/dnsMXRecords",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {
+    "subDomain": {
+     "schema": {
+      "type": "string",
+      "description": "Sub domain"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_mailing_list",
+   "title": "Get mailing lists",
+   "description": "Get mailing lists",
+   "method": "GET",
+   "path": "/email/domain/{domain}/mailingList",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {
+    "name": {
+     "schema": {
+      "type": "string",
+      "description": "Mailing list name"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/{domain}/mailingList/{name}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "create_mailing_list",
+   "title": "Create new mailingList",
+   "description": "Create new mailingList",
+   "method": "POST",
+   "path": "/email/domain/{domain}/mailingList",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "language": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "de",
+       "en",
+       "es",
+       "fr",
+       "it",
+       "nl",
+       "pl",
+       "pt"
+      ],
+      "description": "Language of mailing list"
+     },
+     "required": true
+    },
+    "name": {
+     "schema": {
+      "type": "string",
+      "description": "Mailing list name"
+     },
+     "required": true
+    },
+    "options": {
+     "schema": {
+      "type": "object",
+      "properties": {
+       "moderatorMessage": {
+        "type": "boolean",
+        "description": "If true, messages are moderate"
+       },
+       "subscribeByModerator": {
+        "type": "boolean",
+        "description": "If true, enabled moderation for subscribe"
+       },
+       "usersPostOnly": {
+        "type": "boolean",
+        "description": "If true, just user can post"
+       }
+      },
+      "description": "Options of mailing list"
+     },
+     "required": true
+    },
+    "ownerEmail": {
+     "schema": {
+      "type": "string",
+      "description": "Owner Email"
+     },
+     "required": true
+    },
+    "replyTo": {
+     "schema": {
+      "type": "string",
+      "description": "Email to reply of mailing list"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskMl",
+   "effect": "changes a mailing list, its options, moderators or subscribers",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "delete_mailing_list",
+   "title": "Delete existing Mailing list",
+   "description": "Delete existing Mailing list",
+   "method": "DELETE",
+   "path": "/email/domain/{domain}/mailingList/{name}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name of mailing list"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskMl",
+   "effect": "changes a mailing list, its options, moderators or subscribers",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_mailing_list",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}/mailingList/{name}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name of mailing list"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.MailingList",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "update_mailing_list",
+   "title": "Alter this object properties",
+   "description": "Alter this object properties",
+   "method": "PUT",
+   "path": "/email/domain/{domain}/mailingList/{name}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name of mailing list"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "language": {
+       "type": "string",
+       "enum": [
+        "de",
+        "en",
+        "es",
+        "fr",
+        "it",
+        "nl",
+        "pl",
+        "pt"
+       ],
+       "description": "Language of mailing list"
+      },
+      "ownerEmail": {
+       "type": "string",
+       "description": "Owner email of mailing list"
+      },
+      "replyTo": {
+       "type": "string",
+       "description": "Email to reply of mailing list"
+      }
+     },
+     "description": "New object properties"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes a mailing list, its options, moderators or subscribers",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "change_options_mailing_list",
+   "title": "Change mailing list options",
+   "description": "Change mailing list options",
+   "method": "POST",
+   "path": "/email/domain/{domain}/mailingList/{name}/changeOptions",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name of mailing list"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "options": {
+     "schema": {
+      "type": "object",
+      "properties": {
+       "moderatorMessage": {
+        "type": "boolean",
+        "description": "If true, messages are moderate"
+       },
+       "subscribeByModerator": {
+        "type": "boolean",
+        "description": "If true, enabled moderation for subscribe"
+       },
+       "usersPostOnly": {
+        "type": "boolean",
+        "description": "If true, just user can post"
+       }
+      },
+      "description": "Options of mailing list"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskMl",
+   "effect": "changes a mailing list, its options, moderators or subscribers",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_mailing_list_moderator",
+   "title": "List of moderators",
+   "description": "List of moderators",
+   "method": "GET",
+   "path": "/email/domain/{domain}/mailingList/{name}/moderator",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name of mailing list"
+     }
+    }
+   ],
+   "query": {
+    "email": {
+     "schema": {
+      "type": "string",
+      "description": "Moderator email"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/{domain}/mailingList/{name}/moderator/{email}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "create_mailing_list_moderator",
+   "title": "Add moderator to mailing list",
+   "description": "Add moderator to mailing list",
+   "method": "POST",
+   "path": "/email/domain/{domain}/mailingList/{name}/moderator",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name of mailing list"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "email": {
+     "schema": {
+      "type": "string",
+      "description": "Email of moderator"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskMl",
+   "effect": "changes a mailing list, its options, moderators or subscribers",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "delete_mailing_list_moderator",
+   "title": "Delete existing moderator",
+   "description": "Delete existing moderator",
+   "method": "DELETE",
+   "path": "/email/domain/{domain}/mailingList/{name}/moderator/{email}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name of mailing list"
+     }
+    },
+    {
+     "name": "email",
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskMl",
+   "effect": "changes a mailing list, its options, moderators or subscribers",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_mailing_list_moderator",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}/mailingList/{name}/moderator/{email}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name of mailing list"
+     }
+    },
+    {
+     "name": "email",
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.Moderator",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "send_list_by_email_mailing_list",
+   "title": "Send moderators list and subscribers list of this mailing list by email",
+   "description": "Send moderators list and subscribers list of this mailing list by email",
+   "method": "POST",
+   "path": "/email/domain/{domain}/mailingList/{name}/sendListByEmail",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name of mailing list"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "email": {
+     "schema": {
+      "type": "string",
+      "description": "Email destination"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskMl",
+   "effect": "changes a mailing list, its options, moderators or subscribers",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_mailing_list_subscriber",
+   "title": "List of subscribers",
+   "description": "List of subscribers",
+   "method": "GET",
+   "path": "/email/domain/{domain}/mailingList/{name}/subscriber",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name of mailing list"
+     }
+    }
+   ],
+   "query": {
+    "email": {
+     "schema": {
+      "type": "string",
+      "description": "Subscriber email"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/{domain}/mailingList/{name}/subscriber/{email}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "create_mailing_list_subscriber",
+   "title": "Add subscriber to mailing list",
+   "description": "Add subscriber to mailing list",
+   "method": "POST",
+   "path": "/email/domain/{domain}/mailingList/{name}/subscriber",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name of mailing list"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "email": {
+     "schema": {
+      "type": "string",
+      "description": "Email of subscriber"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskMl",
+   "effect": "changes a mailing list, its options, moderators or subscribers",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "delete_mailing_list_subscriber",
+   "title": "Delete existing subscriber",
+   "description": "Delete existing subscriber",
+   "method": "DELETE",
+   "path": "/email/domain/{domain}/mailingList/{name}/subscriber/{email}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name of mailing list"
+     }
+    },
+    {
+     "name": "email",
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskMl",
+   "effect": "changes a mailing list, its options, moderators or subscribers",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_mailing_list_subscriber",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}/mailingList/{name}/subscriber/{email}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name of mailing list"
+     }
+    },
+    {
+     "name": "email",
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.Subscriber",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_quota",
+   "title": "List all quotas for this domain",
+   "description": "List all quotas for this domain",
+   "method": "GET",
+   "path": "/email/domain/{domain}/quota",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.DomainQuota",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_recommended_dns_records",
+   "title": "Recommended domain DNS records",
+   "description": "Recommended domain DNS records",
+   "method": "GET",
+   "path": "/email/domain/{domain}/recommendedDNSRecords",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.zone.Record[]",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_redirection",
+   "title": "Get redirections (OVHcloud: alpha operation)",
+   "description": "Get redirections (OVHcloud: alpha operation)",
+   "method": "GET",
+   "path": "/email/domain/{domain}/redirection",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {
+    "from": {
+     "schema": {
+      "type": "string",
+      "description": "Name of redirection"
+     },
+     "required": false
+    },
+    "to": {
+     "schema": {
+      "type": "string",
+      "description": "Email of redirection target"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/{domain}/redirection/{id}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "create_redirection",
+   "title": "Create new redirection in server (OVHcloud: alpha operation)",
+   "description": "Create new redirection in server (OVHcloud: alpha operation)",
+   "method": "POST",
+   "path": "/email/domain/{domain}/redirection",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "from": {
+       "type": "string",
+       "description": "Name of redirection"
+      },
+      "localCopy": {
+       "type": "boolean",
+       "description": "If true keep a local copy"
+      },
+      "to": {
+       "type": "string",
+       "description": "Target of account"
+      }
+     },
+     "required": [
+      "from",
+      "localCopy",
+      "to"
+     ],
+     "description": "Create redirection"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "email.domain.TaskSpecialAccount",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "delete_redirection",
+   "title": "Delete an existing redirection in server (OVHcloud: alpha operation)",
+   "description": "Delete an existing redirection in server (OVHcloud: alpha operation)",
+   "method": "DELETE",
+   "path": "/email/domain/{domain}/redirection/{id}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "string",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskSpecialAccount",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_redirection",
+   "title": "Get this object properties (OVHcloud: alpha operation)",
+   "description": "Get this object properties (OVHcloud: alpha operation)",
+   "method": "GET",
+   "path": "/email/domain/{domain}/redirection/{id}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "string",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.RedirectionGlobal",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "change_redirection",
+   "title": "Change redirection (OVHcloud: alpha operation)",
+   "description": "Change redirection (OVHcloud: alpha operation)",
+   "method": "POST",
+   "path": "/email/domain/{domain}/redirection/{id}/changeRedirection",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "string",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "to": {
+       "type": "string",
+       "description": "Target of account"
+      }
+     },
+     "required": [
+      "to"
+     ],
+     "description": "Change redirection"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "email.domain.TaskSpecialAccount",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_responder",
+   "title": "Get responders",
+   "description": "Get responders",
+   "method": "GET",
+   "path": "/email/domain/{domain}/responder",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {
+    "account": {
+     "schema": {
+      "type": "string",
+      "description": "Responder name"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/{domain}/responder/{account}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "create_responder",
+   "title": "Create new responder in server",
+   "description": "Create new responder in server",
+   "method": "POST",
+   "path": "/email/domain/{domain}/responder",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "account": {
+     "schema": {
+      "type": "string",
+      "description": "Account of domain"
+     },
+     "required": true
+    },
+    "content": {
+     "schema": {
+      "type": "string",
+      "description": "Content of responder"
+     },
+     "required": true
+    },
+    "copy": {
+     "schema": {
+      "type": "boolean",
+      "description": "If false, emails will be dropped. If true and copyTo field is empty, emails will be delivered to your mailbox. If true and copyTo is set with an address, emails will be delivered to this address"
+     },
+     "required": true
+    },
+    "copyTo": {
+     "schema": {
+      "type": "string",
+      "description": "Account where copy emails"
+     },
+     "required": false
+    },
+    "from": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date of start responder"
+     },
+     "required": false
+    },
+    "to": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date of end responder"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskSpecialAccount",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "delete_responder",
+   "title": "Delete an existing responder in server",
+   "description": "Delete an existing responder in server",
+   "method": "DELETE",
+   "path": "/email/domain/{domain}/responder/{account}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "account",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskSpecialAccount",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_responder",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}/responder/{account}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "account",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.Responder",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "update_responder",
+   "title": "Alter this object properties",
+   "description": "Alter this object properties",
+   "method": "PUT",
+   "path": "/email/domain/{domain}/responder/{account}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "account",
+     "schema": {
+      "type": "string",
+      "description": "Name of account"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "content": {
+       "type": "string",
+       "description": "Content of responder"
+      },
+      "from": {
+       "type": "string",
+       "format": "date-time",
+       "description": "Date of start responder"
+      },
+      "to": {
+       "type": "string",
+       "format": "date-time",
+       "description": "Date of end responder"
+      }
+     },
+     "description": "New object properties"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_service_infos",
+   "title": "Get service information",
+   "description": "Get service information",
+   "method": "GET",
+   "path": "/email/domain/{domain}/serviceInfos",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "services.Service",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_summary",
+   "title": "Summary for this domain",
+   "description": "Summary for this domain",
+   "method": "GET",
+   "path": "/email/domain/{domain}/summary",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.DomainSummary",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_task_account",
+   "title": "Get account tasks",
+   "description": "Get account tasks",
+   "method": "GET",
+   "path": "/email/domain/{domain}/task/account",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {
+    "name": {
+     "schema": {
+      "type": "string",
+      "description": "Account name"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/email/domain/{domain}/task/account/{id}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_task_account",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}/task/account/{id}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id of task"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.TaskPop",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_task_filter",
+   "title": "Get filter tasks",
+   "description": "Get filter tasks",
+   "method": "GET",
+   "path": "/email/domain/{domain}/task/filter",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {
+    "account": {
+     "schema": {
+      "type": "string",
+      "description": "Account name"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/email/domain/{domain}/task/filter/{id}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_task_filter",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}/task/filter/{id}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id of task"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.TaskFilter",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_task_mailinglist",
+   "title": "Get Mailing List tasks",
+   "description": "Get Mailing List tasks",
+   "method": "GET",
+   "path": "/email/domain/{domain}/task/mailinglist",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {
+    "account": {
+     "schema": {
+      "type": "string",
+      "description": "Account name"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/email/domain/{domain}/task/mailinglist/{id}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_task_mailinglist",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}/task/mailinglist/{id}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.TaskMl",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_task_redirection",
+   "title": "Get redirection tasks (OVHcloud: alpha operation)",
+   "description": "Get redirection tasks (OVHcloud: alpha operation)",
+   "method": "GET",
+   "path": "/email/domain/{domain}/task/redirection",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {
+    "account": {
+     "schema": {
+      "type": "string",
+      "description": "Account name"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/{domain}/task/redirection/{id}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_task_redirection",
+   "title": "Get this object properties (OVHcloud: alpha operation)",
+   "description": "Get this object properties (OVHcloud: alpha operation)",
+   "method": "GET",
+   "path": "/email/domain/{domain}/task/redirection/{id}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "string",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.TaskSpecialAccount",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_task_responder",
+   "title": "Get responder tasks",
+   "description": "Get responder tasks",
+   "method": "GET",
+   "path": "/email/domain/{domain}/task/responder",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    }
+   ],
+   "query": {
+    "account": {
+     "schema": {
+      "type": "string",
+      "description": "Name of responder"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/email/domain/{domain}/task/responder/{id}",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "get_task_responder",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/{domain}/task/responder/{id}",
+   "pathParams": [
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Name of your domain name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id of task"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.TaskSpecialAccount",
+   "serviceParam": "domain",
+   "serviceList": "/email/domain"
+  },
+  {
+   "name": "list_delegated_account",
+   "title": "Delegated emails",
+   "description": "Delegated emails",
+   "method": "GET",
+   "path": "/email/domain/delegatedAccount",
+   "pathParams": [],
+   "query": {
+    "accountName": {
+     "schema": {
+      "type": "string",
+      "description": "Name of email address"
+     },
+     "required": false
+    },
+    "domain": {
+     "schema": {
+      "type": "string",
+      "description": "Domain of email address"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/delegatedAccount/{email}",
+   "serviceParam": ""
+  },
+  {
+   "name": "get_delegated_account",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/delegatedAccount/{email}",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.AccountDelegated",
+   "serviceParam": ""
+  },
+  {
+   "name": "update_delegated_account",
+   "title": "Alter this object properties",
+   "description": "Alter this object properties",
+   "method": "PUT",
+   "path": "/email/domain/delegatedAccount/{email}",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "description": {
+       "type": "string",
+       "description": "Account description"
+      },
+      "size": {
+       "type": "integer",
+       "description": "Size of your account in bytes"
+      }
+     },
+     "description": "New object properties"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "creates, changes or deletes a mailbox: a deletion destroys every message in it",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": ""
+  },
+  {
+   "name": "change_password_delegated_account",
+   "title": "Change mailbox password (length : [9;30], no space at begin and end, no accent)",
+   "description": "Change mailbox password (length : [9;30], no space at begin and end, no accent)",
+   "method": "POST",
+   "path": "/email/domain/delegatedAccount/{email}/changePassword",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "password": {
+     "schema": {
+      "type": "string",
+      "description": "New password"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskPop",
+   "effect": "changes who can open the mailboxes: mail apps using the old password are cut",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": ""
+  },
+  {
+   "name": "list_delegated_account_filter",
+   "title": "Get filters",
+   "description": "Get filters",
+   "method": "GET",
+   "path": "/email/domain/delegatedAccount/{email}/filter",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/email/domain/delegatedAccount/{email}/filter/{name}",
+   "serviceParam": ""
+  },
+  {
+   "name": "create_delegated_account_filter",
+   "title": "Create new filter for account",
+   "description": "Create new filter for account",
+   "method": "POST",
+   "path": "/email/domain/delegatedAccount/{email}/filter",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "action": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "accept",
+       "account",
+       "delete",
+       "redirect"
+      ],
+      "description": "Action of filter"
+     },
+     "required": true
+    },
+    "actionParam": {
+     "schema": {
+      "type": "string",
+      "description": "Action parameter of filter"
+     },
+     "required": false
+    },
+    "active": {
+     "schema": {
+      "type": "boolean",
+      "description": "If true filter is active"
+     },
+     "required": true
+    },
+    "header": {
+     "schema": {
+      "type": "string",
+      "description": "Header to be filtered"
+     },
+     "required": true
+    },
+    "name": {
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     },
+     "required": true
+    },
+    "operand": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "checkspf",
+       "contains",
+       "noContains"
+      ],
+      "description": "Rule of filter"
+     },
+     "required": true
+    },
+    "priority": {
+     "schema": {
+      "type": "integer",
+      "description": "Priority of filter"
+     },
+     "required": true
+    },
+    "value": {
+     "schema": {
+      "type": "string",
+      "description": "Rule parameter of filter"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskFilter",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": ""
+  },
+  {
+   "name": "delete_delegated_account_filter",
+   "title": "Delete an existing filter",
+   "description": "Delete an existing filter",
+   "method": "DELETE",
+   "path": "/email/domain/delegatedAccount/{email}/filter/{name}",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskFilter[]",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": ""
+  },
+  {
+   "name": "get_delegated_account_filter",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/delegatedAccount/{email}/filter/{name}",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.Filter",
+   "serviceParam": ""
+  },
+  {
+   "name": "change_activity_delegated_account_filter",
+   "title": "Change filter activity",
+   "description": "Change filter activity",
+   "method": "POST",
+   "path": "/email/domain/delegatedAccount/{email}/filter/{name}/changeActivity",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "activity": {
+     "schema": {
+      "type": "boolean",
+      "description": "New activity"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskFilter",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": ""
+  },
+  {
+   "name": "change_priority_delegated_account_filter",
+   "title": "Change filter priority",
+   "description": "Change filter priority",
+   "method": "POST",
+   "path": "/email/domain/delegatedAccount/{email}/filter/{name}/changePriority",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "priority": {
+     "schema": {
+      "type": "integer",
+      "description": "New priority"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskFilter",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": ""
+  },
+  {
+   "name": "list_delegated_account_filter_rule",
+   "title": "Get rules",
+   "description": "Get rules",
+   "method": "GET",
+   "path": "/email/domain/delegatedAccount/{email}/filter/{name}/rule",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/email/domain/delegatedAccount/{email}/filter/{name}/rule/{id}",
+   "serviceParam": ""
+  },
+  {
+   "name": "create_delegated_account_filter_rule",
+   "title": "Create new rule for filter",
+   "description": "Create new rule for filter",
+   "method": "POST",
+   "path": "/email/domain/delegatedAccount/{email}/filter/{name}/rule",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "header": {
+     "schema": {
+      "type": "string",
+      "description": "Header to be filtered"
+     },
+     "required": true
+    },
+    "operand": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "checkspf",
+       "contains",
+       "noContains"
+      ],
+      "description": "Rule of filter"
+     },
+     "required": true
+    },
+    "value": {
+     "schema": {
+      "type": "string",
+      "description": "Rule parameter of filter"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskFilter",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": ""
+  },
+  {
+   "name": "delete_delegated_account_filter_rule",
+   "title": "Delete an existing filter",
+   "description": "Delete an existing filter",
+   "method": "DELETE",
+   "path": "/email/domain/delegatedAccount/{email}/filter/{name}/rule/{id}",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskFilter[]",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": ""
+  },
+  {
+   "name": "get_delegated_account_filter_rule",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/delegatedAccount/{email}/filter/{name}/rule/{id}",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Filter name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.Rule",
+   "serviceParam": ""
+  },
+  {
+   "name": "delete_delegated_account_responder",
+   "title": "Delete an existing responder in server",
+   "description": "Delete an existing responder in server",
+   "method": "DELETE",
+   "path": "/email/domain/delegatedAccount/{email}/responder",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskSpecialAccount",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": ""
+  },
+  {
+   "name": "get_delegated_account_responder",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/email/domain/delegatedAccount/{email}/responder",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "email.domain.ResponderAccount",
+   "serviceParam": ""
+  },
+  {
+   "name": "create_delegated_account_responder",
+   "title": "Create new responder in server",
+   "description": "Create new responder in server",
+   "method": "POST",
+   "path": "/email/domain/delegatedAccount/{email}/responder",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "content": {
+     "schema": {
+      "type": "string",
+      "description": "Content of responder"
+     },
+     "required": true
+    },
+    "copy": {
+     "schema": {
+      "type": "boolean",
+      "description": "If true, emails will be copy to emailToCopy address"
+     },
+     "required": true
+    },
+    "copyTo": {
+     "schema": {
+      "type": "string",
+      "description": "Account where copy emails"
+     },
+     "required": false
+    },
+    "from": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date of start responder"
+     },
+     "required": false
+    },
+    "to": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Date of end responder"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "email.domain.TaskSpecialAccount",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": ""
+  },
+  {
+   "name": "update_delegated_account_responder",
+   "title": "Alter this object properties",
+   "description": "Alter this object properties",
+   "method": "PUT",
+   "path": "/email/domain/delegatedAccount/{email}/responder",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "content": {
+       "type": "string",
+       "description": "Content of responder"
+      },
+      "from": {
+       "type": "string",
+       "format": "date-time",
+       "description": "Date of start responder"
+      },
+      "to": {
+       "type": "string",
+       "format": "date-time",
+       "description": "Date of end responder"
+      }
+     },
+     "description": "New object properties"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes where incoming mail goes (redirections, filters, automatic replies): a mistake can lose or send away incoming mail",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": ""
+  },
+  {
+   "name": "update_usage_delegated_account",
+   "title": "Update usage of account",
+   "description": "Update usage of account",
+   "method": "POST",
+   "path": "/email/domain/delegatedAccount/{email}/updateUsage",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "changes the e-mail service of the domain",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": ""
+  },
+  {
+   "name": "get_delegated_account_usage",
+   "title": "usage of account",
+   "description": "usage of account",
+   "method": "POST",
+   "path": "/email/domain/delegatedAccount/{email}/usage",
+   "pathParams": [
+    {
+     "name": "email",
+     "schema": {
+      "type": "string",
+      "description": "Email"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.DomainUsageAccountStruct",
+   "serviceParam": ""
+  },
+  {
+   "name": "get_mailing_list_limits",
+   "title": "Get limits of mailing list",
+   "description": "Get limits of mailing list",
+   "method": "GET",
+   "path": "/email/domain/mailingListLimits",
+   "pathParams": [],
+   "query": {
+    "moderatorMessage": {
+     "schema": {
+      "type": "boolean",
+      "description": "If true, messages are moderate"
+     },
+     "required": true
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.DomainMlLimits",
+   "serviceParam": ""
+  }
+ ]
+}

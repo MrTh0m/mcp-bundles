@@ -1,0 +1,136 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "ovh-domains",
+  "display_name": "OVHcloud Domains & DNS",
+  "version": "1.0.0",
+  "description": "Domain names and DNS zones of an OVHcloud account: records, redirections, DynHost, name servers, DNSSEC, tasks. Changes optional.",
+  "long_description": "One tool per operation of the OVHcloud API for domains and DNS zones (/domain), generated from the API description: domains (state, transfer lock, name servers, DNSSEC, DS and glue records, options, service dates, tasks) and DNS zones (records, redirections, DynHost, SOA, history and restore, export and import, DNSSEC). Reads by default; with 'Allow changes' the operations that change domains and zones are added, each saying what it can cut, with 'confirm' and the maintenance window on the riskiest ones. Left out: termination, contact change, renewal, outgoing transfers and the transfer code. Sign in with application keys (rights on /domain and /domain/*) or a service account with an IAM policy on its domains. Python standard library only.",
+  "author": {
+    "name": "MrTh0m",
+    "url": "https://github.com/MrTh0m"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MrTh0m/mcp-bundles"
+  },
+  "license": "MIT",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  },
+  "localization": {
+    "resources": "mcpb-resources/${locale}.json",
+    "default_locale": "en-US"
+  },
+  "homepage": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/ovh-domains",
+  "keywords": [
+    "ovh",
+    "ovhcloud",
+    "domain",
+    "dns",
+    "zone",
+    "registrar"
+  ],
+  "server": {
+    "type": "python",
+    "entry_point": "server/ovh_domains_mcp.py",
+    "mcp_config": {
+      "command": "python3",
+      "args": [
+        "${__dirname}/server/ovh_domains_mcp.py"
+      ],
+      "env": {
+        "OVH_ENDPOINT": "${user_config.endpoint}",
+        "OVH_APPLICATION_KEY": "${user_config.application_key}",
+        "OVH_APPLICATION_SECRET": "${user_config.application_secret}",
+        "OVH_CONSUMER_KEY": "${user_config.consumer_key}",
+        "OVH_CLIENT_ID": "${user_config.client_id}",
+        "OVH_CLIENT_SECRET": "${user_config.client_secret}",
+        "OVH_SERVICE": "${user_config.service}",
+        "OVH_ALLOW_WRITE": "${user_config.allow_write}",
+        "OVH_MAINTENANCE_WINDOW": "${user_config.maintenance_window}"
+      }
+    }
+  },
+  "user_config": {
+    "endpoint": {
+      "type": "string",
+      "title": "API endpoint",
+      "required": true,
+      "default": "ovh-eu",
+      "description": "ovh-eu (OVHcloud Europe, ovh.com), ovh-ca (Canada and the rest of the world) or ovh-us (OVHcloud US)."
+    },
+    "application_key": {
+      "type": "string",
+      "title": "Application key",
+      "required": false,
+      "default": "",
+      "description": "Sign-in with application keys: create them on https://eu.api.ovh.com/createToken/ (ca.api.ovh.com or api.us.ovhcloud.com for the other endpoints) with GET rights on /domain and /domain/* to read, and PUT, POST, DELETE on the same paths to allow changes. Leave empty with a service account."
+    },
+    "application_secret": {
+      "type": "string",
+      "title": "Application secret",
+      "required": false,
+      "default": "",
+      "sensitive": true,
+      "description": "Of the same application."
+    },
+    "consumer_key": {
+      "type": "string",
+      "title": "Consumer key",
+      "required": false,
+      "default": "",
+      "sensitive": true,
+      "description": "Given with the rights chosen when creating the keys."
+    },
+    "client_id": {
+      "type": "string",
+      "title": "Service account client ID",
+      "required": false,
+      "default": "",
+      "description": "Sign-in with a service account (OAuth2), instead of application keys: create it in Identity and Access Management of the OVHcloud Control Panel and give it a policy with the actions to allow."
+    },
+    "client_secret": {
+      "type": "string",
+      "title": "Service account client secret",
+      "required": false,
+      "default": "",
+      "sensitive": true,
+      "description": "Of the same service account."
+    },
+    "service": {
+      "type": "string",
+      "title": "Default service",
+      "required": false,
+      "default": "",
+      "description": "Domain name used when none is given (e.g. example.com). Not needed with a single domain."
+    },
+    "allow_write": {
+      "type": "boolean",
+      "title": "Allow changes",
+      "required": false,
+      "default": false,
+      "description": "Add the operations that change domains and DNS zones (records, redirections, name servers, DNSSEC...). Changes apply at once."
+    },
+    "maintenance_window": {
+      "type": "string",
+      "title": "Maintenance window",
+      "required": false,
+      "default": "",
+      "description": "Hours when the changes that can cut the whole domain (name servers, DNSSEC, zone reset or restore) may start, e.g. 01:00-06:00 Europe/Paris. Empty: any time."
+    }
+  },
+  "_meta": {
+    "io.github.mrth0m.mcp-bundles": {
+      "summary": "OVHcloud domains and DNS zones: records, redirections, name servers, DNSSEC; changes optional",
+      "summary_fr": "Domaines et zones DNS OVHcloud : enregistrements, redirections, serveurs DNS, DNSSEC ; modifications en option"
+    }
+  }
+}
