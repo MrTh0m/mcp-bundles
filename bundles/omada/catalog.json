@@ -4,6 +4,18 @@
   ],
   "changelog": [
     {
+      "version": "3.3.2",
+      "date": "2026-12-19",
+      "en": [
+        "Upgrade plans: the step of an upgrade is marked done or failed as soon as firmware_status sees its end, the last step included (it stayed 'started').",
+        "Online upgrade: the end is kept; when the controller no longer knows a finished upgrade, the device back online with another version counts as done, instead of an 'unknown' state that blocked the next upgrade."
+      ],
+      "fr": [
+        "Plans de mise à jour : l'étape d'une mise à jour passe à « done » ou « failed » dès que firmware_status en voit la fin, y compris la dernière étape (elle restait « started »).",
+        "Mise à jour en ligne : la fin est conservée ; quand le contrôleur ne connaît plus une mise à jour terminée, l'équipement revenu en ligne avec une autre version compte comme terminé, au lieu d'un état « unknown » qui bloquait la mise à jour suivante."
+      ]
+    },
+    {
       "version": "3.3.1",
       "date": "2026-12-19",
       "en": [

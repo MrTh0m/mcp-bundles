@@ -197,7 +197,8 @@ class FakeController:
                 for mac, (cur, last) in fake.firmware.items():
                     single[f"{s}/devices/{mac}/latest-firmware-info"] = {
                         "curFwVer": cur, "lastFwVer": last, "fwReleaseLog": f"Fixes for {last}"}
-                    single[f"{s}/devices/{mac}/online-upgrade-result"] = fake.upgrade
+                    if fake.upgrade is not None:  # None: the controller forgot the upgrade
+                        single[f"{s}/devices/{mac}/online-upgrade-result"] = fake.upgrade
                 single["/maintenance/backup/result"] = {"status": 0}
                 single["/maintenance/backup/files"] = {"fileList": fake.backups}
                 if fake.manual is not None:  # None: the controller dropped the task
@@ -768,3 +769,40 @@ def test_manual_upgrade_task_gone_and_old_version_fails(controller, monkeypatch)
     monkeypatch.setattr(om, "MANUAL_SETTLE_MINUTES", 0)
     _, status = run("firmware_status", {"notes": False})
     assert status["lastUpgrade"]["state"] == "failed" and "new version" in status["lastUpgrade"]["error"]
+
+
+def _runner(controller):
+    server = om.Server(tools_for(controller, allow_write=True))
+
+    def run(name, args=None):
+        result = server.call_tool(name, args or {})
+        text = result["content"][0]["text"]
+        return result["isError"], (text if result["isError"] else json.loads(text))
+    return run
+
+
+def test_last_step_of_a_plan_is_marked_done(controller):
+    run = _runner(controller)
+    _, plan = run("plan_upgrades", {"devices": ["AP salon"]})
+    run("apply_upgrade_plan", {"plan_id": plan["plan_id"], "confirm": "AP salon"})
+    controller.upgrade = {"finished": True, "success": True}
+    _, status = run("firmware_status", {"notes": False})
+    assert status["lastUpgrade"]["state"] == "done"
+    assert status["plans"][0]["steps"][0]["state"] == "done"
+    # The controller forgets it later: still done, nothing blocked.
+    controller.upgrade = None
+    _, status = run("firmware_status", {"notes": False})
+    assert status["lastUpgrade"]["state"] == "done"
+    error, text = run("upgrade_device_firmware", {"mac": "AA-AA-AA-AA-AA-02", "confirm": "Switch"})
+    assert not error, text
+
+
+def test_forgotten_online_upgrade_is_done_when_the_version_changed(controller):
+    run = _runner(controller)
+    run("upgrade_device_firmware", {"mac": "AA-AA-AA-AA-AA-03", "confirm": "AP salon"})
+    controller.upgrade = None
+    _, status = run("firmware_status", {"notes": False})
+    assert status["lastUpgrade"]["state"] == "unknown"  # same version: cannot tell
+    controller.devices[2]["firmwareVersion"] = "5.1.38 Build 20261201 Rel. 1"
+    _, status = run("firmware_status", {"notes": False})
+    assert status["lastUpgrade"]["state"] == "done"
