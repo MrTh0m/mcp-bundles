@@ -9,7 +9,8 @@ unless OVH_ALLOW_WRITE is "true".
 
 Environment: OVH_ENDPOINT (ovh-eu, ovh-ca, ovh-us), OVH_APPLICATION_KEY,
 OVH_APPLICATION_SECRET, OVH_CONSUMER_KEY (application keys) or OVH_CLIENT_ID,
-OVH_CLIENT_SECRET (service account), OVH_SERVICE, OVH_ALLOW_WRITE,
+OVH_CLIENT_SECRET (service account), OVH_SERVICE, OVH_SERVICES,
+OVH_EXCLUDED_SERVICES, OVH_ALLOW_WRITE,
 OVH_MAINTENANCE_WINDOW, OVH_TIMEOUT.
 """
 
@@ -20,7 +21,7 @@ from pathlib import Path
 
 import ovh_api as oa
 
-SERVER_INFO = {"name": "ovh-domains", "version": "1.0.0"}
+SERVER_INFO = {"name": "ovh-domains", "version": "1.1.0"}
 OPERATIONS = oa.load_operations(Path(__file__).with_name("tools.json"))
 TOOLS = [oa.mcp_tool(op) for op in OPERATIONS if op["read"]]
 WRITE_TOOLS = [oa.mcp_tool(op) for op in OPERATIONS if not op["read"]]

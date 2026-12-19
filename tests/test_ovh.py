@@ -112,6 +112,9 @@ class FakeOvh:
                     return self._send(200, fake.zones)
                 if path == "/domain" and method == "GET":
                     return self._send(200, fake.zones)
+                match = re.fullmatch(r"/domain/zone/([^/]+)", path)
+                if match and method == "GET" and match.group(1) in fake.zones:
+                    return self._send(200, {"name": match.group(1), "hasDnsAnycast": False})
                 match = re.fullmatch(r"/domain/zone/([^/]+)/record", path)
                 if match and method == "GET":
                     kind = (query.get("fieldType") or [None])[0]
@@ -173,9 +176,10 @@ def oauth_client(fake, allow_write=False):
                         base_url=fake.url + "/1.0", token_url=fake.url + "/oauth2/token")
 
 
-def call(fake, name, args=None, allow_write=False, client=None, window="", service="", tools_file=DOMAINS):
+def call(fake, name, args=None, allow_write=False, client=None, window="", service="", tools_file=DOMAINS,
+         allow="", deny=""):
     client = client or keys_client(fake, allow_write)
-    tools = oa.Tools(client, oa.load_operations(tools_file), service, guards.Window(window))
+    tools = oa.Tools(client, oa.load_operations(tools_file), service, guards.Window(window), oa.Scope(allow, deny))
     result = oa.server(tools, {"name": "t", "version": "1"}, "", "t").call_tool(name, args or {})
     text = result["content"][0]["text"]
     return result["isError"], (text if result["isError"] else json.loads(text))
@@ -361,3 +365,56 @@ def test_confirm_uses_the_service_found_alone(api):
     args = {"body": {"nameServers": [{"host": "dns1.example.net"}]}, "confirm": "example.com"}
     error, result = call(api, "update_name_servers", args, allow_write=True)
     assert not error and api.writes[-1][1] == "/domain/example.com/nameServers/update"
+
+
+# ------------------------------------------------------------ allowed and excluded services
+
+def test_scope_matching():
+    scope = oa.Scope("nidobyte.fr, *.example.com", "old.example.com")
+    assert scope.allows("NidoByte.fr") and scope.allows("shop.example.com")
+    assert not scope.allows("old.example.com") and not scope.allows("other.fr")
+    assert oa.Scope().allows("anything") and not oa.Scope()
+    assert not oa.Scope("", "*.org").allows("example.org") and oa.Scope("", "*.org").allows("example.com")
+
+
+def test_lists_leave_out_services_outside_the_scope(api):
+    api.zones[:] = ["nidobyte.fr", "example.com", "example.org"]
+    error, result = call(api, "list_zone", allow="nidobyte.fr")
+    assert not error and result == ["nidobyte.fr"]
+    error, result = call(api, "list_domain", deny="*.org")
+    assert not error and result == ["nidobyte.fr", "example.com"]
+    error, result = call(api, "list_zone", {"details": True}, allow="nidobyte.fr")
+    assert not error and result["count"] == 1 and result["entries"][0]["name"] == "nidobyte.fr"
+
+
+def test_services_outside_the_scope_are_refused(api):
+    api.zones[:] = ["nidobyte.fr", "example.com"]
+    error, text = call(api, "list_zone_record", {"zoneName": "example.com"}, allow="nidobyte.fr")
+    assert error and text.startswith("refused:") and "only nidobyte.fr" in text
+    assert not any(s[1].startswith("/domain/zone/example.com") for s in api.seen)
+    error, text = call(api, "list_zone_record", {"zoneName": "example.com"}, deny="example.com")
+    assert error and text.startswith("refused:")
+    error, text = call(api, "list_zone_record", {}, service="example.com", allow="nidobyte.fr")
+    assert error and "default service" in text
+
+
+def test_single_allowed_service_is_found_alone(api):
+    api.zones[:] = ["nidobyte.fr", "example.com"]
+    error, text = call(api, "list_zone_record", {})
+    assert error and "several services" in text
+    error, result = call(api, "get_zone_record", {"id": 1}, allow="nidobyte.fr")
+    assert not error and api.seen[-1][1] == "/domain/zone/nidobyte.fr/record/1"
+
+
+def test_changes_outside_the_scope_are_refused_before_confirm(api):
+    args = {"zoneName": "example.com", "id": 1, "body": {"target": "192.0.2.9"}, "confirm": "1"}
+    error, text = call(api, "update_zone_record", args, allow_write=True, allow="nidobyte.fr")
+    assert error and text.startswith("refused:") and api.writes == []
+
+
+def test_delegated_addresses_follow_their_domain():
+    tools = oa.Tools(oa.OvhClient("ovh-eu", AK, AS, CK), oa.load_operations(EMAIL), scope=oa.Scope("nidobyte.fr"))
+    op = tools.ops["list_delegated_account"]
+    assert tools.in_scope(op, ["a@nidobyte.fr", "b@example.com"]) == ["a@nidobyte.fr"]
+    with pytest.raises(guards.Refused):
+        tools.call("get_delegated_account", {"email": "b@example.com"})

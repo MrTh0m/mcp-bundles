@@ -18,6 +18,7 @@ method other than GET for any tool not marked as a read. Standard library only.
 
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import os
@@ -44,6 +45,9 @@ TOKEN_URLS = {
     "ovh-us": "https://us.ovhcloud.com/auth/oauth2/token",
 }
 DETAILS_DEFAULT, DETAILS_MAX = 50, 200
+# Answers that list services (filtered by the scope), besides the service lists themselves.
+SERVICE_LISTS = {"/hosting/web/attachedDomain"}
+DELEGATED = "/email/domain/delegatedAccount"
 ZONE_CHANGE = re.compile(r"^/domain/zone/\{zoneName\}/(record|redirection)(/|$)")
 
 
@@ -189,6 +193,48 @@ class OvhClient:
         raise OvhError("the access token was refused")
 
 
+# ------------------------------------------------------------------ scope
+
+class Scope:
+    """The services this server may use: an allow list (empty: all) and a
+    deny list, names or patterns with * (e.g. nidobyte.fr, *.fr); the deny
+    list wins. Case is ignored."""
+
+    def __init__(self, allow: str = "", deny: str = "") -> None:
+        self.allow = self._parse(allow)
+        self.deny = self._parse(deny)
+
+    @staticmethod
+    def _parse(text: str) -> list[str]:
+        return [p.strip().lower() for p in re.split(r"[,;\s]+", text or "") if p.strip()]
+
+    def __bool__(self) -> bool:
+        return bool(self.allow or self.deny)
+
+    def allows(self, name: Any) -> bool:
+        key = str(name or "").strip().lower()
+        if any(fnmatch.fnmatchcase(key, pattern) for pattern in self.deny):
+            return False
+        return not self.allow or any(fnmatch.fnmatchcase(key, pattern) for pattern in self.allow)
+
+    def check(self, name: str, what: str = "service") -> None:
+        if not self.allows(name):
+            raise guards.Refused(f"the {what} {name!r} is outside the services this server may use "
+                                 f"({self.describe()}); the user can change them in the server settings")
+
+    def describe(self) -> str:
+        parts = []
+        if self.allow:
+            parts.append("only " + ", ".join(self.allow))
+        if self.deny:
+            parts.append("never " + ", ".join(self.deny))
+        return "; ".join(parts) or "all"
+
+
+def mail_domain(address: Any) -> str:
+    return str(address or "").rsplit("@", 1)[-1]
+
+
 # ------------------------------------------------------------------ tools
 
 PATH_PARAM = re.compile(r"\{(\w+)\}")
@@ -289,11 +335,13 @@ def mcp_tool(op: dict[str, Any]) -> dict[str, Any]:
 
 class Tools:
     def __init__(self, client: OvhClient, operations: list[dict[str, Any]], default_service: str = "",
-                 window: guards.Window | None = None) -> None:
+                 window: guards.Window | None = None, scope: Scope | None = None) -> None:
         self.client = client
         self.default_service = default_service.strip()
         self.window = window or guards.Window("")
+        self.scope = scope or Scope()
         self.ops = {op["name"]: op for op in operations if op["read"] or client.allow_write}
+        self.listings = {op["serviceList"] for op in operations if op.get("serviceList")} | SERVICE_LISTS
         self._services: dict[str, tuple[float, list[str]]] = {}
 
     def list(self) -> list[dict[str, Any]]:
@@ -301,20 +349,24 @@ class Tools:
 
     def service(self, op: dict[str, Any], given: Any) -> str:
         if str(given or "").strip():
-            return str(given).strip()
+            name = str(given).strip()
+            self.scope.check(name)
+            return name
         if self.default_service:
+            self.scope.check(self.default_service, "default service")
             return self.default_service
         listing = op.get("serviceList") or ""
         cached = self._services.get(listing)
         if not cached or time.monotonic() - cached[0] > SERVICE_CACHE_SECONDS:
             names = self.client.request("GET", listing) or []
-            cached = (time.monotonic(), [str(n) for n in names])
+            cached = (time.monotonic(), [str(n) for n in names if self.scope.allows(n)])
             self._services[listing] = cached
         names = cached[1]
         if len(names) == 1:
             return names[0]
         if not names:
-            raise OvhError(f"this account has no service at {listing}")
+            raise OvhError(f"no service at {listing}" + (f" within the services this server may use "
+                                                          f"({self.scope.describe()})" if self.scope else ""))
         raise OvhError(f"several services, give '{op['serviceParam']}': " + ", ".join(names[:30]))
 
     def call(self, name: str, args: dict[str, Any]) -> Any:
@@ -333,6 +385,8 @@ class Tools:
                 text = str(raw).strip()
             if "/" in text or ".." in text or not text:
                 raise OvhError(f"invalid {pname}: {text!r}")
+            if op["path"].startswith(DELEGATED + "/{") and pname == "email":
+                self.scope.check(mail_domain(text), "domain of this address")
             values[pname] = text
         if not op["read"]:
             if op.get("confirm"):
@@ -350,6 +404,7 @@ class Tools:
             body = {**(body if isinstance(body, dict) else {}), **fields}
         result = self.client.request(op["method"], path, query or None, body, read=op["read"])
         if op["read"]:
+            result = self.in_scope(op, result)
             if op.get("itemPath") and args.get("details") and isinstance(result, list):
                 return self.details(op, values, result, args.get("limit"))
             return result
@@ -359,6 +414,16 @@ class Tools:
         if ZONE_CHANGE.match(op["path"]):
             answer["next"] = "call refresh_zone to publish the change"
         return answer
+
+    def in_scope(self, op: dict[str, Any], result: Any) -> Any:
+        """Leave out of a list of services the ones outside the scope."""
+        if not self.scope or not isinstance(result, list):
+            return result
+        if op["path"] in self.listings:
+            return [n for n in result if self.scope.allows(n)]
+        if op["path"] == DELEGATED:
+            return [a for a in result if self.scope.allows(mail_domain(a))]
+        return result
 
     def details(self, op: dict[str, Any], values: dict[str, str], ids: list[Any], limit: Any) -> dict[str, Any]:
         try:
@@ -387,13 +452,18 @@ def main(info: dict[str, str], tools_file: Path, instructions_read: str, instruc
                            env.get("OVH_CLIENT_ID", ""), env.get("OVH_CLIENT_SECRET", ""), allow_write,
                            float(env.get("OVH_TIMEOUT") or 30))
         window = guards.Window(env.get("OVH_MAINTENANCE_WINDOW", ""))
+        scope = Scope(env.get("OVH_SERVICES", ""), env.get("OVH_EXCLUDED_SERVICES", ""))
     except (mcp_stdio.ToolError, ValueError) as exc:
         mcp_stdio.log(info["name"], str(exc))
         return 2
-    tools = Tools(client, load_operations(tools_file), env.get("OVH_SERVICE", ""), window)
+    tools = Tools(client, load_operations(tools_file), env.get("OVH_SERVICE", ""), window, scope)
+    if scope:
+        limit = (f" This server is limited to these services: {scope.describe()}; the others are left out of "
+                 "the lists and refused.")
+        instructions_read, instructions_write = instructions_read + limit, instructions_write + limit
     if not client.mode:
         mcp_stdio.log(info["name"], "no credentials yet: the tools are listed, calls will ask for them")
-    mcp_stdio.log(info["name"], f"ready, {client.describe()}, {len(tools.ops)} tools "
+    mcp_stdio.log(info["name"], f"ready, {client.describe()}, services: {scope.describe()}, {len(tools.ops)} tools "
                   f"({'read and write' if client.allow_write else 'read-only'})")
     server(tools, info, instructions_write if client.allow_write else instructions_read, info["name"]).serve()
     return 0

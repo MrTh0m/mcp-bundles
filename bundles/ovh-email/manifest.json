@@ -3,9 +3,9 @@
   "manifest_version": "0.3",
   "name": "ovh-email",
   "display_name": "OVHcloud Email (MX Plan)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "E-mail of domains at OVHcloud (MX Plan): mailboxes, redirections, automatic replies, filters, mailing lists, MX filter. Changes optional.",
-  "long_description": "One tool per operation of the OVHcloud API for the e-mail of domains (MX Plan, /email/domain), generated from the API description: mailboxes and their usage, delegations and ACL, redirections, automatic replies, filters and rules, mailing lists with moderators and subscribers, MX filter and recommended DNS records, tasks, delegated accounts. Reads by default; with 'Allow changes' the operations that change mailboxes and mail routing are added, each saying what it can cut, with 'confirm' on deletions, passwords and routing, and the maintenance window on the MX filter. Left out: termination and contact change. Sign in with application keys (rights on /email/domain and /email/domain/*) or a service account with an IAM policy on its e-mail domains. Python standard library only.",
+  "long_description": "One tool per operation of the OVHcloud API for the e-mail of domains (MX Plan, /email/domain), generated from the API description: mailboxes and their usage, delegations and ACL, redirections, automatic replies, filters and rules, mailing lists with moderators and subscribers, MX filter and recommended DNS records, tasks, delegated accounts. Reads by default; with 'Allow changes' the operations that change mailboxes and mail routing are added, each saying what it can cut, with 'confirm' on deletions, passwords and routing, and the maintenance window on the MX filter. Left out: termination and contact change. Sign in with application keys (rights on /email/domain and /email/domain/*) or a service account with an IAM policy on its e-mail domains. Allowed and excluded services can be set to limit it to some of the account's services. Python standard library only.",
   "author": {
     "name": "MrTh0m",
     "url": "https://github.com/MrTh0m"
@@ -54,6 +54,8 @@
         "OVH_CLIENT_ID": "${user_config.client_id}",
         "OVH_CLIENT_SECRET": "${user_config.client_secret}",
         "OVH_SERVICE": "${user_config.service}",
+        "OVH_SERVICES": "${user_config.services}",
+        "OVH_EXCLUDED_SERVICES": "${user_config.excluded_services}",
         "OVH_ALLOW_WRITE": "${user_config.allow_write}",
         "OVH_MAINTENANCE_WINDOW": "${user_config.maintenance_window}"
       }
@@ -111,6 +113,20 @@
       "required": false,
       "default": "",
       "description": "Domain used when none is given (e.g. example.com). Not needed with a single e-mail domain."
+    },
+    "services": {
+      "type": "string",
+      "title": "Allowed services",
+      "required": false,
+      "default": "",
+      "description": "Only these e-mail domains, separated by commas, * allowed (e.g. nidobyte.fr). The others are left out of the lists and refused. Empty: all those the credentials reach."
+    },
+    "excluded_services": {
+      "type": "string",
+      "title": "Excluded services",
+      "required": false,
+      "default": "",
+      "description": "E-mail domains never used, even when allowed above (same format)."
     },
     "allow_write": {
       "type": "boolean",
