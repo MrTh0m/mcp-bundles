@@ -4,6 +4,16 @@
   ],
   "changelog": [
     {
+      "version": "3.3.1",
+      "date": "2026-12-19",
+      "en": [
+        "Manual upgrade: done as soon as the device is back online with the expected version, even when the controller has dropped the finished task; a finished upgrade no longer blocks the next one. A task gone with the device still on its old version ends as failed after 15 minutes."
+      ],
+      "fr": [
+        "Mise à jour manuelle : terminée dès que l'équipement est revenu en ligne avec la version attendue, même si le contrôleur a effacé la tâche terminée ; une mise à jour terminée ne bloque plus la suivante. Une tâche disparue avec l'équipement resté sur son ancienne version finit en échec après 15 minutes."
+      ]
+    },
+    {
       "version": "3.3.0",
       "date": "2026-12-19",
       "en": [

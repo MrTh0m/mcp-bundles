@@ -52,7 +52,7 @@ import guards
 import mcp_stdio
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "3.3.0"}
+SERVER_INFO = {"name": "omada", "version": "3.3.1"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
 # Logs: how many lines a call may read at most (pages of PAGE_SIZE).
@@ -1078,27 +1078,44 @@ class Tools:
         return {**_public(active), "state": state}
 
     def _manual_progress(self, active: dict[str, Any]) -> dict[str, Any]:
-        """State of a manual upgrade: its task, then the device back with the expected version."""
+        """State of a manual upgrade. The device decides: back online with the
+        expected version is done, whatever the task says (the controller may
+        drop a finished task). The task only tells a running upgrade apart."""
         out = {**_public(active), "to": active.get("to")}
-        try:
-            task = urllib.parse.quote(str(active["task"]), safe="")
-            result = self.client.get(f"/sites/{active['site']}/multi-devices/manually-upgrade-tasks/{task}") or {}
-        except OmadaError as exc:
-            return {**out, "state": "unknown", "error": str(exc)}
-        if not result.get("finished"):
-            return {**out, "state": "running"}
+        if active.get("final"):
+            return {**out, **active["final"]}
         device = next((d for d in self._devices(active["site"])
                        if normalize_mac_safe(d.get("mac")) == active["mac"]), {})
         out["current"] = device.get("firmwareVersion")
         now = parse_version(device.get("firmwareVersion"))
         expected = tuple(active.get("expect") or ())
         if device.get("status") == 1 and now and expected and same_release(now, expected):
-            return {**out, "state": "done"}
-        if time.time() - active.get("t0", 0) < MANUAL_SETTLE_MINUTES * 60:
+            return {**out, **self._finish(active, {"state": "done", "current": device.get("firmwareVersion")})}
+        settled = time.time() - active.get("t0", 0) >= MANUAL_SETTLE_MINUTES * 60
+        try:
+            task = urllib.parse.quote(str(active["task"]), safe="")
+            result = self.client.get(f"/sites/{active['site']}/multi-devices/manually-upgrade-tasks/{task}") or {}
+        except OmadaError as exc:
+            if not settled:
+                return {**out, "state": "unknown", "error": str(exc)}
+            # The task is gone and the device did not come back with the new version.
+            result = {"finished": True}
+        if not result.get("finished") and not settled:
+            return {**out, "state": "running"}
+        if not settled:
             return {**out, "state": "restarting"}
-        return {**out, "state": "failed",
-                "error": "the device did not come back with the new version" if device.get("status") == 1
-                else "the device is not back online"}
+        error = ("the device did not come back with the new version" if device.get("status") == 1
+                 else "the device is not back online")
+        return {**out, **self._finish(active, {"state": "failed", "error": error,
+                                                "current": device.get("firmwareVersion")})}
+
+    def _finish(self, active: dict[str, Any], final: dict[str, Any]) -> dict[str, Any]:
+        """Keep the end of a manual upgrade, and mark the step of its plan."""
+        active["final"] = final
+        plan = self.plans.get(str(active.get("plan") or ""))
+        if plan:
+            plan["steps"][0]["state"] = final["state"]
+        return final
 
     def _check_free(self) -> None:
         """One upgrade at a time."""
@@ -1443,7 +1460,7 @@ class Tools:
         step["state"] = "started"
         self.active = {"site": site, "mac": step["mac"], "name": step["name"], "kind": step["kind"],
                        "started": time.strftime("%Y-%m-%d %H:%M:%S"), "t0": time.time(), "task": task_id,
-                       "expect": step["expect"], "to": step["to"]}
+                       "expect": step["expect"], "to": step["to"], "plan": plan["id"]}
         return {"ok": True, "action": f"manual firmware upgrade of {step['name']} to {step['to']} started",
                 "effect": step["effect"],
                 "next": "Wait a few minutes, then read firmware_status until lastUpgrade is done."}

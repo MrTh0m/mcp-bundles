@@ -200,7 +200,8 @@ class FakeController:
                     single[f"{s}/devices/{mac}/online-upgrade-result"] = fake.upgrade
                 single["/maintenance/backup/result"] = {"status": 0}
                 single["/maintenance/backup/files"] = {"fileList": fake.backups}
-                single[f"{s}/multi-devices/manually-upgrade-tasks/m1"] = fake.manual
+                if fake.manual is not None:  # None: the controller dropped the task
+                    single[f"{s}/multi-devices/manually-upgrade-tasks/m1"] = fake.manual
                 single[f"{s}/all-devices/check-latest-firmware-tasks/t1"] = {
                     "finished": True, "apMacList": ["AA-AA-AA-AA-AA-03"], "switchMacList": [], "gatewayMacList": []}
                 if path in single:
@@ -734,3 +735,36 @@ def test_version_helpers():
     assert om.model_key("EAP115-Wall(EU) v1.0") == "eap115wall" and om.hardware_of("ER605 v2.30") == "2.30"
     assert om.file_hardware("ER605(UN)_V2.30_2.4.4.zip") == {"2.30"}
     assert om.file_hardware("TL-SG2210MP(UN)_V1_1.0.13 Build 20250117.bin") == {"1"}
+
+
+def test_manual_upgrade_done_when_the_controller_drops_the_task(controller, monkeypatch):
+    run, _ = manual_server(controller)
+    _, fw = run("download_firmware", {"url": URL})
+    _, plan = run("plan_manual_upgrade", {**PLAN, "firmware_id": fw["firmware_id"]})
+    run("backup_controller")
+    run("apply_manual_upgrade", {"plan_id": plan["plan_id"], "confirm": "AP salon"})
+    # The controller forgets the finished task: reading it is an error.
+    controller.manual = None
+    _, status = run("firmware_status", {"notes": False})
+    assert status["lastUpgrade"]["state"] == "unknown"
+    controller.devices[2]["firmwareVersion"] = "5.1.2 Build 20250709 Rel. 66838"
+    _, status = run("firmware_status", {"notes": False})
+    assert status["lastUpgrade"]["state"] == "done" and status["plans"][0]["steps"][0]["state"] == "done"
+    # Not blocking the next upgrade any more, even once the device changes again.
+    controller.devices[2]["firmwareVersion"] = "5.1.37 Build 20261111 Rel. 30177"
+    _, status = run("firmware_status", {"notes": False})
+    assert status["lastUpgrade"]["state"] == "done"
+    error, text = run("upgrade_device_firmware", {"mac": "AA-AA-AA-AA-AA-02", "confirm": "Switch"})
+    assert "one upgrade at a time" not in text
+
+
+def test_manual_upgrade_task_gone_and_old_version_fails(controller, monkeypatch):
+    run, _ = manual_server(controller)
+    _, fw = run("download_firmware", {"url": URL})
+    _, plan = run("plan_manual_upgrade", {**PLAN, "firmware_id": fw["firmware_id"]})
+    run("backup_controller")
+    run("apply_manual_upgrade", {"plan_id": plan["plan_id"], "confirm": "AP salon"})
+    controller.manual = None
+    monkeypatch.setattr(om, "MANUAL_SETTLE_MINUTES", 0)
+    _, status = run("firmware_status", {"notes": False})
+    assert status["lastUpgrade"]["state"] == "failed" and "new version" in status["lastUpgrade"]["error"]
