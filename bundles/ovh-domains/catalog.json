@@ -1,0 +1,18 @@
+{
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-19",
+      "en": [
+        "First version: 80 tools generated from the OVHcloud API: domains (name servers, DNSSEC, DS and glue records, options, tasks) and DNS zones (records, redirections, DynHost, SOA, history, export, import); changes behind \"Allow changes\".",
+        "Sign-in with application keys or a service account (OAuth2), on the ovh-eu, ovh-ca or ovh-us endpoints.",
+        "Each change says what it can cut and what to check before and after; deletions and changes that can cut access ask for 'confirm', the riskiest ones only start in the maintenance window."
+      ],
+      "fr": [
+        "Première version : 80 outils générés depuis l'API OVHcloud : domaines (serveurs DNS, DNSSEC, enregistrements DS et glue, options, tâches) et zones DNS (enregistrements, redirections, DynHost, SOA, historique, export, import) ; modifications derrière « Autoriser les modifications ».",
+        "Connexion par clés d'application ou par compte de service (OAuth2), sur les points d'accès ovh-eu, ovh-ca ou ovh-us.",
+        "Chaque modification dit ce qu'elle peut couper et quoi vérifier avant et après ; les suppressions et les modifications qui peuvent couper un accès demandent « confirm », les plus risquées ne démarrent que dans la fenêtre de maintenance."
+      ]
+    }
+  ]
+}

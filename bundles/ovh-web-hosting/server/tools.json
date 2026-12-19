@@ -1,0 +1,5921 @@
+{
+ "source": "https://raw.githubusercontent.com/UrielCh/api-ovh-node/edbd42e89ca711f64ad85063086f5d77625598d3/code/gen/models/ovh-api/{file}.ts",
+ "tools": [
+  {
+   "name": "list_hosting",
+   "title": "List available services",
+   "description": "List available services",
+   "method": "GET",
+   "path": "/hosting/web",
+   "pathParams": [],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/hosting/web/{serviceName}",
+   "serviceParam": ""
+  },
+  {
+   "name": "get_hosting",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.ServiceWithIAM",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "update_hosting",
+   "title": "Alter this object properties",
+   "description": "Alter this object properties",
+   "method": "PUT",
+   "path": "/hosting/web/{serviceName}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "displayName": {
+       "type": "string",
+       "description": "Set the name displayed in ManagerV6 for your hosting (max 50 chars)"
+      }
+     },
+     "description": "Web Hosting"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes the web hosting at once",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_attached_domain",
+   "title": "Get list of attached domains or subdomains attached to your hosting",
+   "description": "Get list of attached domains or subdomains attached to your hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/attachedDomain",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {
+    "domain": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of domain property (like)"
+     },
+     "required": false
+    },
+    "path": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of path property (like)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/hosting/web/{serviceName}/attachedDomain/{domain}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "create_attached_domain",
+   "title": "Create an attached domain",
+   "description": "Create an attached domain",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/attachedDomain",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "bypassDNSConfiguration": {
+       "type": "boolean",
+       "description": "If set to true, DNS zone will not be updated by the operation"
+      },
+      "cdn": {
+       "type": "string",
+       "enum": [
+        "active",
+        "none"
+       ],
+       "description": "Whether the attached domain is linked to the hosting CDN"
+      },
+      "domain": {
+       "type": "string",
+       "description": "Domain to link"
+      },
+      "firewall": {
+       "type": "string",
+       "enum": [
+        "active",
+        "none"
+       ],
+       "description": "Whether the firewall is active for this domain"
+      },
+      "ipLocation": {
+       "type": "string",
+       "enum": [
+        "BE",
+        "CA",
+        "CZ",
+        "DE",
+        "ES",
+        "FI",
+        "FR",
+        "IE",
+        "IT",
+        "LT",
+        "NL",
+        "PL",
+        "PT",
+        "UK"
+       ],
+       "description": "Change attached domain's DNS to the IP of the country"
+      },
+      "ownLog": {
+       "type": "string",
+       "description": "Domain to separate the logs on"
+      },
+      "path": {
+       "type": "string",
+       "description": "Path of the attached domain"
+      },
+      "runtimeId": {
+       "type": "integer",
+       "description": "The runtime configuration ID used on this domain"
+      },
+      "ssl": {
+       "type": "boolean",
+       "description": "Whether to put the attached domain in the SSL certificate"
+      }
+     },
+     "description": "Attached domain"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "hosting.web.PublicTask",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_attached_domain",
+   "title": "Unlink attached domain from hosting",
+   "description": "Unlink attached domain from hosting",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/attachedDomain/{domain}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Domain"
+     }
+    }
+   ],
+   "query": {
+    "bypassDNSConfiguration": {
+     "schema": {
+      "type": "boolean",
+      "description": "If set to true, DNS zone will not be updated by the operation"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.PublicTask",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_attached_domain",
+   "title": "Get attachedDomain properties",
+   "description": "Get attachedDomain properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/attachedDomain/{domain}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Domain"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.attachedDomain.PublicAttachedDomain",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "update_attached_domain",
+   "title": "Update attached domain properties",
+   "description": "Update attached domain properties",
+   "method": "PUT",
+   "path": "/hosting/web/{serviceName}/attachedDomain/{domain}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Domain"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "bypassDNSConfiguration": {
+       "type": "boolean",
+       "description": "If set to true, DNS zone will not be updated by the operation"
+      },
+      "cdn": {
+       "type": "string",
+       "enum": [
+        "active",
+        "none"
+       ],
+       "description": "Whether the attached domain is linked to the hosting CDN"
+      },
+      "domain": {
+       "type": "string",
+       "description": "Domain to link"
+      },
+      "firewall": {
+       "type": "string",
+       "enum": [
+        "active",
+        "none"
+       ],
+       "description": "Whether the firewall is active for this domain"
+      },
+      "ipLocation": {
+       "type": "string",
+       "enum": [
+        "BE",
+        "CA",
+        "CZ",
+        "DE",
+        "ES",
+        "FI",
+        "FR",
+        "IE",
+        "IT",
+        "LT",
+        "NL",
+        "PL",
+        "PT",
+        "UK"
+       ],
+       "description": "Change attached domain's DNS to the IP of the country"
+      },
+      "ownLog": {
+       "type": "string",
+       "description": "Domain to separate the logs on"
+      },
+      "path": {
+       "type": "string",
+       "description": "Path of the attached domain"
+      },
+      "runtimeId": {
+       "type": "integer",
+       "description": "The runtime configuration ID used on this domain"
+      },
+      "ssl": {
+       "type": "boolean",
+       "description": "Whether to put the attached domain in the SSL certificate"
+      }
+     },
+     "description": "Attached domain"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_attached_domain_dig_status",
+   "title": "Get attachedDomain DNS status",
+   "description": "Get attachedDomain DNS status",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/attachedDomain/{domain}/digStatus",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Domain"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.attachedDomain.DigStatus",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "purge_cache_attached_domain",
+   "title": "Purge cache for this attached domain",
+   "description": "Purge cache for this attached domain",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/attachedDomain/{domain}/purgeCache",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Domain linked (fqdn)"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "restart_attached_domain",
+   "title": "Restart the virtual host of the attached domain",
+   "description": "Restart the virtual host of the attached domain",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/attachedDomain/{domain}/restart",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Domain linked (fqdn)"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_available_configurations",
+   "title": "List configurations available for current hosting",
+   "description": "List configurations available for current hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/availableConfigurations",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "language": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "nodejs",
+       "python",
+       "ruby"
+      ],
+      "description": "Filter on language name"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.configuration.VersionEnum[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_boost_history",
+   "title": "History of your hosting boost",
+   "description": "History of your hosting boost",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/boostHistory",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "date": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Filter the value of date property (=)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "datetime[]",
+   "itemPath": "/hosting/web/{serviceName}/boostHistory/{date}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_boost_history",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/boostHistory/{date}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "date",
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The date when the change has been requested"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.boostHistory",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_cdn",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/cdn",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.cdn",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_cdn_available_options",
+   "title": "List available options for a Shared CDN service",
+   "description": "List available options for a Shared CDN service",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/cdn/availableOptions",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "cdn.availableOptions[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_cdn_domain",
+   "title": "List all domains for a Shared CDN service",
+   "description": "List all domains for a Shared CDN service",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/cdn/domain",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "cdn.domain[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_cdn_domain",
+   "title": "Get details for a domain on a Shared CDN service",
+   "description": "Get details for a domain on a Shared CDN service",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/cdn/domain/{domainName}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "domainName",
+     "schema": {
+      "type": "string",
+      "description": "Domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "cdn.domain",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_cdn_domain_logs",
+   "title": "Generate URL to logs archive",
+   "description": "Generate URL to logs archive",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/cdn/domain/{domainName}/logs",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "domainName",
+     "schema": {
+      "type": "string",
+      "description": "Domain name"
+     }
+    }
+   ],
+   "query": {
+    "date": {
+     "schema": {
+      "type": "string",
+      "format": "date",
+      "description": "Logs date (default is yesterday)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "cdn.logs",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_cdn_domain_option",
+   "title": "List all options for a domain",
+   "description": "List all options for a domain",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/cdn/domain/{domainName}/option",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "domainName",
+     "schema": {
+      "type": "string",
+      "description": "Domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "cdn.domain.option[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "create_cdn_domain_option",
+   "title": "Add an option on a domain",
+   "description": "Add an option on a domain",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/cdn/domain/{domainName}/option",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "domainName",
+     "schema": {
+      "type": "string",
+      "description": "Domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "config": {
+       "type": "object",
+       "properties": {
+        "destination": {
+         "type": "string",
+         "description": "URL used for Mobile Redirect"
+        },
+        "followUri": {
+         "type": "boolean",
+         "description": "Follow Uri on Mobile Redirect"
+        },
+        "origins": {
+         "type": "string",
+         "description": "Authorized Origins separated by a comma"
+        },
+        "patternType": {
+         "type": "string",
+         "enum": [
+          "extension",
+          "folder",
+          "regex",
+          "uri"
+         ],
+         "description": "Option pattern type"
+        },
+        "priority": {
+         "type": "integer",
+         "description": "Cache Rule priority (lower is the strongest priority)"
+        },
+        "queryParameters": {
+         "type": "string",
+         "enum": [
+          "ignored",
+          "sorted"
+         ],
+         "description": "Action to apply on query parameters"
+        },
+        "resources": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "List of URI"
+        },
+        "statusCode": {
+         "type": "integer",
+         "description": "Redirection HTTP Code"
+        },
+        "ttl": {
+         "type": "integer",
+         "description": "Cache time in seconds"
+        }
+       },
+       "description": "Option configuration"
+      },
+      "enabled": {
+       "type": "boolean",
+       "description": "Enable / Disable the option"
+      },
+      "name": {
+       "type": "string",
+       "description": "Option name"
+      },
+      "pattern": {
+       "type": "string",
+       "description": "Url pattern"
+      },
+      "type": {
+       "type": "string",
+       "enum": [
+        "cache_rule"
+       ],
+       "description": "Option type"
+      }
+     },
+     "required": [
+      "enabled",
+      "name",
+      "type"
+     ],
+     "description": "Option details"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "cdn.domain.option",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_cdn_domain_option",
+   "title": "Remove or Reset an option to his default value",
+   "description": "Remove or Reset an option to his default value",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/cdn/domain/{domainName}/option/{optionName}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "domainName",
+     "schema": {
+      "type": "string",
+      "description": "Domain name"
+     }
+    },
+    {
+     "name": "optionName",
+     "schema": {
+      "type": "string",
+      "description": "Option name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_cdn_domain_option",
+   "title": "Get details for an option on a domain",
+   "description": "Get details for an option on a domain",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/cdn/domain/{domainName}/option/{optionName}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "domainName",
+     "schema": {
+      "type": "string",
+      "description": "Domain name"
+     }
+    },
+    {
+     "name": "optionName",
+     "schema": {
+      "type": "string",
+      "description": "Option name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "cdn.domain.option",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "update_cdn_domain_option",
+   "title": "Update an option on a domain",
+   "description": "Update an option on a domain",
+   "method": "PUT",
+   "path": "/hosting/web/{serviceName}/cdn/domain/{domainName}/option/{optionName}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "domainName",
+     "schema": {
+      "type": "string",
+      "description": "Domain name"
+     }
+    },
+    {
+     "name": "optionName",
+     "schema": {
+      "type": "string",
+      "description": "Option name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "config": {
+       "type": "object",
+       "properties": {
+        "destination": {
+         "type": "string",
+         "description": "URL used for Mobile Redirect"
+        },
+        "followUri": {
+         "type": "boolean",
+         "description": "Follow Uri on Mobile Redirect"
+        },
+        "origins": {
+         "type": "string",
+         "description": "Authorized Origins separated by a comma"
+        },
+        "patternType": {
+         "type": "string",
+         "enum": [
+          "extension",
+          "folder",
+          "regex",
+          "uri"
+         ],
+         "description": "Option pattern type"
+        },
+        "priority": {
+         "type": "integer",
+         "description": "Cache Rule priority (lower is the strongest priority)"
+        },
+        "queryParameters": {
+         "type": "string",
+         "enum": [
+          "ignored",
+          "sorted"
+         ],
+         "description": "Action to apply on query parameters"
+        },
+        "resources": {
+         "type": "array",
+         "items": {
+          "type": "string"
+         },
+         "description": "List of URI"
+        },
+        "statusCode": {
+         "type": "integer",
+         "description": "Redirection HTTP Code"
+        },
+        "ttl": {
+         "type": "integer",
+         "description": "Cache time in seconds"
+        }
+       },
+       "description": "Option configuration"
+      },
+      "enabled": {
+       "type": "boolean",
+       "description": "Enable / Disable the option"
+      },
+      "extra": {
+       "type": "object",
+       "properties": {
+        "quota": {
+         "type": "integer",
+         "description": "Maximum usage of the option"
+        },
+        "usage": {
+         "type": "integer",
+         "description": "Current usage of the option"
+        }
+       },
+       "description": "Additional information about option"
+      },
+      "pattern": {
+       "type": "string",
+       "description": "Url pattern"
+      },
+      "type": {
+       "type": "string",
+       "enum": [
+        "brotli",
+        "cache_rule",
+        "cors",
+        "devmode",
+        "geo_headers",
+        "hsts",
+        "https_redirect",
+        "mixed_content",
+        "mobile_redirect",
+        "prefetch",
+        "prewarm",
+        "querystring",
+        "waf"
+       ],
+       "description": "Option type"
+      }
+     },
+     "required": [
+      "enabled",
+      "type"
+     ],
+     "description": "Option details"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "cdn.domain.option",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "purge_cdn_domain",
+   "title": "Flush cache content on CDN for a domain",
+   "description": "Flush cache content on CDN for a domain",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/cdn/domain/{domainName}/purge",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "domainName",
+     "schema": {
+      "type": "string",
+      "description": "Domain name"
+     }
+    }
+   ],
+   "query": {
+    "pattern": {
+     "schema": {
+      "type": "string",
+      "description": "Purge pattern"
+     },
+     "required": false
+    },
+    "patternType": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "extension",
+       "folder",
+       "regex",
+       "uri"
+      ],
+      "description": "Purge Pattern Type (default is regex)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "cdn.operation",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "refresh_cdn_domain",
+   "title": "Trigger a refresh for a domain",
+   "description": "Trigger a refresh for a domain",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/cdn/domain/{domainName}/refresh",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "domainName",
+     "schema": {
+      "type": "string",
+      "description": "Domain name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "cdn.operation",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_cdn_operation",
+   "title": "List all operations for a Shared CDN service",
+   "description": "List all operations for a Shared CDN service",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/cdn/operation",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "cdn.operation[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_cdn_operation",
+   "title": "Get details for a Shared CDN operation",
+   "description": "Get details for a Shared CDN operation",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/cdn/operation/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "cdn.operation",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_cdn_service_infos",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/cdn/serviceInfos",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "services.Service",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_configuration",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/configuration",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.configuration",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "update_configuration",
+   "title": "Alter this object properties",
+   "description": "Alter this object properties",
+   "method": "PUT",
+   "path": "/hosting/web/{serviceName}/configuration",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "appEnv": {
+       "type": "string",
+       "enum": [
+        "development",
+        "production"
+       ],
+       "description": "Application environment"
+      },
+      "entryPoint": {
+       "type": "string",
+       "description": "Application launch script"
+      },
+      "language": {
+       "type": "string",
+       "enum": [
+        "nodejs",
+        "python",
+        "ruby"
+       ],
+       "description": "language chosen for the current hosting"
+      },
+      "publicDir": {
+       "type": "string",
+       "description": "Directory of the application"
+      },
+      "version": {
+       "type": "string",
+       "description": "version of the language chosen for the current hosting"
+      }
+     },
+     "description": "New object properties"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes the runtime of the sites (PHP version, engine, environment): sites not compatible stop working at once",
+   "destructive": false,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_cron",
+   "title": "Crons on your webhosting",
+   "description": "Crons on your webhosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/cron",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {
+    "command": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of command property (like)"
+     },
+     "required": false
+    },
+    "description": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of description property (like)"
+     },
+     "required": false
+    },
+    "email": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of email property (like)"
+     },
+     "required": false
+    },
+    "language": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "node10",
+       "node11",
+       "node12",
+       "node14",
+       "node8",
+       "node9",
+       "other",
+       "php4",
+       "php5.2",
+       "php5.3",
+       "php5.4",
+       "php5.5",
+       "php5.6",
+       "php7.0",
+       "php7.1",
+       "php7.2",
+       "php7.3",
+       "php7.4",
+       "php8.0",
+       "php8.1",
+       "php8.2",
+       "php8.3",
+       "python2",
+       "python3",
+       "ruby2.6"
+      ],
+      "description": "Filter the value of language property (=)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/hosting/web/{serviceName}/cron/{id}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "create_cron",
+   "title": "Create new cron",
+   "description": "Create new cron",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/cron",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "command": {
+       "type": "string",
+       "description": "Command to execute"
+      },
+      "description": {
+       "type": "string",
+       "description": "Description field for you"
+      },
+      "email": {
+       "type": "string",
+       "description": "Email used to receive error log (stderr)"
+      },
+      "frequency": {
+       "type": "string",
+       "description": "Frequency (crontab format) defined for the script (minutes are ignored)"
+      },
+      "language": {
+       "type": "string",
+       "enum": [
+        "node10",
+        "node11",
+        "node12",
+        "node14",
+        "node8",
+        "node9",
+        "other",
+        "php4",
+        "php5.2",
+        "php5.3",
+        "php5.4",
+        "php5.5",
+        "php5.6",
+        "php7.0",
+        "php7.1",
+        "php7.2",
+        "php7.3",
+        "php7.4",
+        "php8.0",
+        "php8.1",
+        "php8.2",
+        "php8.3",
+        "python2",
+        "python3",
+        "ruby2.6"
+       ],
+       "description": "Cron language"
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "disabled",
+        "enabled",
+        "suspended"
+       ],
+       "description": "Cron status"
+      }
+     },
+     "required": [
+      "command",
+      "frequency",
+      "language"
+     ],
+     "description": "Cron"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "hosting.web.PublicTask",
+   "effect": "changes the scheduled tasks of the hosting",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_cron",
+   "title": "Delete cron",
+   "description": "Delete cron",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/cron/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.PublicTask",
+   "effect": "changes the scheduled tasks of the hosting",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_cron",
+   "title": "Get cron by id",
+   "description": "Get cron by id",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/cron/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.Cron",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "update_cron",
+   "title": "Update cron",
+   "description": "Update cron",
+   "method": "PUT",
+   "path": "/hosting/web/{serviceName}/cron/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "command": {
+       "type": "string",
+       "description": "Command to execute"
+      },
+      "description": {
+       "type": "string",
+       "description": "Description field for you"
+      },
+      "email": {
+       "type": "string",
+       "description": "Email used to receive error log (stderr)"
+      },
+      "frequency": {
+       "type": "string",
+       "description": "Frequency (crontab format) defined for the script (minutes are ignored)"
+      },
+      "language": {
+       "type": "string",
+       "enum": [
+        "node10",
+        "node11",
+        "node12",
+        "node14",
+        "node8",
+        "node9",
+        "other",
+        "php4",
+        "php5.2",
+        "php5.3",
+        "php5.4",
+        "php5.5",
+        "php5.6",
+        "php7.0",
+        "php7.1",
+        "php7.2",
+        "php7.3",
+        "php7.4",
+        "php8.0",
+        "php8.1",
+        "php8.2",
+        "php8.3",
+        "python2",
+        "python3",
+        "ruby2.6"
+       ],
+       "description": "Cron language"
+      },
+      "status": {
+       "type": "string",
+       "enum": [
+        "disabled",
+        "enabled",
+        "suspended"
+       ],
+       "description": "Cron status"
+      }
+     },
+     "required": [
+      "command",
+      "frequency",
+      "language"
+     ],
+     "description": "Cron"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "string",
+   "effect": "changes the scheduled tasks of the hosting",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_cron_available_language",
+   "title": "Get the list of supported languages by web domain",
+   "description": "Get the list of supported languages by web domain",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/cronAvailableLanguage",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.LanguagesEnum[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_database",
+   "title": "Databases linked to your hosting",
+   "description": "Databases linked to your hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/database",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "mode": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "besteffort",
+       "classic",
+       "module"
+      ],
+      "description": "Filter the value of mode property (=)"
+     },
+     "required": false
+    },
+    "name": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of name property (like)"
+     },
+     "required": false
+    },
+    "server": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of server property (like)"
+     },
+     "required": false
+    },
+    "type": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "mariadb",
+       "mongodb",
+       "mysql",
+       "postgresql",
+       "redis"
+      ],
+      "description": "Filter the value of type property (=)"
+     },
+     "required": false
+    },
+    "user": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of user property (like)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/hosting/web/{serviceName}/database/{name}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "create_database",
+   "title": "Install new database",
+   "description": "Install new database",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/database",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "capabilitie": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "extraSqlPerso",
+       "local",
+       "privateDatabase",
+       "sqlLocal",
+       "sqlPerso",
+       "sqlPro"
+      ],
+      "description": "Type of your database"
+     },
+     "required": true
+    },
+    "password": {
+     "schema": {
+      "type": "string",
+      "description": "Database password"
+     },
+     "required": false
+    },
+    "quota": {
+     "schema": {
+      "type": "integer",
+      "enum": [
+       "25",
+       "100",
+       "200",
+       "256",
+       "400",
+       "512",
+       "800",
+       "1024"
+      ],
+      "description": "Quota assign to your database. Only for extraSql"
+     },
+     "required": false
+    },
+    "type": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "mariadb",
+       "mysql",
+       "postgresql",
+       "redis"
+      ],
+      "description": "Type you want for your database"
+     },
+     "required": true
+    },
+    "user": {
+     "schema": {
+      "type": "string",
+      "description": "Database user name. Must begin with your hosting login and must be in lower case"
+     },
+     "required": true
+    },
+    "version": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "10",
+       "10.1",
+       "10.11",
+       "10.2",
+       "10.3",
+       "10.4",
+       "10.5",
+       "10.6",
+       "11",
+       "12",
+       "13",
+       "15",
+       "3.2",
+       "3.4",
+       "4.0",
+       "5.1",
+       "5.5",
+       "5.6",
+       "5.7",
+       "6.0",
+       "7.0",
+       "8.0",
+       "8.4",
+       "9.4",
+       "9.5",
+       "9.6"
+      ],
+      "description": "Version you want for your database following the type"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes the databases of the hosting: deletions are final, sites using them stop working",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_database",
+   "title": "Delete database",
+   "description": "Delete database",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/database/{name}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes the databases of the hosting: deletions are final, sites using them stop working",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_database",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/database/{name}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.database",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_database_capabilities",
+   "title": "Get available capabilities for this database",
+   "description": "Get available capabilities for this database",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/database/{name}/capabilities",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.database.DatabaseCapabilities",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "change_password_database",
+   "title": "Request a password change",
+   "description": "Request a password change",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/database/{name}/changePassword",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "password": {
+     "schema": {
+      "type": "string",
+      "description": "The new database password"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes who can reach the files, logs or databases (FTP/SSH users, passwords): scripts and people using the old access are cut",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_database_copy",
+   "title": "Copies available for your databases",
+   "description": "Copies available for your databases",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/database/{name}/copy",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "uuid[]",
+   "itemPath": "/hosting/web/{serviceName}/database/{name}/copy/{id}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "create_database_copy",
+   "title": "Create a new copy of your database",
+   "description": "Create a new copy of your database",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/database/{name}/copy",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.database.copy",
+   "effect": "changes the databases of the hosting: deletions are final, sites using them stop working",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_database_copy",
+   "title": "Delete the database copy",
+   "description": "Delete the database copy",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/database/{name}/copy/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Copy id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "changes the databases of the hosting: deletions are final, sites using them stop working",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_database_copy",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/database/{name}/copy/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Copy id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.database.copy",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "copy_restore_database",
+   "title": "Request the copy restore in this database",
+   "description": "Request the copy restore in this database",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/database/{name}/copyRestore",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "copyId": {
+     "schema": {
+      "type": "string",
+      "format": "uuid",
+      "description": "UUID of the copy to restore"
+     },
+     "required": true
+    },
+    "flushDatabase": {
+     "schema": {
+      "type": "boolean",
+      "description": "If database will be flushed before importing the dump. Default: false"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "replaces the current content (files or database) with the backup or the file: every change made since is lost, and the sites can be down during the restore",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_database_dump",
+   "title": "Dump available for your databases",
+   "description": "Dump available for your databases",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/database/{name}/dump",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    }
+   ],
+   "query": {
+    "creationDate.from": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Filter the value of creationDate property (>=)"
+     },
+     "required": false
+    },
+    "creationDate.to": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Filter the value of creationDate property (<=)"
+     },
+     "required": false
+    },
+    "deletionDate.from": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Filter the value of deletionDate property (>=)"
+     },
+     "required": false
+    },
+    "deletionDate.to": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Filter the value of deletionDate property (<=)"
+     },
+     "required": false
+    },
+    "type": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "daily.1",
+       "now",
+       "weekly.1"
+      ],
+      "description": "Filter the value of type property (=)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/hosting/web/{serviceName}/database/{name}/dump/{id}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "create_database_dump",
+   "title": "Request the dump from your database",
+   "description": "Request the dump from your database",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/database/{name}/dump",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "date": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "daily.1",
+       "now",
+       "weekly.1"
+      ],
+      "description": "The date you want to dump"
+     },
+     "required": true
+    },
+    "sendEmail": {
+     "schema": {
+      "type": "boolean",
+      "description": "Send an email when dump will be available? Default: true"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes the databases of the hosting: deletions are final, sites using them stop working",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_database_dump",
+   "title": "Delete dump before expiration date",
+   "description": "Delete dump before expiration date",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/database/{name}/dump/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Dump id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes the databases of the hosting: deletions are final, sites using them stop working",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_database_dump",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/database/{name}/dump/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Dump id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.database.dump",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "restore_database_dump",
+   "title": "Request the restore from this dump",
+   "description": "Request the restore from this dump",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/database/{name}/dump/{id}/restore",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Dump id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "replaces the current content (files or database) with the backup or the file: every change made since is lost, and the sites can be down during the restore",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "import_database",
+   "title": "Import a dump from an specific file uploaded with /me/documents",
+   "description": "Import a dump from an specific file uploaded with /me/documents",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/database/{name}/import",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "documentId": {
+     "schema": {
+      "type": "string",
+      "description": "Documents ID of the dump from /me/documents"
+     },
+     "required": true
+    },
+    "flushDatabase": {
+     "schema": {
+      "type": "boolean",
+      "description": "If database will be flushed before importing the dump. Default: false"
+     },
+     "required": false
+    },
+    "sendEmail": {
+     "schema": {
+      "type": "boolean",
+      "description": "Send an email when the import will be done? Default: false"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "replaces the current content (files or database) with the backup or the file: every change made since is lost, and the sites can be down during the restore",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "request_database",
+   "title": "Request specific operation for your database",
+   "description": "Request specific operation for your database",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/database/{name}/request",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "action": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "CHECK_QUOTA"
+      ],
+      "description": "Action you want to request"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes the databases of the hosting: deletions are final, sites using them stop working",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "restore_database",
+   "title": "Request the restore from your database backup",
+   "description": "Request the restore from your database backup",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/database/{name}/restore",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "date": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "daily.1",
+       "now",
+       "weekly.1"
+      ],
+      "description": "The date you want to dump"
+     },
+     "required": true
+    },
+    "sendEmail": {
+     "schema": {
+      "type": "boolean",
+      "description": "Send an email when the restore will be done? Default: false"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "replaces the current content (files or database) with the backup or the file: every change made since is lost, and the sites can be down during the restore",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_database_statistics",
+   "title": "Get statistics about this database",
+   "description": "Get statistics about this database",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/database/{name}/statistics",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Database name (like mydb.mysql.db or mydb.postgres.db)"
+     }
+    }
+   ],
+   "query": {
+    "period": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "daily",
+       "monthly",
+       "weekly",
+       "yearly"
+      ],
+      "description": "Available periods for statistics"
+     },
+     "required": true
+    },
+    "type": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "statement",
+       "statementMeanTime"
+      ],
+      "description": "Types of statistics available for the database"
+     },
+     "required": true
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "complexType.ChartSerie<complexType.ChartTimestampValue>[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_database_available_type",
+   "title": "List available database type",
+   "description": "List available database type",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/databaseAvailableType",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.database.DatabaseTypeEnum[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_database_available_version",
+   "title": "List available database version following a type",
+   "description": "List available database version following a type",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/databaseAvailableVersion",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "type": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "mariadb",
+       "mongodb",
+       "mysql",
+       "postgresql",
+       "redis"
+      ],
+      "description": "Type of the database"
+     },
+     "required": true
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.database.AvailableVersionStruct",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_database_creation_capabilities",
+   "title": "List available database you can install",
+   "description": "List available database you can install",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/databaseCreationCapabilities",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.database.CreationDatabaseCapabilities[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_dump",
+   "title": "Dumps linked to your hosting",
+   "description": "Dumps linked to your hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/dump",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "creationDate.from": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Filter the value of creationDate property (>=)"
+     },
+     "required": false
+    },
+    "creationDate.to": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Filter the value of creationDate property (<=)"
+     },
+     "required": false
+    },
+    "databaseName": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of databaseName property (=)"
+     },
+     "required": false
+    },
+    "deletionDate.from": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Filter the value of deletionDate property (>=)"
+     },
+     "required": false
+    },
+    "deletionDate.to": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Filter the value of deletionDate property (<=)"
+     },
+     "required": false
+    },
+    "orphan": {
+     "schema": {
+      "type": "boolean",
+      "description": "Filter the value of orphan property (=)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/hosting/web/{serviceName}/dump/{id}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_dump",
+   "title": "Delete dump before expiration date",
+   "description": "Delete dump before expiration date",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/dump/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Dump id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes the databases of the hosting: deletions are final, sites using them stop working",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_dump",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/dump/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Dump id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.dump",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_email",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/email",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.email",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "update_email",
+   "title": "Alter this object properties",
+   "description": "Alter this object properties",
+   "method": "PUT",
+   "path": "/hosting/web/{serviceName}/email",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "email": {
+       "type": "string",
+       "description": "Email used to receive errors"
+      }
+     },
+     "description": "New object properties"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes the sending of e-mail by the scripts of the hosting (block, unblock, purge)",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_email_bounces",
+   "title": "Request the last bounces",
+   "description": "Request the last bounces",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/email/bounces",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "limit": {
+     "schema": {
+      "type": "integer",
+      "description": "Maximum bounces limit ( default : 20 / max : 100 )"
+     },
+     "required": true
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.mail.Bounce[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "request_email",
+   "title": "Request specific operation for your email",
+   "description": "Request specific operation for your email",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/email/request",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "action": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "BLOCK",
+       "PURGE",
+       "UNBLOCK"
+      ],
+      "description": "Action you want to request"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "string",
+   "effect": "changes the sending of e-mail by the scripts of the hosting (block, unblock, purge)",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_email_volumes",
+   "title": "Request the history volume of email sent",
+   "description": "Request the history volume of email sent",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/email/volumes",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.mail.VolumeHistory[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_email_option",
+   "title": "Mail service linked to webhosting",
+   "description": "Mail service linked to webhosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/emailOption",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/hosting/web/{serviceName}/emailOption/{id}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_email_option",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/emailOption/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id of the object"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.emailoption",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_email_option_service_infos",
+   "title": "Get the service properties",
+   "description": "Get the service properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/emailOption/{id}/serviceInfos",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id of the object"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "services.Service",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_env_var",
+   "title": "GET /hosting/web/{serviceName}/envVar",
+   "description": "GET /hosting/web/{serviceName}/envVar",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/envVar",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {
+    "type": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "integer",
+       "password",
+       "string"
+      ],
+      "description": "Filter the value of type property (=)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/hosting/web/{serviceName}/envVar/{key}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "create_env_var",
+   "title": "POST /hosting/web/{serviceName}/envVar",
+   "description": "POST /hosting/web/{serviceName}/envVar",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/envVar",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "key": {
+       "type": "string",
+       "description": "Name of the variable"
+      },
+      "type": {
+       "type": "string",
+       "enum": [
+        "integer",
+        "password",
+        "string"
+       ],
+       "description": "Type of variable set"
+      },
+      "value": {
+       "type": "string",
+       "description": "Value of the variable"
+      }
+     },
+     "required": [
+      "key",
+      "type",
+      "value"
+     ],
+     "description": "Environment variables set into your webhosting account"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "hosting.web.PublicTask",
+   "effect": "changes the runtime of the sites (PHP version, engine, environment): sites not compatible stop working at once",
+   "destructive": false,
+   "confirm": false,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_env_var",
+   "title": "DELETE /hosting/web/{serviceName}/envVar/{key}",
+   "description": "DELETE /hosting/web/{serviceName}/envVar/{key}",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/envVar/{key}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "key",
+     "schema": {
+      "type": "string",
+      "description": "Key"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.PublicTask",
+   "effect": "changes the runtime of the sites (PHP version, engine, environment): sites not compatible stop working at once",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_env_var",
+   "title": "GET /hosting/web/{serviceName}/envVar/{key}",
+   "description": "GET /hosting/web/{serviceName}/envVar/{key}",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/envVar/{key}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "key",
+     "schema": {
+      "type": "string",
+      "description": "Key"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.EnvVar",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "update_env_var",
+   "title": "PUT /hosting/web/{serviceName}/envVar/{key}",
+   "description": "PUT /hosting/web/{serviceName}/envVar/{key}",
+   "method": "PUT",
+   "path": "/hosting/web/{serviceName}/envVar/{key}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "key",
+     "schema": {
+      "type": "string",
+      "description": "Key"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "value": {
+       "type": "string",
+       "description": "Value of the variable"
+      }
+     },
+     "description": "Environment variables set into your webhosting account"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "hosting.web.PublicTask",
+   "effect": "changes the runtime of the sites (PHP version, engine, environment): sites not compatible stop working at once",
+   "destructive": false,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_extra_sql_perso",
+   "title": "Sqlperso linked to your hosting",
+   "description": "Sqlperso linked to your hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/extraSqlPerso",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/hosting/web/{serviceName}/extraSqlPerso/{name}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_extra_sql_perso",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/extraSqlPerso/{name}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "The extraSqlPerso option name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.extrasqlperso",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_extra_sql_perso_databases",
+   "title": "Get databases linked with this option",
+   "description": "Get databases linked with this option",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/extraSqlPerso/{name}/databases",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "The extraSqlPerso option name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_extra_sql_perso_service_infos",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/extraSqlPerso/{name}/serviceInfos",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "The extraSqlPerso option name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "services.Service",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_freedom",
+   "title": "Freedom linked to this hosting account",
+   "description": "Freedom linked to this hosting account",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/freedom",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "status": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "blockedByCustomer",
+       "blockedBySystem",
+       "ok",
+       "preset"
+      ],
+      "description": "Filter the value of status property (=)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/hosting/web/{serviceName}/freedom/{domain}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_freedom",
+   "title": "Delete the freedom",
+   "description": "Delete the freedom",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/freedom/{domain}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Freedom domain"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_freedom",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/freedom/{domain}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "domain",
+     "schema": {
+      "type": "string",
+      "description": "Freedom domain"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.freedom",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_indy",
+   "title": "User of multidomain independent allowed on your hosting",
+   "description": "User of multidomain independent allowed on your hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/indy",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "login": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of login property (like)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/hosting/web/{serviceName}/indy/{login}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_indy",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/indy/{login}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "login",
+     "schema": {
+      "type": "string",
+      "description": "Login of the multidomain independent user"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.indy",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_module",
+   "title": "Module installed on your hosting",
+   "description": "Module installed on your hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/module",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/hosting/web/{serviceName}/module/{id}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "create_module",
+   "title": "Install a new module",
+   "description": "Install a new module",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/module",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "adminName": {
+     "schema": {
+      "type": "string",
+      "description": "The login for the admin account (may be a standard string or your email)"
+     },
+     "required": false
+    },
+    "adminPassword": {
+     "schema": {
+      "type": "string",
+      "description": "The password for the admin account (at least 8 characters)"
+     },
+     "required": false
+    },
+    "dependencies": {
+     "schema": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string",
+         "description": "The name of this dependency"
+        },
+        "password": {
+         "type": "string",
+         "description": "The password associated with the user"
+        },
+        "port": {
+         "type": "integer",
+         "description": "The port on where to contact this dependency"
+        },
+        "prefix": {
+         "type": "string",
+         "description": "The prefix to set to the data to distinguish between the data from the module and the rest"
+        },
+        "server": {
+         "type": "string",
+         "description": "The server on where your dependency is hosted"
+        },
+        "type": {
+         "type": "string",
+         "enum": [
+          "mysql"
+         ],
+         "description": "Type"
+        },
+        "user": {
+         "type": "string",
+         "description": "The user to use to connect to this dependency"
+        }
+       },
+       "description": "Dependency parameters. A dependency can be a standard database (like MySQL or PostgreSQL) or a key-value store (like Redis or Memcached) for example"
+      },
+      "description": "The dependencies that we have to configure on your module. A dependency can be a standard database (like MySQL or PostgreSQL) or a key-value store (like Redis or Memcached) for example"
+     },
+     "required": false
+    },
+    "domain": {
+     "schema": {
+      "type": "string",
+      "description": "On which domain the module has to be available (it can be a multidomain or a subdomain) - if not set, the module will be available on your serviceName domain"
+     },
+     "required": false
+    },
+    "language": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "cz",
+       "de",
+       "en",
+       "es",
+       "fi",
+       "fr",
+       "it",
+       "lt",
+       "nl",
+       "pl",
+       "pt"
+      ],
+      "description": "The language to set to your module"
+     },
+     "required": false
+    },
+    "moduleId": {
+     "schema": {
+      "type": "integer",
+      "description": "ID of the module you want to install"
+     },
+     "required": true
+    },
+    "path": {
+     "schema": {
+      "type": "string",
+      "description": "Where to install the module, relative to your home directory"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "installs or removes a CMS module (WordPress...): a removal deletes its files and database",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_module",
+   "title": "Delete a module installed",
+   "description": "Delete a module installed",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/module/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Installation ID"
+     }
+    }
+   ],
+   "query": {
+    "purgeData": {
+     "schema": {
+      "type": "boolean",
+      "description": "Whether to delete ALL dependencies installed with the module. This includes the module's database tables, with their data. Defaults (False) to keep dependencies."
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "installs or removes a CMS module (WordPress...): a removal deletes its files and database",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_module",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/module/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Installation ID"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.module",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "change_password_module",
+   "title": "Generate a new admin password for your module",
+   "description": "Generate a new admin password for your module",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/module/{id}/changePassword",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Installation ID"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes who can reach the files, logs or databases (FTP/SSH users, passwords): scripts and people using the old access are cut",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_ovh_config",
+   "title": "Configuration used on your hosting",
+   "description": "Configuration used on your hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/ovhConfig",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "historical": {
+     "schema": {
+      "type": "boolean",
+      "description": "Filter the value of historical property (=)"
+     },
+     "required": false
+    },
+    "path": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of path property (like)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/hosting/web/{serviceName}/ovhConfig/{id}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_ovh_config",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/ovhConfig/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Configuration's id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.ovhConfig",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "change_configuration_ovh_config",
+   "title": "Apply a new configuration on this path",
+   "description": "Apply a new configuration on this path",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/ovhConfig/{id}/changeConfiguration",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Configuration's id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "container": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "jessie.i386",
+       "legacy",
+       "stable",
+       "stable64",
+       "testing"
+      ],
+      "description": "Container to run this website"
+     },
+     "required": false
+    },
+    "engineName": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "php",
+       "phpcgi"
+      ],
+      "description": "Version of engine you want"
+     },
+     "required": false
+    },
+    "engineVersion": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "5.4",
+       "5.5",
+       "5.6",
+       "7.0",
+       "7.1",
+       "7.2",
+       "7.3",
+       "7.4",
+       "8.0",
+       "8.1",
+       "8.2",
+       "8.3"
+      ],
+      "description": "Name of engine you want"
+     },
+     "required": false
+    },
+    "environment": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "development",
+       "production"
+      ],
+      "description": "Environment configuration you want"
+     },
+     "required": false
+    },
+    "httpFirewall": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "none",
+       "security"
+      ],
+      "description": "Configuration you want for http firewall"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes the runtime of the sites (PHP version, engine, environment): sites not compatible stop working at once",
+   "destructive": false,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "rollback_ovh_config",
+   "title": "Rollback to an old configuration",
+   "description": "Rollback to an old configuration",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/ovhConfig/{id}/rollback",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Configuration's id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "rollbackId": {
+     "schema": {
+      "type": "integer",
+      "description": "The configuration's id you want to rollback"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes the runtime of the sites (PHP version, engine, environment): sites not compatible stop working at once",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_ovh_config_capabilities",
+   "title": "Get the list of versions and container image available on your hosting",
+   "description": "Get the list of versions and container image available on your hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/ovhConfigCapabilities",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.OvhConfigCapabilities[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_ovh_config_recommended_values",
+   "title": "Get recommended values on ovhConfig file",
+   "description": "Get recommended values on ovhConfig file",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/ovhConfigRecommendedValues",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.OvhConfigRecommendedValues",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "refresh_ovh_config",
+   "title": "Synchronize the configuration listing with content on your hosting",
+   "description": "Synchronize the configuration listing with content on your hosting",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/ovhConfigRefresh",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "starts an operation on the whole hosting",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_own_logs",
+   "title": "Own Logs linked to your hosting",
+   "description": "Own Logs linked to your hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/ownLogs",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "fqdn": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of fqdn property (like)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/hosting/web/{serviceName}/ownLogs/{id}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_own_logs",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/ownLogs/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id of the object"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.ownLogs",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_own_logs_user_logs",
+   "title": "User allowed to connect into your logs interface",
+   "description": "User allowed to connect into your logs interface",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/ownLogs/{id}/userLogs",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id of the object"
+     }
+    }
+   ],
+   "query": {
+    "login": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of login property (like)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/hosting/web/{serviceName}/ownLogs/{id}/userLogs/{login}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "create_own_logs_user_logs",
+   "title": "Create new userLogs",
+   "description": "Create new userLogs",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/ownLogs/{id}/userLogs",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id of the object"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "description": {
+     "schema": {
+      "type": "string",
+      "description": "Description field for you"
+     },
+     "required": true
+    },
+    "login": {
+     "schema": {
+      "type": "string",
+      "description": "The userLogs login used to connect to logs.ovh.net"
+     },
+     "required": true
+    },
+    "ownLogsId": {
+     "schema": {
+      "type": "integer",
+      "description": "OwnLogs where this userLogs will be enable. Default : main domain ownlogs"
+     },
+     "required": false
+    },
+    "password": {
+     "schema": {
+      "type": "string",
+      "description": "The new userLogs password"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "string",
+   "effect": "changes who can reach the files, logs or databases (FTP/SSH users, passwords): scripts and people using the old access are cut",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_own_logs_user_logs",
+   "title": "Delete the userLogs",
+   "description": "Delete the userLogs",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/ownLogs/{id}/userLogs/{login}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id of the object"
+     }
+    },
+    {
+     "name": "login",
+     "schema": {
+      "type": "string",
+      "description": "The userLogs login used to connect to logs.ovh.net"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "string",
+   "effect": "changes who can reach the files, logs or databases (FTP/SSH users, passwords): scripts and people using the old access are cut",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_own_logs_user_logs",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/ownLogs/{id}/userLogs/{login}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id of the object"
+     }
+    },
+    {
+     "name": "login",
+     "schema": {
+      "type": "string",
+      "description": "The userLogs login used to connect to logs.ovh.net"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.userLogs",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "update_own_logs_user_logs",
+   "title": "Alter this object properties",
+   "description": "Alter this object properties",
+   "method": "PUT",
+   "path": "/hosting/web/{serviceName}/ownLogs/{id}/userLogs/{login}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id of the object"
+     }
+    },
+    {
+     "name": "login",
+     "schema": {
+      "type": "string",
+      "description": "The userLogs login used to connect to logs.ovh.net"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "description": {
+       "type": "string",
+       "description": "Description field for you"
+      }
+     },
+     "description": "New object properties"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes who can reach the files, logs or databases (FTP/SSH users, passwords): scripts and people using the old access are cut",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "change_password_own_logs_user_logs",
+   "title": "Request a password change",
+   "description": "Request a password change",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/ownLogs/{id}/userLogs/{login}/changePassword",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id of the object"
+     }
+    },
+    {
+     "name": "login",
+     "schema": {
+      "type": "string",
+      "description": "The userLogs login used to connect to logs.ovh.net"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "password": {
+     "schema": {
+      "type": "string",
+      "description": "The new userLogs password"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "string",
+   "effect": "changes who can reach the files, logs or databases (FTP/SSH users, passwords): scripts and people using the old access are cut",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_private_database_creation_capabilities",
+   "title": "List available privateDatabase you can install",
+   "description": "List available privateDatabase you can install",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/privateDatabaseCreationCapabilities",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.database.CreationDatabaseCapabilities[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_private_databases",
+   "title": "List linked privateDatabases",
+   "description": "List linked privateDatabases",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/privateDatabases",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "request_hosting",
+   "title": "Request specific operation for your hosting",
+   "description": "Request specific operation for your hosting",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/request",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "action": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "CHECK_QUOTA",
+       "FLUSH_CACHE",
+       "SCAN_ANTIHACK"
+      ],
+      "description": "Action you want to request"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "starts an operation on the whole hosting",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "restore_snapshot_hosting",
+   "title": "Restore this snapshot ALL CURRENT DATA WILL BE REPLACED BY YOUR SNAPSHOT",
+   "description": "Restore this snapshot ALL CURRENT DATA WILL BE REPLACED BY YOUR SNAPSHOT",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/restoreSnapshot",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "backup": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "daily.1",
+       "daily.2",
+       "daily.3",
+       "weekly.1",
+       "weekly.2"
+      ],
+      "description": "The backup you want to restore"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "replaces the current content (files or database) with the backup or the file: every change made since is lost, and the sites can be down during the restore",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_runtime",
+   "title": "List of runtime configurations to your hosting",
+   "description": "List of runtime configurations to your hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/runtime",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "name": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of name property (like)"
+     },
+     "required": false
+    },
+    "type": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "nodejs-10",
+       "nodejs-11",
+       "nodejs-12",
+       "nodejs-14",
+       "nodejs-8",
+       "nodejs-9",
+       "phpfpm-5.6",
+       "phpfpm-7.0",
+       "phpfpm-7.1",
+       "phpfpm-7.2",
+       "phpfpm-7.3",
+       "phpfpm-7.4",
+       "phpfpm-8.0",
+       "python-2",
+       "python-3",
+       "ruby-2.6"
+      ],
+      "description": "Filter the value of type property (=)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/hosting/web/{serviceName}/runtime/{id}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "create_runtime",
+   "title": "Request the creation of a new runtime configuration",
+   "description": "Request the creation of a new runtime configuration",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/runtime",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "appBootstrap": {
+     "schema": {
+      "type": "string",
+      "description": "The client application bootstrap script"
+     },
+     "required": false
+    },
+    "appEnv": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "development",
+       "production"
+      ],
+      "description": "The client application environment"
+     },
+     "required": false
+    },
+    "attachedDomains": {
+     "schema": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The attached domains fqdn to link to this runtime configuration"
+     },
+     "required": false
+    },
+    "isDefault": {
+     "schema": {
+      "type": "boolean",
+      "description": "Set if the runtime configuration is the one by default for the hosting"
+     },
+     "required": false
+    },
+    "name": {
+     "schema": {
+      "type": "string",
+      "description": "The custom display name of the runtime configuration"
+     },
+     "required": false
+    },
+    "publicDir": {
+     "schema": {
+      "type": "string",
+      "description": "The client application public directory"
+     },
+     "required": false
+    },
+    "type": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "nodejs-10",
+       "nodejs-11",
+       "nodejs-12",
+       "nodejs-14",
+       "nodejs-8",
+       "nodejs-9",
+       "phpfpm-5.6",
+       "phpfpm-7.0",
+       "phpfpm-7.1",
+       "phpfpm-7.2",
+       "phpfpm-7.3",
+       "phpfpm-7.4",
+       "phpfpm-8.0",
+       "python-2",
+       "python-3",
+       "ruby-2.6"
+      ],
+      "description": "The backend type of a runtime configuration"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes the runtime of the sites (PHP version, engine, environment): sites not compatible stop working at once",
+   "destructive": false,
+   "confirm": false,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_runtime",
+   "title": "Delete a runtime configuration of an hosting",
+   "description": "Delete a runtime configuration of an hosting",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/runtime/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "The runtime configuration ID"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes the runtime of the sites (PHP version, engine, environment): sites not compatible stop working at once",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_runtime",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/runtime/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "The runtime configuration ID"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.runtime",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "update_runtime",
+   "title": "Alter this object properties",
+   "description": "Alter this object properties",
+   "method": "PUT",
+   "path": "/hosting/web/{serviceName}/runtime/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "The runtime configuration ID"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "appBootstrap": {
+       "type": "string",
+       "description": "The client application bootstrap script"
+      },
+      "appEnv": {
+       "type": "string",
+       "enum": [
+        "development",
+        "production"
+       ],
+       "description": "The client application environment"
+      },
+      "isDefault": {
+       "type": "boolean",
+       "description": "Is the runtime configuration is the one by default for the hosting"
+      },
+      "name": {
+       "type": "string",
+       "description": "The custom display name of the runtime configuration"
+      },
+      "publicDir": {
+       "type": "string",
+       "description": "The client application public directory"
+      },
+      "type": {
+       "type": "string",
+       "enum": [
+        "nodejs-10",
+        "nodejs-11",
+        "nodejs-12",
+        "nodejs-14",
+        "nodejs-8",
+        "nodejs-9",
+        "phpfpm-5.6",
+        "phpfpm-7.0",
+        "phpfpm-7.1",
+        "phpfpm-7.2",
+        "phpfpm-7.3",
+        "phpfpm-7.4",
+        "phpfpm-8.0",
+        "python-2",
+        "python-3",
+        "ruby-2.6"
+       ],
+       "description": "The backend type of the runtime"
+      }
+     },
+     "description": "New object properties"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes the runtime of the sites (PHP version, engine, environment): sites not compatible stop working at once",
+   "destructive": false,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_runtime_attached_domains",
+   "title": "Get the attached domains linked to this runtime configuration",
+   "description": "Get the attached domains linked to this runtime configuration",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/runtime/{id}/attachedDomains",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "The runtime configuration ID"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_runtime_available_types",
+   "title": "List available runtime configurations available backend types",
+   "description": "List available runtime configurations available backend types",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/runtimeAvailableTypes",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "language": {
+     "schema": {
+      "type": "string",
+      "description": "Specific programming language to filter"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.runtime.TypeEnum[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_service_infos",
+   "title": "Get service information",
+   "description": "Get service information",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/serviceInfos",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "services.Service",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_ssl",
+   "title": "Delete a hosted SSL",
+   "description": "Delete a hosted SSL",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/ssl",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.SSL",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_ssl",
+   "title": "Get hosted SSL properties",
+   "description": "Get hosted SSL properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/ssl",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.SSL",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "create_ssl",
+   "title": "Create the free default HostedSsl OR import your own SSL on your hosting",
+   "description": "Create the free default HostedSsl OR import your own SSL on your hosting",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/ssl",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "certificate": {
+       "type": "string",
+       "description": "certificate"
+      },
+      "chain": {
+       "type": "string",
+       "description": "certificate chain"
+      },
+      "key": {
+       "type": "string",
+       "description": "private key"
+      }
+     },
+     "description": "SSL input properties"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "hosting.web.SSL",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_ssl_domains",
+   "title": "Get list of domains linked to the hosted SSL",
+   "description": "Get list of domains linked to the hosted SSL",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/ssl/domains",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "regenerate_ssl",
+   "title": "Regenerate a hosted SSL",
+   "description": "Regenerate a hosted SSL",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/ssl/regenerate",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.SSL",
+   "effect": "changes how the domains of the hosting are served (attached domains, HTTPS certificate, CDN): can take a site offline or show certificate errors",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_ssl_report",
+   "title": "Get hosted SSL report properties",
+   "description": "Get hosted SSL report properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/ssl/report",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.ssl.Report",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_statistics",
+   "title": "Get statistics about this web hosting",
+   "description": "Get statistics about this web hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/statistics",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "period": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "daily",
+       "monthly",
+       "weekly",
+       "yearly"
+      ]
+     },
+     "required": true
+    },
+    "type": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "in.ftpCommands",
+       "in.httpHits",
+       "in.httpMeanResponseTime",
+       "out.tcpConn",
+       "sys.cpuUsage",
+       "sys.workerSpawnOverload"
+      ]
+     },
+     "required": true
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "complexType.ChartSerie<complexType.ChartTimestampValue>[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_task",
+   "title": "List tasks attached to your hosting",
+   "description": "List tasks attached to your hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/tasks",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {
+    "function": {
+     "schema": {
+      "type": "string",
+      "description": "Filter tasks by function (like)"
+     },
+     "required": false
+    },
+    "status": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "cancelled",
+       "doing",
+       "done",
+       "init",
+       "todo"
+      ],
+      "description": "Filter tasks by status (like)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/hosting/web/{serviceName}/tasks/{id}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_task",
+   "title": "Get this task properties",
+   "description": "Get this task properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/tasks/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.PublicTask",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_token",
+   "title": "Use to link an external domain",
+   "description": "Use to link an external domain",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/token",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_user",
+   "title": "User allowed to connect into your hosting",
+   "description": "User allowed to connect into your hosting",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/user",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "home": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of home property (like)"
+     },
+     "required": false
+    },
+    "login": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of login property (like)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/hosting/web/{serviceName}/user/{login}",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "create_user",
+   "title": "Create new ftp/ssh user",
+   "description": "Create new ftp/ssh user",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/user",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "home": {
+     "schema": {
+      "type": "string",
+      "description": "Home directory"
+     },
+     "required": true
+    },
+    "login": {
+     "schema": {
+      "type": "string",
+      "description": "Login use for your new user"
+     },
+     "required": true
+    },
+    "password": {
+     "schema": {
+      "type": "string",
+      "description": "Password"
+     },
+     "required": true
+    },
+    "sshState": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "active",
+       "none",
+       "sftponly"
+      ],
+      "description": "Ssh state for this user. Default: none"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes who can reach the files, logs or databases (FTP/SSH users, passwords): scripts and people using the old access are cut",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "delete_user",
+   "title": "Delete ftp/ssh user",
+   "description": "Delete ftp/ssh user",
+   "method": "DELETE",
+   "path": "/hosting/web/{serviceName}/user/{login}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "login",
+     "schema": {
+      "type": "string",
+      "description": "Login used to connect on FTP and SSH"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes who can reach the files, logs or databases (FTP/SSH users, passwords): scripts and people using the old access are cut",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_user",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/user/{login}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "login",
+     "schema": {
+      "type": "string",
+      "description": "Login used to connect on FTP and SSH"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.user",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "update_user",
+   "title": "Alter this object properties",
+   "description": "Alter this object properties",
+   "method": "PUT",
+   "path": "/hosting/web/{serviceName}/user/{login}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "login",
+     "schema": {
+      "type": "string",
+      "description": "Login used to connect on FTP and SSH"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "home": {
+       "type": "string",
+       "description": "Home directory"
+      },
+      "sshState": {
+       "type": "string",
+       "enum": [
+        "active",
+        "none",
+        "sftponly"
+       ],
+       "description": "User ssh status"
+      },
+      "state": {
+       "type": "string",
+       "enum": [
+        "off",
+        "rw"
+       ],
+       "description": "User state"
+      }
+     },
+     "description": "New object properties"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes who can reach the files, logs or databases (FTP/SSH users, passwords): scripts and people using the old access are cut",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "change_password_user",
+   "title": "Request a password change",
+   "description": "Request a password change",
+   "method": "POST",
+   "path": "/hosting/web/{serviceName}/user/{login}/changePassword",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    },
+    {
+     "name": "login",
+     "schema": {
+      "type": "string",
+      "description": "Login used to connect on FTP and SSH"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {
+    "password": {
+     "schema": {
+      "type": "string",
+      "description": "The user's new password"
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": false,
+   "returns": "hosting.web.task",
+   "effect": "changes who can reach the files, logs or databases (FTP/SSH users, passwords): scripts and people using the old access are cut",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "get_user_logs_token",
+   "title": "Get a temporary token to access the your web hosting logs interface",
+   "description": "Get a temporary token to access the your web hosting logs interface",
+   "method": "GET",
+   "path": "/hosting/web/{serviceName}/userLogsToken",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your hosting"
+     }
+    }
+   ],
+   "query": {
+    "attachedDomain": {
+     "schema": {
+      "type": "string",
+      "description": "Specific attached domain to be included in the scope of your token"
+     },
+     "required": false
+    },
+    "remoteCheck": {
+     "schema": {
+      "type": "boolean",
+      "description": "Whether to limit the use of the token to the remote IPv4 of API caller"
+     },
+     "required": false
+    },
+    "ttl": {
+     "schema": {
+      "type": "integer",
+      "description": "Expiration of your token (in seconds)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "password",
+   "serviceParam": "serviceName",
+   "serviceList": "/hosting/web"
+  },
+  {
+   "name": "list_attached_domain_get",
+   "title": "Find hosting service linked to a domain",
+   "description": "Find hosting service linked to a domain",
+   "method": "GET",
+   "path": "/hosting/web/attachedDomain",
+   "pathParams": [],
+   "query": {
+    "domain": {
+     "schema": {
+      "type": "string",
+      "description": "Domain used into web hosting attached domains"
+     },
+     "required": true
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "serviceParam": ""
+  },
+  {
+   "name": "list_available_offer",
+   "title": "Get available offer",
+   "description": "Get available offer",
+   "method": "GET",
+   "path": "/hosting/web/availableOffer",
+   "pathParams": [],
+   "query": {
+    "domain": {
+     "schema": {
+      "type": "string",
+      "description": "Domain you want to add or upgrade a hosting"
+     },
+     "required": true
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.OfferEnum[]",
+   "serviceParam": ""
+  },
+  {
+   "name": "list_incident",
+   "title": "Get current incident",
+   "description": "Get current incident",
+   "method": "GET",
+   "path": "/hosting/web/incident",
+   "pathParams": [],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "serviceParam": ""
+  },
+  {
+   "name": "list_module_list",
+   "title": "IDs of all modules available",
+   "description": "IDs of all modules available",
+   "method": "GET",
+   "path": "/hosting/web/moduleList",
+   "pathParams": [],
+   "query": {
+    "active": {
+     "schema": {
+      "type": "boolean",
+      "description": "Filter the value of active property (=)"
+     },
+     "required": false
+    },
+    "branch": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "old",
+       "stable",
+       "testing"
+      ],
+      "description": "Filter the value of branch property (=)"
+     },
+     "required": false
+    },
+    "latest": {
+     "schema": {
+      "type": "boolean",
+      "description": "Filter the value of latest property (=)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/hosting/web/moduleList/{id}",
+   "serviceParam": ""
+  },
+  {
+   "name": "get_module_list",
+   "title": "Get this object properties",
+   "description": "Get this object properties",
+   "method": "GET",
+   "path": "/hosting/web/moduleList/{id}",
+   "pathParams": [
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "The ID of the module"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.ModuleList",
+   "serviceParam": ""
+  },
+  {
+   "name": "get_offer_capabilities",
+   "title": "Get offer capabilities",
+   "description": "Get offer capabilities",
+   "method": "GET",
+   "path": "/hosting/web/offerCapabilities",
+   "pathParams": [],
+   "query": {
+    "offer": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "1000gp",
+       "20gp",
+       "240gp",
+       "240pack",
+       "240plan",
+       "300gp",
+       "60gp",
+       "720pack",
+       "720plan",
+       "90pack",
+       "90plan",
+       "CLOUDWEB_1",
+       "CLOUDWEB_2",
+       "CLOUDWEB_3",
+       "KS",
+       "PERFORMANCE_1",
+       "PERFORMANCE_2",
+       "PERFORMANCE_3",
+       "PERFORMANCE_4",
+       "PERSO",
+       "POWER_BETA_1",
+       "PRO",
+       "START",
+       "business",
+       "cloudweb1",
+       "cloudweb2",
+       "cloudweb3",
+       "cloudwebbetax1",
+       "depro2012",
+       "deprol2012",
+       "deproxl2012",
+       "deproxxl2012",
+       "destart2012",
+       "destartl2012",
+       "destartxl2012",
+       "domainpack",
+       "hosting-free-100m",
+       "hosting-performance-1",
+       "hosting-performance-2",
+       "hosting-performance-3",
+       "hosting-performance-4",
+       "hosting-perso",
+       "hosting-pro",
+       "hosting-starter",
+       "hosting-starter-ovh",
+       "hostingAtScaleX128",
+       "hostingAtScaleX16",
+       "hostingAtScaleX20",
+       "hostingAtScaleX24",
+       "hostingAtScaleX32",
+       "hostingAtScaleX64",
+       "hostingAtScaleX8",
+       "itbusiness2012",
+       "itperso2012",
+       "itpremium2012",
+       "kimsufi2015",
+       "mailpack",
+       "mailplan",
+       "mediapack",
+       "mediaplan",
+       "ovhpro1To",
+       "ovhpro2To",
+       "ovhpro5To",
+       "paas2014beta",
+       "perf2014x1",
+       "perf2014x2",
+       "perf2014x3",
+       "perf2014x4",
+       "perso2010",
+       "perso2014",
+       "powerBeta1",
+       "powerbeta1",
+       "premium",
+       "pro2010",
+       "pro2014",
+       "start10g",
+       "start10m",
+       "start1g",
+       "start1ges",
+       "start1m",
+       "start5g",
+       "starter",
+       "xxlpack",
+       "xxlplan"
+      ],
+      "description": "Describe offer capabilities"
+     },
+     "required": true
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "hosting.web.Capabilities",
+   "serviceParam": ""
+  }
+ ]
+}

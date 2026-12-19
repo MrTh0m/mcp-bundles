@@ -1,0 +1,3009 @@
+{
+ "source": "https://raw.githubusercontent.com/UrielCh/api-ovh-node/edbd42e89ca711f64ad85063086f5d77625598d3/code/gen/models/ovh-api/{file}.ts",
+ "tools": [
+  {
+   "name": "list_domain",
+   "title": "Get the list of managed domain names",
+   "description": "Get the list of managed domain names",
+   "method": "GET",
+   "path": "/domain",
+   "pathParams": [],
+   "query": {
+    "whoisOwner": {
+     "schema": {
+      "type": "string",
+      "description": "Filter domain names by owner ID"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/domain/{serviceName}",
+   "serviceParam": ""
+  },
+  {
+   "name": "get_domain",
+   "title": "Get domain name information",
+   "description": "Get domain name information",
+   "method": "GET",
+   "path": "/domain/{serviceName}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.DomainServiceWithIAM",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "update_domain",
+   "title": "Edit domain name properties",
+   "description": "Edit domain name properties",
+   "method": "PUT",
+   "path": "/domain/{serviceName}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "nameServerType": {
+       "type": "string",
+       "enum": [
+        "anycast",
+        "dedicated",
+        "empty",
+        "external",
+        "hold",
+        "hosted",
+        "hosting",
+        "mixed",
+        "parking"
+       ],
+       "description": "Name servers type"
+      },
+      "transferLockStatus": {
+       "type": "string",
+       "enum": [
+        "locked",
+        "locking",
+        "unavailable",
+        "unlocked",
+        "unlocking"
+       ],
+       "description": "Current transfer lock status of the domain name"
+      }
+     },
+     "description": "General information about a domain name service"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "domain.DomainService",
+   "effect": "changes the domain settings at the registrar",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "list_configurations_obfuscated_emails",
+   "title": "Retrieve obfuscated emails configuration",
+   "description": "Retrieve obfuscated emails configuration",
+   "method": "GET",
+   "path": "/domain/{serviceName}/configurations/obfuscatedEmails",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.configurations.ObfuscatedEmail[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "update_configurations_obfuscated_emails",
+   "title": "Save a new obfuscated emails configuration",
+   "description": "Save a new obfuscated emails configuration",
+   "method": "PUT",
+   "path": "/domain/{serviceName}/configurations/obfuscatedEmails",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "contacts": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "admin",
+         "all",
+         "billing",
+         "owner",
+         "tech"
+        ]
+       },
+       "description": "Type of the contacts to request email obfuscation for"
+      }
+     },
+     "required": [
+      "contacts"
+     ],
+     "description": "Payload used to request the email obfuscation of contacts related to a domain name"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "domain.configurations.ObfuscatedEmail[]",
+   "effect": "changes the domain settings at the registrar",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "refresh_configurations_obfuscated_emails",
+   "title": "Refresh an obfuscated emails configuration with new values",
+   "description": "Refresh an obfuscated emails configuration with new values",
+   "method": "POST",
+   "path": "/domain/{serviceName}/configurations/obfuscatedEmails/refresh",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "contacts": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": [
+         "admin",
+         "all",
+         "billing",
+         "owner",
+         "tech"
+        ]
+       },
+       "description": "Type of the contacts to refresh email obfuscation for"
+      }
+     },
+     "required": [
+      "contacts"
+     ],
+     "description": "Payload used to request the regeneration of obfuscated email redirections for the provided contacts of a domain name"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes the domain settings at the registrar",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "list_configurations_optin",
+   "title": "Retrieve optin configuration",
+   "description": "Retrieve optin configuration",
+   "method": "GET",
+   "path": "/domain/{serviceName}/configurations/optin",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.configurations.Optin[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "update_configurations_optin",
+   "title": "Save a new optin configuration",
+   "description": "Save a new optin configuration",
+   "method": "PUT",
+   "path": "/domain/{serviceName}/configurations/optin",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "optin": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "fields": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "address",
+            "city",
+            "country",
+            "email",
+            "fax",
+            "name",
+            "organisation",
+            "phone",
+            "province",
+            "zip"
+           ]
+          },
+          "description": "Fields to display publicly on the Whois"
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "admin",
+           "all",
+           "billing",
+           "owner",
+           "tech"
+          ],
+          "description": "Type of the contact associated to the optin configuration"
+         }
+        },
+        "description": "Configuration of the optin fields for contacts related to a domain name"
+       },
+       "description": "New optin configuration"
+      }
+     },
+     "description": "Payload used to optin the fields of contacts related to a domain name"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "domain.configurations.Optin[]",
+   "effect": "changes the domain settings at the registrar",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "list_ds_record",
+   "title": "List of domain's DS Records",
+   "description": "List of domain's DS Records",
+   "method": "GET",
+   "path": "/domain/{serviceName}/dsRecord",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {
+    "flags": {
+     "schema": {
+      "type": "integer",
+      "enum": [
+       256,
+       257
+      ],
+      "description": "Filter the value of flags property (=)"
+     },
+     "required": false
+    },
+    "status": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "active",
+       "generated",
+       "published",
+       "removed",
+       "retired",
+       "revoked"
+      ],
+      "description": "Filter the value of status property (=)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/domain/{serviceName}/dsRecord/{id}",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "create_ds_record",
+   "title": "Update DS records",
+   "description": "Update DS records",
+   "method": "POST",
+   "path": "/domain/{serviceName}/dsRecord",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "keys": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "algorithm": {
+          "type": "integer",
+          "enum": [
+           5,
+           7,
+           8,
+           10,
+           13,
+           14,
+           15
+          ],
+          "description": "Algorithm number of the DNSSEC key"
+         },
+         "flags": {
+          "type": "integer",
+          "enum": [
+           256,
+           257
+          ],
+          "description": "Flag of the DNSSEC key"
+         },
+         "publicKey": {
+          "type": "string",
+          "description": "Public key"
+         },
+         "tag": {
+          "type": "integer",
+          "description": "Tag of the DNSSEC key"
+         }
+        },
+        "description": "Domain's DNSSEC Key"
+       },
+       "description": "New Keys"
+      }
+     },
+     "required": [
+      "keys"
+     ],
+     "description": "Payload used to update the DNSSEC keys of a domain name"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "domain.Task",
+   "effect": "changes the name servers or DNSSEC of the domain: a mistake makes the domain, its web site and its e-mail unreachable, for up to 48 hours (registry and resolver caches)",
+   "destructive": false,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "get_ds_record",
+   "title": "Get details on this DS Record",
+   "description": "Get details on this DS Record",
+   "method": "GET",
+   "path": "/domain/{serviceName}/dsRecord/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "dnssec.Key",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "list_glue_record",
+   "title": "List of glue records",
+   "description": "List of glue records",
+   "method": "GET",
+   "path": "/domain/{serviceName}/glueRecord",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {
+    "host": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of host property"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/domain/{serviceName}/glueRecord/{host}",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "create_glue_record",
+   "title": "Create a glue record",
+   "description": "Create a glue record",
+   "method": "POST",
+   "path": "/domain/{serviceName}/glueRecord",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "host": {
+       "type": "string",
+       "description": "Host of the glue record"
+      },
+      "ips": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "IP addresses of the glue record"
+      }
+     },
+     "required": [
+      "host",
+      "ips"
+     ],
+     "description": "Payload used to create the glue records of a domain name"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "domain.Task",
+   "effect": "changes the name servers or DNSSEC of the domain: a mistake makes the domain, its web site and its e-mail unreachable, for up to 48 hours (registry and resolver caches)",
+   "destructive": false,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "delete_glue_record",
+   "title": "Delete the glue record",
+   "description": "Delete the glue record",
+   "method": "DELETE",
+   "path": "/domain/{serviceName}/glueRecord/{host}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "host",
+     "schema": {
+      "type": "string",
+      "description": "Host"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "domain.Task",
+   "effect": "changes the name servers or DNSSEC of the domain: a mistake makes the domain, its web site and its e-mail unreachable, for up to 48 hours (registry and resolver caches)",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "get_glue_record",
+   "title": "Get this glue record",
+   "description": "Get this glue record",
+   "method": "GET",
+   "path": "/domain/{serviceName}/glueRecord/{host}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "host",
+     "schema": {
+      "type": "string",
+      "description": "Host"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.glueRecord.GlueRecord",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "update_glue_record",
+   "title": "Update the glue record",
+   "description": "Update the glue record",
+   "method": "POST",
+   "path": "/domain/{serviceName}/glueRecord/{host}/update",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "host",
+     "schema": {
+      "type": "string",
+      "description": "Host"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "ips": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       },
+       "description": "IP address"
+      }
+     },
+     "required": [
+      "ips"
+     ],
+     "description": "Glue record"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "domain.Task",
+   "effect": "changes the name servers or DNSSEC of the domain: a mistake makes the domain, its web site and its e-mail unreachable, for up to 48 hours (registry and resolver caches)",
+   "destructive": false,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "list_name_server",
+   "title": "List of current name servers",
+   "description": "List of current name servers",
+   "method": "GET",
+   "path": "/domain/{serviceName}/nameServer",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/domain/{serviceName}/nameServer/{id}",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "create_name_server",
+   "title": "Add new name server",
+   "description": "Add new name server",
+   "method": "POST",
+   "path": "/domain/{serviceName}/nameServer",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "nameServer": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "host": {
+          "type": "string",
+          "description": "Host"
+         },
+         "ip": {
+          "type": "string",
+          "description": "IP address"
+         }
+        },
+        "description": "Name server input data"
+       },
+       "description": "Name servers to create"
+      }
+     },
+     "required": [
+      "nameServer"
+     ],
+     "description": "Payload used to update the DNS of a domain name"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "domain.Task",
+   "effect": "changes the name servers or DNSSEC of the domain: a mistake makes the domain, its web site and its e-mail unreachable, for up to 48 hours (registry and resolver caches)",
+   "destructive": false,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "delete_name_server",
+   "title": "Delete a name server",
+   "description": "Delete a name server",
+   "method": "DELETE",
+   "path": "/domain/{serviceName}/nameServer/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "domain.Task",
+   "effect": "changes the name servers or DNSSEC of the domain: a mistake makes the domain, its web site and its e-mail unreachable, for up to 48 hours (registry and resolver caches)",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "get_name_server",
+   "title": "Get this name server configuration",
+   "description": "Get this name server configuration",
+   "method": "GET",
+   "path": "/domain/{serviceName}/nameServer/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.nameServer.FullNameServer",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "get_name_server_status",
+   "title": "Get name server status",
+   "description": "Get name server status",
+   "method": "GET",
+   "path": "/domain/{serviceName}/nameServer/{id}/status",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.nameServer.NameServerStatus",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "update_name_servers",
+   "title": "Update DNS servers",
+   "description": "Update DNS servers",
+   "method": "POST",
+   "path": "/domain/{serviceName}/nameServers/update",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "nameServers": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "host": {
+          "type": "string",
+          "description": "Host"
+         },
+         "ip": {
+          "type": "string",
+          "description": "IP address"
+         }
+        },
+        "description": "Name server input data"
+       },
+       "description": "Name servers to update"
+      }
+     },
+     "required": [
+      "nameServers"
+     ],
+     "description": "Payload used to update the DNS of a domain name"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "domain.Task",
+   "effect": "changes the name servers or DNSSEC of the domain: a mistake makes the domain, its web site and its e-mail unreachable, for up to 48 hours (registry and resolver caches)",
+   "destructive": false,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "list_option",
+   "title": "List domain options",
+   "description": "List domain options",
+   "method": "GET",
+   "path": "/domain/{serviceName}/option",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.DomainOptionEnum[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "delete_option",
+   "title": "Remove a given option",
+   "description": "Remove a given option",
+   "method": "DELETE",
+   "path": "/domain/{serviceName}/option/{option}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "option",
+     "schema": {
+      "type": "string",
+      "enum": [
+       "dnsAnycast"
+      ],
+      "description": "Option"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "removes an option of the service (e.g. DNS anycast): it stops at once",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "get_option",
+   "title": "Get details on this domain option",
+   "description": "Get details on this domain option",
+   "method": "GET",
+   "path": "/domain/{serviceName}/option/{option}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "option",
+     "schema": {
+      "type": "string",
+      "enum": [
+       "dnsAnycast"
+      ],
+      "description": "Option"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.Option",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "get_options",
+   "title": "Retrieve data about the options associated to a domain",
+   "description": "Retrieve data about the options associated to a domain",
+   "method": "GET",
+   "path": "/domain/{serviceName}/options",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.ServiceOptions",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "list_rules_emails_obfuscation",
+   "title": "Retrieve emails obfuscation rule",
+   "description": "Retrieve emails obfuscation rule",
+   "method": "GET",
+   "path": "/domain/{serviceName}/rules/emailsObfuscation",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.configurations.ContactTypeEnum[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "list_rules_optin",
+   "title": "Retrieve optin rule",
+   "description": "Retrieve optin rule",
+   "method": "GET",
+   "path": "/domain/{serviceName}/rules/optin",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.rules.Optin[]",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "get_service_infos",
+   "title": "Get service information",
+   "description": "Get service information",
+   "method": "GET",
+   "path": "/domain/{serviceName}/serviceInfos",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your domain"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "services.Service",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "list_task",
+   "title": "List all domain tasks",
+   "description": "List all domain tasks",
+   "method": "GET",
+   "path": "/domain/{serviceName}/task",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    }
+   ],
+   "query": {
+    "function": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of function property (like)"
+     },
+     "required": false
+    },
+    "status": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "cancelled",
+       "doing",
+       "done",
+       "error",
+       "problem",
+       "todo"
+      ],
+      "description": "Filter the value of status property (=)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/domain/{serviceName}/task/{id}",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "get_task",
+   "title": "Get details about a domain task",
+   "description": "Get details about a domain task",
+   "method": "GET",
+   "path": "/domain/{serviceName}/task/{id}",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.Task",
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "accelerate_task",
+   "title": "Accelerate the task",
+   "description": "Accelerate the task",
+   "method": "POST",
+   "path": "/domain/{serviceName}/task/{id}/accelerate",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "acts on a pending operation of the registry or of the DNS servers",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "cancel_task",
+   "title": "Cancel the task",
+   "description": "Cancel the task",
+   "method": "POST",
+   "path": "/domain/{serviceName}/task/{id}/cancel",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "acts on a pending operation of the registry or of the DNS servers",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "relaunch_task",
+   "title": "Relaunch the task",
+   "description": "Relaunch the task",
+   "method": "POST",
+   "path": "/domain/{serviceName}/task/{id}/relaunch",
+   "pathParams": [
+    {
+     "name": "serviceName",
+     "schema": {
+      "type": "string",
+      "description": "Service name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "acts on a pending operation of the registry or of the DNS servers",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "serviceName",
+   "serviceList": "/domain"
+  },
+  {
+   "name": "list_zone",
+   "title": "List dnsZone services",
+   "description": "List dnsZone services",
+   "method": "GET",
+   "path": "/domain/zone",
+   "pathParams": [],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/domain/zone/{zoneName}",
+   "serviceParam": ""
+  },
+  {
+   "name": "get_zone",
+   "title": "Get a dnsZone service",
+   "description": "Get a dnsZone service",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.ZoneWithIAM",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_capabilities",
+   "title": "Get zone capabilities",
+   "description": "Get zone capabilities",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/capabilities",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.zone.Capabilities",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "disable_zone_dnssec",
+   "title": "Disable DNSSEC",
+   "description": "Disable DNSSEC",
+   "method": "DELETE",
+   "path": "/domain/zone/{zoneName}/dnssec",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "changes the name servers or DNSSEC of the domain: a mistake makes the domain, its web site and its e-mail unreachable, for up to 48 hours (registry and resolver caches)",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_dnssec",
+   "title": "Get a zone DNSSEC status",
+   "description": "Get a zone DNSSEC status",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/dnssec",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.zone.Dnssec",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "enable_zone_dnssec",
+   "title": "Enable DNSSEC",
+   "description": "Enable DNSSEC",
+   "method": "POST",
+   "path": "/domain/zone/{zoneName}/dnssec",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "changes the name servers or DNSSEC of the domain: a mistake makes the domain, its web site and its e-mail unreachable, for up to 48 hours (registry and resolver caches)",
+   "destructive": false,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "list_zone_dyn_host_login",
+   "title": "List login",
+   "description": "List login",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/dynHost/login",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {
+    "login": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of login property (ilike)"
+     },
+     "required": false
+    },
+    "subDomain": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of subDomain property (ilike)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/domain/zone/{zoneName}/dynHost/login/{login}",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "create_zone_dyn_host_login",
+   "title": "Create a new login",
+   "description": "Create a new login",
+   "method": "POST",
+   "path": "/domain/zone/{zoneName}/dynHost/login",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "loginSuffix": {
+       "type": "string",
+       "description": "Suffix that will be concatenated to the zoneName to create the login"
+      },
+      "password": {
+       "type": "string",
+       "description": "Password of the login"
+      },
+      "subDomain": {
+       "type": "string",
+       "description": "Subdomain that the login will be allowed to update (use * to allow all)"
+      }
+     },
+     "required": [
+      "loginSuffix",
+      "password",
+      "subDomain"
+     ],
+     "description": "DNS zone dynHost login creation"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "domain.zone.dynHost.Login",
+   "effect": "changes the dynamic DNS of the zone: a wrong record or login cuts the access through that name",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "delete_zone_dyn_host_login",
+   "title": "Delete login object",
+   "description": "Delete login object",
+   "method": "DELETE",
+   "path": "/domain/zone/{zoneName}/dynHost/login/{login}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "login",
+     "schema": {
+      "type": "string",
+      "description": "Login"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "changes the dynamic DNS of the zone: a wrong record or login cuts the access through that name",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_dyn_host_login",
+   "title": "Get login object properties",
+   "description": "Get login object properties",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/dynHost/login/{login}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "login",
+     "schema": {
+      "type": "string",
+      "description": "Login"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.zone.dynHost.Login",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "update_zone_dyn_host_login",
+   "title": "Alter login object properties",
+   "description": "Alter login object properties",
+   "method": "PUT",
+   "path": "/domain/zone/{zoneName}/dynHost/login/{login}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "login",
+     "schema": {
+      "type": "string",
+      "description": "Login"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "subDomain": {
+       "type": "string",
+       "description": "Login sub-domain"
+      }
+     },
+     "description": "DNS zone dynHost login"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes the dynamic DNS of the zone: a wrong record or login cuts the access through that name",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "change_password_zone_dyn_host_login",
+   "title": "Change password of the DynHost login",
+   "description": "Change password of the DynHost login",
+   "method": "POST",
+   "path": "/domain/zone/{zoneName}/dynHost/login/{login}/changePassword",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "login",
+     "schema": {
+      "type": "string",
+      "description": "Login"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "password": {
+       "type": "string",
+       "description": "New password of the DynHost login"
+      }
+     },
+     "required": [
+      "password"
+     ],
+     "description": "DNS zone dynHost login password change"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes the dynamic DNS of the zone: a wrong record or login cuts the access through that name",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "list_zone_dyn_host_record",
+   "title": "List record",
+   "description": "List record",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/dynHost/record",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {
+    "subDomain": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of subDomain property (ilike)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/domain/zone/{zoneName}/dynHost/record/{id}",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "create_zone_dyn_host_record",
+   "title": "Create a new record",
+   "description": "Create a new record",
+   "method": "POST",
+   "path": "/domain/zone/{zoneName}/dynHost/record",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "ip": {
+       "type": "string",
+       "description": "Record IP"
+      },
+      "subDomain": {
+       "type": "string",
+       "description": "Record sub-domain"
+      }
+     },
+     "description": "DNS zone dynHost record"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "domain.zone.dynHost.Record",
+   "effect": "changes the dynamic DNS of the zone: a wrong record or login cuts the access through that name",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "delete_zone_dyn_host_record",
+   "title": "Delete record object",
+   "description": "Delete record object",
+   "method": "DELETE",
+   "path": "/domain/zone/{zoneName}/dynHost/record/{id}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "changes the dynamic DNS of the zone: a wrong record or login cuts the access through that name",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_dyn_host_record",
+   "title": "Get record object properties",
+   "description": "Get record object properties",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/dynHost/record/{id}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.zone.dynHost.Record",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "update_zone_dyn_host_record",
+   "title": "Alter record object properties",
+   "description": "Alter record object properties",
+   "method": "PUT",
+   "path": "/domain/zone/{zoneName}/dynHost/record/{id}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "ip": {
+       "type": "string",
+       "description": "Record IP"
+      },
+      "subDomain": {
+       "type": "string",
+       "description": "Record sub-domain"
+      }
+     },
+     "description": "DNS zone dynHost record"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes the dynamic DNS of the zone: a wrong record or login cuts the access through that name",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_export",
+   "title": "Export DNS zone",
+   "description": "Export DNS zone",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/export",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "list_zone_history",
+   "title": "List zone histories",
+   "description": "List zone histories",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/history",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {
+    "creationDate.from": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Filter using the value of creationDate property (>=)"
+     },
+     "required": false
+    },
+    "creationDate.to": {
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Filter using the value of creationDate property (<=)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "datetime[]",
+   "itemPath": "/domain/zone/{zoneName}/history/{creationDate}",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_history",
+   "title": "Get a zone history",
+   "description": "Get a zone history",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/history/{creationDate}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "creationDate",
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation date"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.zone.ZoneRestorePoint",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "restore_zone_history",
+   "title": "Restore a backup point",
+   "description": "Restore a backup point",
+   "method": "POST",
+   "path": "/domain/zone/{zoneName}/history/{creationDate}/restore",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "creationDate",
+     "schema": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation date"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "domain.zone.Task",
+   "effect": "replaces the whole DNS zone: every record not in the new content is lost, which can cut the web site and the e-mail of the domain; the change is live once the zone is refreshed (refresh_zone), then as DNS caches expire (TTL)",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "import_zone",
+   "title": "Import a DNS zone from a zone file",
+   "description": "Import a DNS zone from a zone file",
+   "method": "POST",
+   "path": "/domain/zone/{zoneName}/import",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "zoneFile": {
+       "type": "string",
+       "description": "Zone file that will be imported"
+      }
+     },
+     "required": [
+      "zoneFile"
+     ],
+     "description": "DNS zone import"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "domain.zone.Task",
+   "effect": "replaces the whole DNS zone: every record not in the new content is lost, which can cut the web site and the e-mail of the domain; the change is live once the zone is refreshed (refresh_zone), then as DNS caches expire (TTL)",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "list_zone_option",
+   "title": "List zone options",
+   "description": "List zone options",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/option",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "string[]",
+   "itemPath": "/domain/zone/{zoneName}/option/{name}",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_option",
+   "title": "Get zone option",
+   "description": "Get zone option",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/option/{name}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "Name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.zone.Option",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_option_service_infos",
+   "title": "Get this object properties (OVHcloud: beta operation)",
+   "description": "Get this object properties (OVHcloud: beta operation)",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/option/{name}/serviceInfos",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your zone"
+     }
+    },
+    {
+     "name": "name",
+     "schema": {
+      "type": "string",
+      "description": "The option name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "services.Service",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "list_zone_record",
+   "title": "List record",
+   "description": "List record",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/record",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {
+    "fieldType": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "A",
+       "AAAA",
+       "CAA",
+       "CNAME",
+       "DKIM",
+       "DMARC",
+       "DNAME",
+       "LOC",
+       "MX",
+       "NAPTR",
+       "NS",
+       "PTR",
+       "SPF",
+       "SRV",
+       "SSHFP",
+       "TLSA",
+       "TXT"
+      ],
+      "description": "Filter the value of fieldType property (like)"
+     },
+     "required": false
+    },
+    "subDomain": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of subDomain property (ilike)"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/domain/zone/{zoneName}/record/{id}",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "create_zone_record",
+   "title": "Create a new record (Don't forget to refresh the zone)",
+   "description": "Create a new record (Don't forget to refresh the zone)",
+   "method": "POST",
+   "path": "/domain/zone/{zoneName}/record",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "fieldType": {
+       "type": "string",
+       "enum": [
+        "A",
+        "AAAA",
+        "CAA",
+        "CNAME",
+        "DKIM",
+        "DMARC",
+        "DNAME",
+        "LOC",
+        "MX",
+        "NAPTR",
+        "NS",
+        "PTR",
+        "SPF",
+        "SRV",
+        "SSHFP",
+        "TLSA",
+        "TXT"
+       ]
+      },
+      "subDomain": {
+       "type": "string",
+       "description": "Record subDomain"
+      },
+      "target": {
+       "type": "string",
+       "description": "Target of the record"
+      },
+      "ttl": {
+       "type": "integer",
+       "description": "TTL of the record"
+      }
+     },
+     "required": [
+      "fieldType",
+      "target"
+     ],
+     "description": "DNS zone history"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "domain.zone.Record",
+   "effect": "changes where names of the zone point: can cut the web site, the e-mail or the services of the names concerned; the change is live once the zone is refreshed (refresh_zone), then as DNS caches expire (TTL)",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "delete_zone_record",
+   "title": "Delete record object (Don't forget to refresh the zone)",
+   "description": "Delete record object (Don't forget to refresh the zone)",
+   "method": "DELETE",
+   "path": "/domain/zone/{zoneName}/record/{id}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "changes where names of the zone point: can cut the web site, the e-mail or the services of the names concerned; the change is live once the zone is refreshed (refresh_zone), then as DNS caches expire (TTL)",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_record",
+   "title": "Get record object properties",
+   "description": "Get record object properties",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/record/{id}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.zone.Record",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "update_zone_record",
+   "title": "Alter record object properties (Don't forget to refresh the zone)",
+   "description": "Alter record object properties (Don't forget to refresh the zone)",
+   "method": "PUT",
+   "path": "/domain/zone/{zoneName}/record/{id}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "subDomain": {
+       "type": "string",
+       "description": "Record subdomain"
+      },
+      "target": {
+       "type": "string",
+       "description": "Target of the record"
+      },
+      "ttl": {
+       "type": "integer",
+       "description": "TTL of the record"
+      }
+     },
+     "description": "DNS zone record"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes where names of the zone point: can cut the web site, the e-mail or the services of the names concerned; the change is live once the zone is refreshed (refresh_zone), then as DNS caches expire (TTL)",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "list_zone_redirection",
+   "title": "List redirections",
+   "description": "List redirections",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/redirection",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {
+    "subDomain": {
+     "schema": {
+      "type": "string",
+      "description": "Filter the value of subDomain property"
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/domain/zone/{zoneName}/redirection/{id}",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "create_zone_redirection",
+   "title": "Create a new redirection (Don't forget to refresh the zone)",
+   "description": "Create a new redirection (Don't forget to refresh the zone)",
+   "method": "POST",
+   "path": "/domain/zone/{zoneName}/redirection",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "description": {
+       "type": "string",
+       "description": "Description for the invisible redirection"
+      },
+      "keywords": {
+       "type": "string",
+       "description": "Keywords for the invisible redirection"
+      },
+      "subDomain": {
+       "type": "string",
+       "description": "Subdomain to redirect"
+      },
+      "target": {
+       "type": "string",
+       "description": "Target of the redirection"
+      },
+      "title": {
+       "type": "string",
+       "description": "Title for the invisible redirection"
+      },
+      "type": {
+       "type": "string",
+       "enum": [
+        "invisible",
+        "visible",
+        "visiblePermanent"
+       ]
+      }
+     },
+     "required": [
+      "target",
+      "type"
+     ],
+     "description": "DNS zone redirection create"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "domain.zone.Redirection",
+   "effect": "changes where names of the zone point: can cut the web site, the e-mail or the services of the names concerned; the change is live once the zone is refreshed (refresh_zone), then as DNS caches expire (TTL)",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "delete_zone_redirection",
+   "title": "Delete redirection object (Don't forget to refresh the zone)",
+   "description": "Delete redirection object (Don't forget to refresh the zone)",
+   "method": "DELETE",
+   "path": "/domain/zone/{zoneName}/redirection/{id}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "changes where names of the zone point: can cut the web site, the e-mail or the services of the names concerned; the change is live once the zone is refreshed (refresh_zone), then as DNS caches expire (TTL)",
+   "destructive": true,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_redirection",
+   "title": "Get redirection object properties",
+   "description": "Get redirection object properties",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/redirection/{id}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.zone.Redirection",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "update_zone_redirection",
+   "title": "Alter redirection object properties",
+   "description": "Alter redirection object properties",
+   "method": "PUT",
+   "path": "/domain/zone/{zoneName}/redirection/{id}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "description": {
+       "type": "string",
+       "description": "Description for the invisible redirection"
+      },
+      "keywords": {
+       "type": "string",
+       "description": "Keywords for the invisible redirection"
+      },
+      "target": {
+       "type": "string",
+       "description": "Target of the redirection"
+      },
+      "title": {
+       "type": "string",
+       "description": "Title for the invisible redirection"
+      },
+      "type": {
+       "type": "string",
+       "enum": [
+        "invisible",
+        "visible",
+        "visiblePermanent"
+       ]
+      }
+     },
+     "description": "DNS zone redirection update"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes where names of the zone point: can cut the web site, the e-mail or the services of the names concerned; the change is live once the zone is refreshed (refresh_zone), then as DNS caches expire (TTL)",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "refresh_zone",
+   "title": "Refresh a DNS zone",
+   "description": "Refresh a DNS zone",
+   "method": "POST",
+   "path": "/domain/zone/{zoneName}/refresh",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "publishes the zone as it is now on the name servers: every pending record change goes live",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "reset_zone",
+   "title": "Reset a DNS zone",
+   "description": "Reset a DNS zone",
+   "method": "POST",
+   "path": "/domain/zone/{zoneName}/reset",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "DnsRecords": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "fieldType": {
+          "type": "string",
+          "enum": [
+           "A",
+           "MX"
+          ],
+          "description": "Field type associated to domain zone reset"
+         },
+         "target": {
+          "type": "string",
+          "description": "Target associated to domain zone reset"
+         }
+        },
+        "description": "Record associated to domain zone reset"
+       },
+       "description": "Records that will be set after reset"
+      },
+      "minimized": {
+       "type": "boolean",
+       "description": "Create only mandatory records"
+      }
+     },
+     "description": "DNS zone reset"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "replaces the whole DNS zone: every record not in the new content is lost, which can cut the web site and the e-mail of the domain; the change is live once the zone is refreshed (refresh_zone), then as DNS caches expire (TTL)",
+   "destructive": true,
+   "confirm": true,
+   "window": true,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_service_infos",
+   "title": "Get service information",
+   "description": "Get service information",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/serviceInfos",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "The internal name of your zone"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "services.Service",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_soa",
+   "title": "Get zone SOA",
+   "description": "Get zone SOA",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/soa",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.zone.Soa",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "update_zone_soa",
+   "title": "Update zone SOA",
+   "description": "Update zone SOA",
+   "method": "PUT",
+   "path": "/domain/zone/{zoneName}/soa",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": {
+    "schema": {
+     "type": "object",
+     "properties": {
+      "email": {
+       "type": "string",
+       "description": "Email address of the DNS Administrator"
+      },
+      "expire": {
+       "type": "integer",
+       "description": "When a zone transfer fails, a countdown clock begins. When the number of seconds set in the expire field elapses, the nameserver stops answering for that zone file"
+      },
+      "nxDomainTtl": {
+       "type": "integer",
+       "description": "Non-Existent Domain TTL, if the name server returns a negative response, the remote server should wait the number of seconds set in the nxDomainTtl field before trying again"
+      },
+      "refresh": {
+       "type": "integer",
+       "description": "The refresh value determines the interval in seconds between successful zone transfers of the entire zone file from a nameserver to another."
+      },
+      "serial": {
+       "type": "integer",
+       "description": "The serial number is used to indicate which copy of the zone file is the most current. When editing zone files, you must increment the serial number"
+      },
+      "server": {
+       "type": "string",
+       "description": "Primary authoritative server"
+      },
+      "ttl": {
+       "type": "integer",
+       "description": "Time To Live in seconds"
+      }
+     },
+     "description": "DNS zone SOA"
+    },
+    "required": true
+   },
+   "read": false,
+   "returns": "void",
+   "effect": "changes the SOA of the zone (default TTL, refresh and expiry times of the secondary servers)",
+   "destructive": false,
+   "confirm": true,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_status",
+   "title": "Get zone status",
+   "description": "Get zone status",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/status",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.zone.Status",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "list_zone_task",
+   "title": "List zone tasks",
+   "description": "List zone tasks",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/task",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    }
+   ],
+   "query": {
+    "function": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "DnsAnycastActivate",
+       "DnsAnycastDeactivate",
+       "DnssecDisable",
+       "DnssecEnable",
+       "DnssecResigning",
+       "DnssecRollKsk",
+       "DnssecRollZsk",
+       "ZoneCreate",
+       "ZoneCut",
+       "ZoneDelete",
+       "ZoneImport",
+       "ZoneRestore"
+      ]
+     },
+     "required": false
+    },
+    "status": {
+     "schema": {
+      "type": "string",
+      "enum": [
+       "cancelled",
+       "doing",
+       "done",
+       "error",
+       "problem",
+       "todo"
+      ]
+     },
+     "required": false
+    }
+   },
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "long[]",
+   "itemPath": "/domain/zone/{zoneName}/task/{id}",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "get_zone_task",
+   "title": "Get a zone task",
+   "description": "Get a zone task",
+   "method": "GET",
+   "path": "/domain/zone/{zoneName}/task/{id}",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": true,
+   "returns": "domain.zone.Task",
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "accelerate_zone_task",
+   "title": "Accelerate a zone task",
+   "description": "Accelerate a zone task",
+   "method": "POST",
+   "path": "/domain/zone/{zoneName}/task/{id}/accelerate",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "acts on a pending operation of the registry or of the DNS servers",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "cancel_zone_task",
+   "title": "Cancel a zone task",
+   "description": "Cancel a zone task",
+   "method": "POST",
+   "path": "/domain/zone/{zoneName}/task/{id}/cancel",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "acts on a pending operation of the registry or of the DNS servers",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  },
+  {
+   "name": "relaunch_zone_task",
+   "title": "Restart a zone task",
+   "description": "Restart a zone task",
+   "method": "POST",
+   "path": "/domain/zone/{zoneName}/task/{id}/relaunch",
+   "pathParams": [
+    {
+     "name": "zoneName",
+     "schema": {
+      "type": "string",
+      "description": "Zone name"
+     }
+    },
+    {
+     "name": "id",
+     "schema": {
+      "type": "integer",
+      "description": "Id"
+     }
+    }
+   ],
+   "query": {},
+   "bodyFields": {},
+   "body": null,
+   "read": false,
+   "returns": "void",
+   "effect": "acts on a pending operation of the registry or of the DNS servers",
+   "destructive": false,
+   "confirm": false,
+   "window": false,
+   "serviceParam": "zoneName",
+   "serviceList": "/domain/zone"
+  }
+ ]
+}
