@@ -44,10 +44,11 @@ import urllib.parse
 import urllib.request
 from typing import Any, Callable
 
+import guards
 import mcp_stdio
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "3.2.0"}
+SERVER_INFO = {"name": "omada", "version": "3.2.1"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
 # Logs: how many lines a call may read at most (pages of PAGE_SIZE).
@@ -380,8 +381,7 @@ def _write(tool: dict[str, Any], destructive: bool, idempotent: bool = False) ->
 
 
 CLIENT_ARGS = {"site": SITE_ARG, "mac": MAC_ARG}
-CONFIRM_ARG = {"type": "string", "description": ("The name (or MAC address) of the device, repeated after the user "
-                                                  "agreed: a safeguard against acting on the wrong device")}
+CONFIRM_ARG = guards.CONFIRM_ARG
 WRITE_TOOLS = [
     _write({"name": "block_client", "title": "Block a client",
             "description": "Block a client: it can no longer connect to the network until it is unblocked.",
@@ -480,44 +480,7 @@ PLAN_HOURS = 6
 CHECK_POLLS, CHECK_PAUSE = 10, 3.0
 
 
-class Window:
-    """Hours when the actions that cut the network may start, e.g.
-    "01:00-06:00" or "01:00-06:00 Europe/Paris"; empty: any time."""
-
-    def __init__(self, text: str) -> None:
-        self.text = (text or "").strip()
-        self.start = self.end = None
-        self.zone = None
-        if not self.text:
-            return
-        match = re.fullmatch(r"(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})(?:\s+(\S+))?", self.text)
-        if not match:
-            raise OmadaError(f"invalid maintenance window {self.text!r}: expected e.g. 01:00-06:00 Europe/Paris")
-        h1, m1, h2, m2, zone = match.groups()
-        self.start, self.end = int(h1) * 60 + int(m1), int(h2) * 60 + int(m2)
-        if zone:
-            try:
-                from zoneinfo import ZoneInfo
-                self.zone = ZoneInfo(zone)
-            except Exception:  # noqa: BLE001 (unknown zone, or no time zone data)
-                raise OmadaError(f"unknown time zone {zone!r} in the maintenance window") from None
-
-    def describe(self) -> str:
-        return self.text or "none (any time)"
-
-    def now_minutes(self) -> int:
-        import datetime
-        now = datetime.datetime.now(self.zone) if self.zone else datetime.datetime.now()
-        return now.hour * 60 + now.minute
-
-    def check(self, action: str) -> None:
-        if self.start is None:
-            return
-        now = self.now_minutes()
-        inside = self.start <= now < self.end if self.start <= self.end else (now >= self.start or now < self.end)
-        if not inside:
-            raise OmadaError(f"refused: {action} only in the maintenance window ({self.text}); "
-                             "change the window in the server settings if needed")
+Window = guards.Window
 
 
 def _name(device: dict[str, Any]) -> str:
@@ -525,10 +488,8 @@ def _name(device: dict[str, Any]) -> str:
 
 
 def _check_confirm(args: dict[str, Any], device: dict[str, Any]) -> None:
-    confirm = str(args.get("confirm") or "").strip().lower()
-    mac = normalize_mac_safe(device.get("mac")).lower()
-    if confirm not in (_name(device).lower(), mac, mac.replace("-", ":")):
-        raise OmadaError(f"refused: 'confirm' must repeat the device name ({_name(device)!r}) once the user agreed")
+    mac = normalize_mac_safe(device.get("mac"))
+    guards.confirm(args, _name(device), mac, what="device name")
 
 
 def _public(active: dict[str, Any]) -> dict[str, Any]:
@@ -1061,10 +1022,7 @@ class Tools:
         step = next((s for s in plan["steps"] if s["state"] == "pending"), None)
         if step is None:
             return {"plan_id": plan["id"], "done": True, "steps": plan["steps"], "next": "all steps done: check firmware_status"}
-        confirm = str(args.get("confirm") or "").strip().lower()
-        if confirm not in (step["name"].lower(), step["mac"].lower(), step["mac"].replace("-", ":").lower()):
-            raise OmadaError(f"refused: 'confirm' must be {step['name']!r}, the device of step {step['step']}, "
-                             "once the user agreed to it")
+        guards.confirm(args, step["name"], step["mac"], what=f"device of step {step['step']}")
         device = self._device(plan["site"], step["mac"])
         result = self._start_upgrade(plan["site"], device)
         step["state"] = "started"
@@ -1195,7 +1153,7 @@ def main() -> int:
         return 2
     try:
         window = Window(env.get("OMADA_MAINTENANCE_WINDOW", ""))
-    except OmadaError as exc:
+    except mcp_stdio.ToolError as exc:
         log(str(exc))
         return 2
     log(f"ready, controller {client.base} ({'read and write' if client.allow_write else 'read-only'}), "

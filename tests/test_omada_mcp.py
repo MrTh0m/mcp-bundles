@@ -530,7 +530,7 @@ def test_maintenance_window(controller, monkeypatch):
     monkeypatch.setattr(om.Window, "now_minutes", lambda self: 30)
     night.check("x")
     monkeypatch.setattr(om.Window, "now_minutes", lambda self: 12 * 60)
-    with pytest.raises(om.OmadaError):
+    with pytest.raises(om.mcp_stdio.ToolError):
         night.check("x")
-    with pytest.raises(om.OmadaError):
+    with pytest.raises(om.mcp_stdio.ToolError):
         om.Window("tonight")

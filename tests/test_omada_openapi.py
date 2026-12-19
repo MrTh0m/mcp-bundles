@@ -78,9 +78,13 @@ def test_reads_resolve_site_and_pages(controller):
 
 def test_writes_with_path_params_and_body(controller):
     body = {"name": "IoT", "vlan": 30}
-    error, result = call(controller, "modify_lan_network", {"networkId": "n1", "body": body}, allow_write=True)
+    error, text = call(controller, "modify_lan_network", {"networkId": "n1", "body": body}, allow_write=True)
+    assert error and "'confirm'" in text
+    error, result = call(controller, "modify_lan_network", {"networkId": "n1", "body": body, "confirm": "n1"},
+                         allow_write=True)
     assert not error and result["ok"] is True
-    error, _ = call(controller, "delete_port_forwarding", {"portForwardingId": "pf1"}, allow_write=True)
+    error, _ = call(controller, "delete_port_forwarding", {"portForwardingId": "pf1", "confirm": "pf1"},
+                    allow_write=True)
     assert not error
     assert controller.writes == [("PATCH", f"/sites/{SITE}/lan-networks/n1", body),
                                  ("DELETE", f"/sites/{SITE}/nat/port-forwardings/pf1", None)]
@@ -112,3 +116,22 @@ def test_stdio_end_to_end(controller):
         count = sum(op["read"] for op in ops) if expected == "reads" else len(ops)
         assert len(replies[2]["result"]["tools"]) == count
         assert "secret" not in proc.stderr
+
+
+def test_write_guards(controller, monkeypatch):
+    ops = {op["name"]: op for op in oa.load_operations(NETWORK / "tools.json")}
+    wan = oa.mcp_tool(ops["modify_wan_ports_config"])
+    assert "Internet" in wan["description"] and "confirm" in wan["inputSchema"]["required"]
+    assert "maintenance window" in wan["description"]
+    dns = oa.mcp_tool(ops["modify_dns_proxy"])
+    assert "EFFECT:" in dns["description"] and "confirm" not in dns["inputSchema"]["properties"]
+    tools = oa.Tools(oa.OmadaClient(controller.url, "cid", "secret", allow_write=True),
+                     list(ops.values()), window=oa.guards.Window("01:00-06:00"))
+    server = oa.server(tools, {"name": "t", "version": "1"}, "", "t")
+    monkeypatch.setattr(oa.guards.Window, "now_minutes", lambda self: 15 * 60)
+    args = {"body": {}, "confirm": "modify_wan_ports_config"}
+    result = server.call_tool("modify_wan_ports_config", args)
+    assert result["isError"] and "maintenance window" in result["content"][0]["text"]
+    monkeypatch.setattr(oa.guards.Window, "now_minutes", lambda self: 2 * 60)
+    assert not server.call_tool("modify_wan_ports_config", args)["isError"]
+    assert len(controller.writes) == 1

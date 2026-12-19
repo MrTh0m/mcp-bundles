@@ -144,7 +144,8 @@ def test_writes_need_the_option(dsm):
 
 
 def test_block_and_unblock(dsm):
-    error, result = call(dsm, "block_ip", {"ips": ["203.0.113.9", "198.51.100.0/24"], "days": 7}, allow_write=True)
+    error, result = call(dsm, "block_ip", {"ips": ["203.0.113.9", "198.51.100.0/24"], "days": 7,
+                                             "confirm": "203.0.113.9, 198.51.100.0/24"}, allow_write=True)
     assert not error and result["expires"] == "after 7 day(s)"
     error, _ = call(dsm, "unblock_ip", {"ips": ["198.51.100.7"]}, allow_write=True)
     assert not error
@@ -152,7 +153,7 @@ def test_block_and_unblock(dsm):
     assert writes[0][2] == {"type": "deny", "block_days": 7, "overwrite": True, "ip": ["203.0.113.9", "198.51.100.0/24"]}
     assert writes[1][2] == {"type": "deny", "ip": ["198.51.100.7"]}
     assert all(c[3] == "tok" for c in writes)  # the CSRF token of DSM 7.3.2+
-    error, text = call(dsm, "block_ip", {"ips": ["not-an-ip"]}, allow_write=True)
+    error, text = call(dsm, "block_ip", {"ips": ["not-an-ip"], "confirm": "not-an-ip"}, allow_write=True)
     assert error and "invalid IP" in text
 
 
@@ -181,3 +182,14 @@ def test_stdio_end_to_end(dsm):
     assert len(replies[2]["result"]["tools"]) == len(sm.TOOLS)
     assert "198.51.100.7" in replies[3]["result"]["content"][0]["text"]
     assert "pw" not in proc.stderr
+
+
+def test_block_guards(dsm):
+    for ips, expected in ((["192.168.0.10"], "local address"), (["10.1.0.0/8"], "local address"),
+                          (["fe80::1"], "local address"), (["8.0.0.0/8"], "too wide")):
+        error, text = call(dsm, "block_ip", {"ips": ips, "confirm": ips[0]}, allow_write=True)
+        assert error and expected in text, text
+    error, text = call(dsm, "block_ip", {"ips": ["203.0.113.9", "203.0.113.10"], "confirm": "203.0.113.9"},
+                       allow_write=True)
+    assert error and "203.0.113.10" in text
+    assert not any(c[1] == "create" for c in dsm.calls)

@@ -24,6 +24,7 @@ Environment:
   FREEBOX_DEVICE_NAME  Name shown on the Freebox for this application
   FREEBOX_TIMEOUT      HTTP timeout in seconds (default 20)
   FREEBOX_ALLOW_WRITE  "true" to offer the write tools (default: read only)
+  FREEBOX_MAINTENANCE_WINDOW  hours when a reboot may start, e.g. "01:00-06:00 Europe/Paris" (empty: any time)
 """
 
 from __future__ import annotations
@@ -44,10 +45,11 @@ import urllib.parse
 import urllib.request
 from typing import Any, Callable
 
+import guards
 import mcp_stdio
 from mcp_stdio import read_only, schema
 
-SERVER_INFO = {"name": "freebox", "version": "1.1.1"}
+SERVER_INFO = {"name": "freebox", "version": "1.2.0"}
 APP_ID = "fr.mcpgateway.readonly"
 APP_NAME = "MCP Gateway (lecture seule)"
 APP_NAME_WRITE = "MCP Gateway"  # when writes are allowed, at pairing time
@@ -365,16 +367,31 @@ def _write(tool: dict[str, Any], destructive: bool, idempotent: bool = False) ->
 ID_ARG = {"type": "integer", "minimum": 0, "description": "Id, as listed by the matching list tool"}
 ENABLED_ARG = {"type": "boolean"}
 MAC_LIST = {"type": "array", "items": {"type": "string"}, "minItems": 1, "description": "MAC addresses, e.g. AA:BB:CC:DD:EE:FF"}
+CONFIRM = guards.CONFIRM_ARG
+CUTS_REMOTE = "and remote access to the home, this server included"
 WRITE_TOOLS = [
     _write({"name": "set_wifi_enabled", "title": "Wi-Fi on or off",
-            "description": "Turn the whole Wi-Fi of the Freebox on or off. Turning it off cuts every wireless device.",
-            "inputSchema": schema({"enabled": ENABLED_ARG}, ["enabled"])}, True, True),
+            "description": guards.describe(
+                "Turn the whole Wi-Fi of the Freebox on or off.",
+                effect="off cuts every wireless device of the home at once, until it is turned on again.",
+                before="tell the user; turning it off from outside the home may leave no way to turn it on but the box.",
+                rules="turning it off needs 'confirm': \"Wi-Fi\".",
+                after="get_wifi shows the state."),
+            "inputSchema": schema({"enabled": ENABLED_ARG, "confirm": CONFIRM}, ["enabled"])}, True, True),
     _write({"name": "set_wifi_network_enabled", "title": "Wi-Fi network on or off",
-            "description": "Turn one Wi-Fi network (BSS, id from get_wifi) on or off.",
+            "description": guards.describe(
+                "Turn one Wi-Fi network (BSS, id from get_wifi) on or off.",
+                effect="off cuts the devices connected to that network.",
+                rules="turning it off needs 'confirm': the name (SSID) of the network, or its id.",
+                after="get_wifi shows the state."),
             "inputSchema": schema({"network_id": {"type": "string", "description": "BSS id from get_wifi, e.g. 00:24:D4:AA:BB:CC"},
-                                   "enabled": ENABLED_ARG}, ["network_id", "enabled"])}, True, True),
+                                   "enabled": ENABLED_ARG, "confirm": CONFIRM}, ["network_id", "enabled"])}, True, True),
     _write({"name": "create_guest_wifi_access", "title": "Create guest Wi-Fi access",
-            "description": "Create a guest Wi-Fi access code and return it, to give to a visitor.",
+            "description": guards.describe(
+                "Create a guest Wi-Fi access code and return it, to give to a visitor.",
+                effect="a new code lets devices join the guest Wi-Fi.",
+                before="prefer a limited duration and internet_only (the defaults).",
+                after="give the code to the user only; list_guest_wifi_access lists the codes."),
             "inputSchema": schema({"description": {"type": "string", "description": "Who it is for"},
                                    "hours": {"type": "integer", "minimum": 0, "maximum": 8760, "description": "Validity in hours, 0 = no limit (default 24)"},
                                    "max_uses": {"type": "integer", "minimum": 0, "maximum": 100, "description": "Devices allowed, 0 = no limit (default 0)"},
@@ -382,10 +399,17 @@ WRITE_TOOLS = [
                                    "code": {"type": "string", "minLength": 8, "maxLength": 63, "description": "Code to use; generated when omitted"}},
                                   ["description"])}, False),
     _write({"name": "delete_guest_wifi_access", "title": "Delete guest Wi-Fi access",
-            "description": "Delete a guest Wi-Fi access code (id from list_guest_wifi_access).",
+            "description": guards.describe(
+                "Delete a guest Wi-Fi access code (id from list_guest_wifi_access).",
+                effect="the devices using that code lose the guest Wi-Fi."),
             "inputSchema": schema({"id": ID_ARG}, ["id"])}, True, True),
     _write({"name": "add_port_forward", "title": "Add port forwarding",
-            "description": "Forward ports of the public IP to a device of the network (router mode only).",
+            "description": guards.describe(
+                "Forward ports of the public IP to a device of the network (router mode only).",
+                effect="the device becomes reachable from the Internet on that port, at once.",
+                before=("check that the device and its service are meant to be exposed; prefer one port to a range "
+                        "and a source_ip when the caller is known; tell the user what will be exposed."),
+                after="list_port_forwards shows the rule."),
             "inputSchema": schema({"lan_ip": {"type": "string", "description": "Device IPv4"},
                                    "lan_port": {"type": "integer", "minimum": 1, "maximum": 65535},
                                    "wan_port": {"type": "integer", "minimum": 1, "maximum": 65535, "description": "First public port"},
@@ -395,37 +419,69 @@ WRITE_TOOLS = [
                                    "source_ip": {"type": "string", "description": "Only from this IP (default any)"}},
                                   ["lan_ip", "lan_port", "wan_port"])}, False),
     _write({"name": "set_port_forward_enabled", "title": "Port forwarding on or off",
-            "description": "Enable or disable a port forwarding rule (id from list_port_forwards).",
-            "inputSchema": schema({"id": ID_ARG, "enabled": ENABLED_ARG}, ["id", "enabled"])}, True, True),
+            "description": guards.describe(
+                "Enable or disable a port forwarding rule (id from list_port_forwards).",
+                effect="off cuts the access from the Internet to that service, " + CUTS_REMOTE + " if it goes through it.",
+                rules="turning it off needs 'confirm': the public port of the rule, its comment or its id.",
+                after="list_port_forwards shows the state."),
+            "inputSchema": schema({"id": ID_ARG, "enabled": ENABLED_ARG, "confirm": CONFIRM}, ["id", "enabled"])}, True, True),
     _write({"name": "delete_port_forward", "title": "Delete port forwarding",
-            "description": "Delete a port forwarding rule (id from list_port_forwards).",
-            "inputSchema": schema({"id": ID_ARG}, ["id"])}, True, True),
+            "description": guards.describe(
+                "Delete a port forwarding rule (id from list_port_forwards).",
+                effect="cuts the access from the Internet to that service, " + CUTS_REMOTE + " if it goes through it.",
+                before="read the rule in list_port_forwards and say which service it serves.",
+                rules="'confirm': the public port of the rule, its comment or its id."),
+            "inputSchema": schema({"id": ID_ARG, "confirm": CONFIRM}, ["id", "confirm"])}, True, True),
     _write({"name": "add_dhcp_static_lease", "title": "Add DHCP reservation",
-            "description": "Always give the same IP to a device (router mode only).",
+            "description": guards.describe(
+                "Always give the same IP to a device (router mode only).",
+                effect="applies when the device renews its address.",
+                before="check in list_dhcp_leases that the IP is free."),
             "inputSchema": schema({"mac": {"type": "string"}, "ip": {"type": "string"}, "comment": {"type": "string"}},
                                   ["mac", "ip"])}, False),
     _write({"name": "delete_dhcp_static_lease", "title": "Delete DHCP reservation",
-            "description": "Delete a DHCP reservation (id from list_dhcp_leases, usually the MAC address).",
+            "description": guards.describe(
+                "Delete a DHCP reservation (id from list_dhcp_leases, usually the MAC address).",
+                effect="the device may get another IP at its next renewal: what reaches it by IP (port forwarding, "
+                       "rules) can break."),
             "inputSchema": schema({"id": {"type": "string"}}, ["id"])}, True, True),
     _write({"name": "block_devices", "title": "Block devices",
-            "description": "Cut the Internet access of devices with a parental control rule. Needs the 'parental' right.",
-            "inputSchema": schema({"macs": MAC_LIST, "description": {"type": "string"}}, ["macs"])}, True),
+            "description": guards.describe(
+                "Cut the Internet access of devices with a parental control rule. Needs the 'parental' right.",
+                effect="the devices lose the Internet at once, until the rule is changed or deleted.",
+                before="identify the devices in list_lan_hosts and name them to the user.",
+                rules="'confirm' lists the MAC addresses again.",
+                after="list_parental_filters shows the rule; delete_parental_filter lifts it."),
+            "inputSchema": schema({"macs": MAC_LIST, "description": {"type": "string"}, "confirm": CONFIRM},
+                                  ["macs", "confirm"])}, True),
     _write({"name": "set_parental_filter_mode", "title": "Parental control mode",
-            "description": "Set the mode of a parental control rule: 'allowed', 'denied', 'webonly', or 'schedule' to follow its planning.",
-            "inputSchema": schema({"id": ID_ARG, "mode": {"type": "string", "enum": ["allowed", "denied", "webonly", "schedule"]}},
-                                  ["id", "mode"])}, True, True),
+            "description": guards.describe(
+                "Set the mode of a parental control rule: 'allowed', 'denied', 'webonly', or 'schedule' to follow its planning.",
+                effect="'denied' cuts the Internet of the devices of the rule at once.",
+                rules="'denied' needs 'confirm': the description of the rule or its id.",
+                after="list_parental_filters shows the mode."),
+            "inputSchema": schema({"id": ID_ARG, "mode": {"type": "string", "enum": ["allowed", "denied", "webonly", "schedule"]},
+                                   "confirm": CONFIRM}, ["id", "mode"])}, True, True),
     _write({"name": "delete_parental_filter", "title": "Delete parental control rule",
-            "description": "Delete a parental control rule (id from list_parental_filters).",
+            "description": guards.describe(
+                "Delete a parental control rule (id from list_parental_filters).",
+                effect="the devices of the rule get full Internet access again: check with the user that it is wanted."),
             "inputSchema": schema({"id": ID_ARG}, ["id"])}, True, True),
     _write({"name": "mark_calls_read", "title": "Mark calls as read",
             "description": "Mark one call (id) or every call of the call log as read. Needs the 'calls' right.",
             "inputSchema": schema({"id": ID_ARG})}, False, True),
     _write({"name": "delete_call", "title": "Delete a call",
-            "description": "Delete one call of the call log. Needs the 'calls' right.",
+            "description": guards.describe("Delete one call of the call log. Needs the 'calls' right.",
+                                           effect="the call is gone for good."),
             "inputSchema": schema({"id": ID_ARG}, ["id"])}, True, True),
     _write({"name": "reboot_freebox", "title": "Reboot the Freebox",
-            "description": "Reboot the Freebox Server: Internet, phone and TV are cut for a few minutes. Pass confirm=true.",
-            "inputSchema": schema({"confirm": {"type": "boolean", "const": True}}, ["confirm"])}, True),
+            "description": guards.describe(
+                "Reboot the Freebox Server.",
+                effect="Internet, phone and TV are cut for a few minutes, " + CUTS_REMOTE + ".",
+                before="only when the user can wait for it to come back, ideally from home.",
+                rules="'confirm': \"Freebox\"; refused outside the maintenance window, if one is set.",
+                after="get_box_info answers again once it is back (uptime restarts)."),
+            "inputSchema": schema({"confirm": CONFIRM}, ["confirm"])}, True),
 ]
 
 
@@ -461,8 +517,26 @@ def _host(host: dict[str, Any], interface: str) -> dict[str, Any]:
 
 
 class Tools:
-    def __init__(self, client: FreeboxClient) -> None:
+    def __init__(self, client: FreeboxClient, window: guards.Window | None = None) -> None:
         self.client = client
+        self.window = window or guards.Window("")
+
+    def _names(self, list_path: str, ident: Any, *keys: str) -> list[Any]:
+        """The id of an object and its labels (from its list), to check 'confirm'."""
+        names: list[Any] = [ident]
+        try:
+            rows = self.client.get(list_path) or []
+        except FreeboxError:
+            return names
+        for row in rows if isinstance(rows, list) else []:
+            if str(row.get("id")) == str(ident):
+                for key in keys:
+                    value = row
+                    for part in key.split("."):
+                        value = value.get(part) if isinstance(value, dict) else None
+                    if value not in (None, ""):
+                        names.append(value)
+        return names
 
     def call(self, name: str, args: dict[str, Any]) -> Any:
         return getattr(self, "tool_" + name)(args)
@@ -572,12 +646,17 @@ class Tools:
             raise FreeboxError(f"'{key}' must be a number") from None
 
     def tool_set_wifi_enabled(self, args: dict[str, Any]) -> Any:
+        if not args.get("enabled"):
+            guards.confirm(args, "Wi-Fi", "wifi", what="word")
         return self.client.call("PUT", "/wifi/config/", {"enabled": bool(args.get("enabled"))})
 
     def tool_set_wifi_network_enabled(self, args: dict[str, Any]) -> Any:
         bss = urllib.parse.quote(str(args.get("network_id") or ""), safe=":")
         if not bss:
             raise FreeboxError("'network_id' is required")
+        if not args.get("enabled"):
+            guards.confirm(args, *self._names("/wifi/bss/", args.get("network_id"), "config.ssid"),
+                           what="network id or name")
         return self.client.call("PUT", f"/wifi/bss/{bss}", {"config": {"enabled": bool(args.get("enabled"))}})
 
     def tool_create_guest_wifi_access(self, args: dict[str, Any]) -> Any:
@@ -608,9 +687,12 @@ class Tools:
         return self.client.call("POST", "/fw/redir/", rule)
 
     def tool_set_port_forward_enabled(self, args: dict[str, Any]) -> Any:
+        if not args.get("enabled"):
+            guards.confirm(args, *self._names("/fw/redir/", self._id(args), "wan_port_start", "comment"), what="rule")
         return self.client.call("PUT", f"/fw/redir/{self._id(args)}", {"enabled": bool(args.get("enabled"))})
 
     def tool_delete_port_forward(self, args: dict[str, Any]) -> Any:
+        guards.confirm(args, *self._names("/fw/redir/", self._id(args), "wan_port_start", "comment"), what="rule")
         return self.client.call("DELETE", f"/fw/redir/{self._id(args)}")
 
     def tool_add_dhcp_static_lease(self, args: dict[str, Any]) -> Any:
@@ -627,6 +709,7 @@ class Tools:
         macs = [str(m) for m in args.get("macs") or [] if str(m).strip()]
         if not macs:
             raise FreeboxError("'macs' lists at least one MAC address")
+        guards.confirm_all(args, macs, what="MAC addresses")
         rule = {"macs": macs, "desc": str(args.get("description") or "MCP Gateway"), "forced": True, "forced_mode": "denied"}
         return self.client.call("POST", "/parental/filter/", rule)
 
@@ -634,6 +717,8 @@ class Tools:
         mode = args.get("mode")
         if mode not in ("allowed", "denied", "webonly", "schedule"):
             raise FreeboxError("'mode' must be allowed, denied, webonly or schedule")
+        if mode == "denied":
+            guards.confirm(args, *self._names("/parental/filter/", self._id(args), "desc"), what="rule")
         body = {"forced": False} if mode == "schedule" else {"forced": True, "forced_mode": mode}
         return self.client.call("PUT", f"/parental/filter/{self._id(args)}", body)
 
@@ -649,21 +734,30 @@ class Tools:
         return self.client.call("DELETE", f"/call/log/{self._id(args)}")
 
     def tool_reboot_freebox(self, args: dict[str, Any]) -> Any:
-        if args.get("confirm") is not True:
-            raise FreeboxError("pass confirm=true to reboot the Freebox")
+        guards.confirm(args, "Freebox", what="word")
+        self.window.check("reboot")
         self.client.call("POST", "/system/reboot/")
         return {"rebooting": True, "note": "The Freebox restarts: Internet, phone and TV come back in a few minutes."}
 
 
-INSTRUCTIONS = ("Access to a Freebox (Freebox OS): box state, Internet connection, history, network devices, "
-                "Wi-Fi, guest access, DHCP, port forwarding, parental control, switch ports and call log. {writes} "
-                "The first call may ask the user to accept the application on the screen of the Freebox.")
+SCOPE = ("Access to a Freebox (Freebox OS): box state, Internet connection, history, network devices, "
+         "Wi-Fi, guest access, DHCP, port forwarding, parental control, switch ports and call log. "
+         "The first call may ask the user to accept the application on the screen of the Freebox.")
+INSTRUCTIONS = SCOPE + " Read only."
+INSTRUCTIONS_WRITE = guards.rules(
+    SCOPE + " Write tools change the Freebox at once.",
+    guards.RULE_AGREEMENT,
+    guards.RULE_READ_FIRST,
+    "The Freebox carries the Internet of the home: a reboot, or a port forwarding removed, can cut remote access to "
+    "the home and to this server; do it only when the user can reach the box another way.",
+    "Expose as little as possible: one port rather than a range, a source address when it is known, guest access "
+    "limited in time and to the Internet.",
+    guards.RULE_WINDOW)
 
 
 def Server(tools: Tools) -> mcp_stdio.Server:  # noqa: N802
     writes = tools.client.allow_write
-    text = INSTRUCTIONS.format(writes="Write tools change the Freebox: confirm with the user before using them."
-                               if writes else "Read only.")
+    text = INSTRUCTIONS_WRITE if writes else INSTRUCTIONS
     return mcp_stdio.Server(TOOLS + (WRITE_TOOLS if writes else []), tools.call, SERVER_INFO, text, "freebox")
 
 
@@ -718,8 +812,13 @@ def main() -> int:
     except (FreeboxError, ValueError) as exc:
         log(str(exc))
         return 2
+    try:
+        window = guards.Window(env.get("FREEBOX_MAINTENANCE_WINDOW", ""))
+    except mcp_stdio.ToolError as exc:
+        log(str(exc))
+        return 2
     threading.Thread(target=watch_pairing, args=(client,), daemon=True).start()
-    Server(Tools(client)).serve()
+    Server(Tools(client, window)).serve()
     return 0
 
 

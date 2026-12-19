@@ -1,6 +1,22 @@
 {
   "changelog": [
     {
+      "version": "1.1.0",
+      "date": "2026-12-19",
+      "en": [
+        "Each change says what it can cut (Internet, a network or VLAN, routed traffic, addresses and names) and what to check before and after.",
+        "Deletions and changes that can cut access ask for 'confirm': the id of the object, or the tool name for a setting.",
+        "New setting: maintenance window, outside which the changes that can cut the Internet (WAN, Internet, load balancing) are refused.",
+        "The server instructions give the rules to follow."
+      ],
+      "fr": [
+        "Chaque modification dit ce qu'elle peut couper (Internet, un réseau ou VLAN, le trafic routé, les adresses et noms) et quoi vérifier avant et après.",
+        "Les suppressions et les modifications qui peuvent couper un accès demandent « confirm » : l'id de l'objet, ou le nom de l'outil pour un réglage.",
+        "Nouveau réglage : fenêtre de maintenance, hors de laquelle les modifications qui peuvent couper Internet (WAN, Internet, répartition de charge) sont refusées.",
+        "Les instructions du serveur donnent les règles à suivre."
+      ]
+    },
+    {
       "version": "1.0.2",
       "date": "2026-12-13",
       "en": [

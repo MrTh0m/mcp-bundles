@@ -6,7 +6,7 @@
         "name": "io.github.mrth0m/freebox",
         "title": "Freebox",
         "description": "Freebox OS: connection, devices, Wi-Fi, guest access, forwarding, calls; writes optional",
-        "version": "1.1.1",
+        "version": "1.2.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -16,9 +16,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/freebox-v1.1.1/freebox-1.1.1.mcpb",
-            "version": "1.1.1",
-            "fileSha256": "c3da8b4632fbf0bdbdab74f6764585c3897e40292bf8a100d453bd71dfed510a",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/freebox-v1.2.0/freebox-1.2.0.mcpb",
+            "version": "1.2.0",
+            "fileSha256": "00a36858b8ebc749d9fb70fe5648da79a25fc9ebc00f82fde084f0ebdb15b87a",
             "transport": {
               "type": "stdio"
             }
@@ -32,6 +32,22 @@
             "freebox"
           ],
           "changelog": [
+            {
+              "version": "1.2.0",
+              "date": "2026-12-19",
+              "en": [
+                "Write tools say what they cut, what to check before and after (EFFECT, BEFORE, RULES, AFTER), and the server instructions give the rules to follow.",
+                "The changes that cut access ask for 'confirm': turning the Wi-Fi or a Wi-Fi network off, disabling or deleting a port forwarding, blocking devices, a parental rule set to denied, a reboot.",
+                "reboot_freebox: 'confirm' is now the word \"Freebox\", no longer true.",
+                "New setting: maintenance window, outside which a reboot is refused."
+              ],
+              "fr": [
+                "Les outils de modification disent ce qu'ils coupent, quoi vérifier avant et après (EFFET, AVANT, RÈGLES, APRÈS), et les instructions du serveur donnent les règles à suivre.",
+                "Les modifications qui coupent un accès demandent « confirm » : couper le Wi-Fi ou un réseau Wi-Fi, désactiver ou supprimer une redirection de port, bloquer des appareils, une règle parentale en refus, un redémarrage.",
+                "reboot_freebox : « confirm » est maintenant le mot « Freebox », et non plus true.",
+                "Nouveau réglage : fenêtre de maintenance, hors de laquelle un redémarrage est refusé."
+              ]
+            },
             {
               "version": "1.1.1",
               "date": "2026-12-13",
@@ -73,7 +89,7 @@
         "name": "io.github.mrth0m/omada",
         "title": "TP-Link Omada",
         "description": "TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events; changes optional",
-        "version": "3.2.0",
+        "version": "3.2.1",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -83,9 +99,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.2.0/omada-3.2.0.mcpb",
-            "version": "3.2.0",
-            "fileSha256": "090a6a4d6c9c20d655784bfc764d0fa530f00066015e806247f0634006083b4d",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.2.1/omada-3.2.1.mcpb",
+            "version": "3.2.1",
+            "fileSha256": "3c721192dbebdd73cd5617d624c96b08f18448ce30696eaeb2198e4d95f97c83",
             "transport": {
               "type": "stdio"
             }
@@ -99,6 +115,16 @@
             "omada"
           ],
           "changelog": [
+            {
+              "version": "3.2.1",
+              "date": "2026-12-19",
+              "en": [
+                "No change of behaviour: the safeguards (confirmation, maintenance window) move to a module shared by the bundles."
+              ],
+              "fr": [
+                "Pas de changement de comportement : les garde-fous (confirmation, fenêtre de maintenance) passent dans un module partagé par les bundles."
+              ]
+            },
             {
               "version": "3.2.0",
               "date": "2026-12-19",
@@ -224,7 +250,7 @@
         "name": "io.github.mrth0m/omada-network",
         "title": "TP-Link Omada Network",
         "description": "TP-Link Omada network settings: LAN, VLANs, WAN, routing, NAT, DHCP, DNS; changes optional",
-        "version": "1.0.2",
+        "version": "1.1.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -234,9 +260,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-network-v1.0.2/omada-network-1.0.2.mcpb",
-            "version": "1.0.2",
-            "fileSha256": "a56633b24e343a7bf6ca427b19d33a42523634dd29d73af2d86c5759f2397a0e",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-network-v1.1.0/omada-network-1.1.0.mcpb",
+            "version": "1.1.0",
+            "fileSha256": "5c255fd2a98c54946e99ea5fd2cbc8bfaf85a23ec4b4e7ae3f465c0cd11de1dc",
             "transport": {
               "type": "stdio"
             }
@@ -247,6 +273,22 @@
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Réglages réseau TP-Link Omada : LAN, VLAN, WAN, routage, NAT, DHCP, DNS ; modifications en option",
           "changelog": [
+            {
+              "version": "1.1.0",
+              "date": "2026-12-19",
+              "en": [
+                "Each change says what it can cut (Internet, a network or VLAN, routed traffic, addresses and names) and what to check before and after.",
+                "Deletions and changes that can cut access ask for 'confirm': the id of the object, or the tool name for a setting.",
+                "New setting: maintenance window, outside which the changes that can cut the Internet (WAN, Internet, load balancing) are refused.",
+                "The server instructions give the rules to follow."
+              ],
+              "fr": [
+                "Chaque modification dit ce qu'elle peut couper (Internet, un réseau ou VLAN, le trafic routé, les adresses et noms) et quoi vérifier avant et après.",
+                "Les suppressions et les modifications qui peuvent couper un accès demandent « confirm » : l'id de l'objet, ou le nom de l'outil pour un réglage.",
+                "Nouveau réglage : fenêtre de maintenance, hors de laquelle les modifications qui peuvent couper Internet (WAN, Internet, répartition de charge) sont refusées.",
+                "Les instructions du serveur donnent les règles à suivre."
+              ]
+            },
             {
               "version": "1.0.2",
               "date": "2026-12-13",
@@ -288,7 +330,7 @@
         "name": "io.github.mrth0m/synology",
         "title": "Synology",
         "description": "Synology DSM security: connection and file transfer logs, auto block list",
-        "version": "1.0.1",
+        "version": "1.1.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -298,9 +340,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/synology-v1.0.1/synology-1.0.1.mcpb",
-            "version": "1.0.1",
-            "fileSha256": "272009e0f5ac1e5f0188ea4a89336c3b56f5a319331b360d4034278e82e3ecb2",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/synology-v1.1.0/synology-1.1.0.mcpb",
+            "version": "1.1.0",
+            "fileSha256": "65d92ecd8d4f5d60ff767b329fccf92495c1ff6e77fe413da5ed4c87e0c7fd10",
             "transport": {
               "type": "stdio"
             }
@@ -311,6 +353,18 @@
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Sécurité Synology DSM : journaux de connexion et de transfert de fichiers, liste d'auto-blocage",
           "changelog": [
+            {
+              "version": "1.1.0",
+              "date": "2026-12-19",
+              "en": [
+                "block_ip asks for 'confirm', the same addresses repeated, and refuses local addresses (home network, loopback, link-local) and networks wider than /16 (/48 in IPv6).",
+                "Write tools say what they do and what to check before and after; the server instructions give the rules to follow."
+              ],
+              "fr": [
+                "block_ip demande « confirm », les mêmes adresses répétées, et refuse les adresses locales (réseau de la maison, boucle locale, lien local) et les réseaux plus larges que /16 (/48 en IPv6).",
+                "Les outils de modification disent ce qu'ils font et quoi vérifier avant et après ; les instructions du serveur donnent les règles à suivre."
+              ]
+            },
             {
               "version": "1.0.1",
               "date": "2026-12-13",

@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "omada-network",
   "display_name": "TP-Link Omada Network",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Network settings of a TP-Link Omada site: LAN and VLANs, WAN, routing, NAT, DHCP, DNS, IPTV, mDNS, VRRP, OSPF; changes optional.",
   "long_description": "One tool per operation of the official Omada Open API for the network settings of a site (LAN networks and VLANs, WAN and internet, static and policy routing, NAT and port forwarding, DHCP reservations, LAN DNS, DDNS, IP-MAC binding, IPTV, IGMP and MLD, mDNS, LAN multicast, UPnP, OUI based VLANs, VRRP, OSPF), generated from the Open API description. Reads by default; with 'Allow changes' the operations that change the configuration are added. The Open API describes the latest controllers: an operation your controller version does not have answers 'not found'. Use it with the TP-Link Omada bundle, which covers devices, clients and monitoring. Python standard library only.",
   "author": {
@@ -54,7 +54,8 @@
         "OMADA_ID": "${user_config.omada_id}",
         "OMADA_SITE": "${user_config.site}",
         "OMADA_VERIFY_SSL": "${user_config.verify_ssl}",
-        "OMADA_ALLOW_WRITE": "${user_config.allow_write}"
+        "OMADA_ALLOW_WRITE": "${user_config.allow_write}",
+        "OMADA_MAINTENANCE_WINDOW": "${user_config.maintenance_window}"
       }
     }
   },
@@ -105,6 +106,13 @@
       "required": false,
       "default": false,
       "description": "Add the operations that change the network configuration (create, modify, delete networks, routes, NAT rules...). Changes apply at once to the live network."
+    },
+    "maintenance_window": {
+      "type": "string",
+      "title": "Maintenance window",
+      "required": false,
+      "default": "",
+      "description": "Hours when reboots and changes that can cut the Internet may start, e.g. 01:00-06:00 or 01:00-06:00 Europe/Paris. Empty: any time."
     }
   },
   "_meta": {

@@ -7,6 +7,12 @@ and kind (read or write). This module turns it into MCP tools and calls the
 controller. Writes exist only when OMADA_ALLOW_WRITE is "true", and the
 client refuses a method other than GET for any tool not marked as a read.
 
+Writes follow GUIDELINES.md: each gets the effect of its family (RISKS) in
+its description; those that can cut access, and every deletion, take a
+'confirm' argument (the id of the object, or the name of the tool for a
+setting); those that can cut the Internet are refused outside the
+maintenance window (OMADA_MAINTENANCE_WINDOW).
+
 Standard library only.
 """
 
@@ -25,6 +31,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
+import guards
 import mcp_stdio
 
 # Error codes of an expired or invalid access token: authenticate again.
@@ -36,6 +43,38 @@ PAGE_SIZE = 100
 
 class OmadaError(mcp_stdio.ToolError):
     """An error to report to the assistant as a failed tool call."""
+
+
+# Families of changes, first match wins: (name pattern, effect, cuts access,
+# cuts the Internet). The names are the operation names of tools.json.
+RISKS = [
+    (re.compile(r"wan|internet|load_balance|ippt|disable_nat"),
+     "can cut the Internet of the whole site, and remote access to this server with it", True, True),
+    (re.compile(r"lan_network|lan_profile|vlan|isolate|network_mapping|oui_based"),
+     "can cut the devices of the network or VLAN concerned", True, False),
+    (re.compile(r"port_forwarding|oto_nat|routing|ospf|vrrp|alg|upnp|ip_mac_binding"),
+     "can cut the traffic or the services that go through it", True, False),
+    (re.compile(r"dhcp|dns|ddns|mdns|igmp|mld|iptv|multicast"),
+     "can stop devices from getting an address, resolving names or receiving a stream", False, False),
+]
+DEFAULT_EFFECT = "applies at once to the live network"
+
+
+def risk(op: dict[str, Any]) -> tuple[str, bool, bool]:
+    """Effect of a write, whether it can cut access, whether it can cut the Internet."""
+    for pattern, effect, cuts, internet in RISKS:
+        if pattern.search(op["name"]):
+            return effect, cuts, internet
+    return DEFAULT_EFFECT, False, False
+
+
+def object_param(op: dict[str, Any]) -> str:
+    """The path parameter naming the object changed, if any."""
+    return next((p for p in reversed(op["pathParams"]) if p != "siteId"), "")
+
+
+def needs_confirm(op: dict[str, Any]) -> bool:
+    return not op["read"] and (op["destructive"] or risk(op)[1])
 
 
 def describe_http_error(answer: dict[str, Any]) -> str:
@@ -221,7 +260,25 @@ def mcp_tool(op: dict[str, Any]) -> dict[str, Any]:
     schema: dict[str, Any] = {"type": "object", "properties": props}
     if required:
         schema["required"] = required
-    tool = {"name": op["name"], "title": op["title"][:80], "description": op["description"], "inputSchema": schema}
+    description = op["description"]
+    if not op["read"]:
+        effect, _, internet = risk(op)
+        target = object_param(op)
+        rules = []
+        if needs_confirm(op):
+            props["confirm"] = {**guards.CONFIRM_ARG, "description": (
+                f"The {target} again" if target else f"The name of this tool ({op['name']})") +
+                ", once the user agreed to the change"}
+            required.append("confirm")
+            rules.append(f"'confirm' repeats the {target}" if target else f"'confirm' is \"{op['name']}\"")
+        if internet:
+            rules.append("refused outside the maintenance window, if one is set")
+        description = guards.describe(description, effect=effect + ".",
+                                      before="read the current value with the matching get or list tool, and tell the "
+                                             "user what changes.",
+                                      rules="; ".join(rules) + "." if rules else "",
+                                      after="read it again to check.")
+    tool = {"name": op["name"], "title": op["title"][:80], "description": description, "inputSchema": schema}
     if op["read"]:
         tool["annotations"] = {"title": tool["title"], **mcp_stdio.READ_ONLY}
     else:
@@ -231,9 +288,11 @@ def mcp_tool(op: dict[str, Any]) -> dict[str, Any]:
 
 
 class Tools:
-    def __init__(self, client: OmadaClient, operations: list[dict[str, Any]], default_site: str = "") -> None:
+    def __init__(self, client: OmadaClient, operations: list[dict[str, Any]], default_site: str = "",
+                 window: guards.Window | None = None) -> None:
         self.client = client
         self.default_site = default_site
+        self.window = window or guards.Window("")
         self.ops = {op["name"]: op for op in operations if op["read"] or client.allow_write}
 
     def list(self) -> list[dict[str, Any]]:
@@ -255,6 +314,15 @@ class Tools:
                 raise OmadaError(f"invalid {param}: {text!r}")
             return text
 
+        if not op["read"]:
+            if needs_confirm(op):
+                target = object_param(op)
+                if target:
+                    guards.confirm(args, args.get(target), what=target)
+                else:
+                    guards.confirm(args, op["name"], what="tool name")
+            if risk(op)[2]:
+                self.window.check(op["title"])
         path = PATH_PARAM.sub(lambda m: urllib.parse.quote(value(m.group(1)), safe=""), op["path"])
         query = {}
         for qname, spec in op["query"].items():
@@ -284,10 +352,11 @@ def main(info: dict[str, str], tools_file: Path, instructions_read: str, instruc
                              env.get("OMADA_ID", ""), env.get("OMADA_VERIFY_SSL", "").strip().lower() == "true",
                              float(env.get("OMADA_TIMEOUT") or 30),
                              allow_write=env.get("OMADA_ALLOW_WRITE", "").strip().lower() == "true")
-    except (OmadaError, ValueError) as exc:
+        window = guards.Window(env.get("OMADA_MAINTENANCE_WINDOW", ""))
+    except (mcp_stdio.ToolError, ValueError) as exc:
         mcp_stdio.log(info["name"], str(exc))
         return 2
-    tools = Tools(client, load_operations(tools_file), env.get("OMADA_SITE", "").strip())
+    tools = Tools(client, load_operations(tools_file), env.get("OMADA_SITE", "").strip(), window)
     mcp_stdio.log(info["name"], f"ready, controller {client.base}, {len(tools.ops)} tools "
                   f"({'read and write' if client.allow_write else 'read-only'})")
     server(tools, info, instructions_write if client.allow_write else instructions_read, info["name"]).serve()

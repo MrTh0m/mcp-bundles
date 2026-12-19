@@ -19,16 +19,22 @@ from pathlib import Path
 
 import omada_openapi as oa
 
-SERVER_INFO = {"name": "omada-network", "version": "1.0.2"}
+SERVER_INFO = {"name": "omada-network", "version": "1.1.0"}
 OPERATIONS = oa.load_operations(Path(__file__).with_name("tools.json"))
 TOOLS = [oa.mcp_tool(op) for op in OPERATIONS if op["read"]]
 WRITE_TOOLS = [oa.mcp_tool(op) for op in OPERATIONS if not op["read"]]
 INSTRUCTIONS = ("Read-only access to the network settings of a TP-Link Omada site: LAN networks and VLANs, WAN, "
                 "routing, NAT and port forwarding, DHCP reservations, DNS, IPTV, mDNS, VRRP, OSPF. Site ids and "
                 "names come from the site argument; object ids from the matching list tool.")
-INSTRUCTIONS_WRITE = INSTRUCTIONS.replace("Read-only access", "Access") + (
-    " Changes apply at once to the live network: read the current value with the matching get tool, change only "
-    "what is asked, and confirm with the user before a change that can cut access.")
+INSTRUCTIONS_WRITE = oa.guards.rules(
+    INSTRUCTIONS.replace("Read-only access", "Access") + " Changes apply at once to the live network.",
+    oa.guards.RULE_AGREEMENT.replace("the name of the target", "the id of the object (or the tool name for a "
+                                     "setting)"),
+    oa.guards.RULE_READ_FIRST + " A modify tool replaces the object: send back the value read, changed only "
+    "where asked.",
+    "WAN and Internet settings can cut remote access to this server: change them only when the user can reach "
+    "the site another way, one change at a time.",
+    oa.guards.RULE_WINDOW)
 
 
 def main() -> int:

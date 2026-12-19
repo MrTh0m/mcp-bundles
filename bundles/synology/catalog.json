@@ -1,6 +1,18 @@
 {
   "changelog": [
     {
+      "version": "1.1.0",
+      "date": "2026-12-19",
+      "en": [
+        "block_ip asks for 'confirm', the same addresses repeated, and refuses local addresses (home network, loopback, link-local) and networks wider than /16 (/48 in IPv6).",
+        "Write tools say what they do and what to check before and after; the server instructions give the rules to follow."
+      ],
+      "fr": [
+        "block_ip demande « confirm », les mêmes adresses répétées, et refuse les adresses locales (réseau de la maison, boucle locale, lien local) et les réseaux plus larges que /16 (/48 en IPv6).",
+        "Les outils de modification disent ce qu'ils font et quoi vérifier avant et après ; les instructions du serveur donnent les règles à suivre."
+      ]
+    },
+    {
       "version": "1.0.1",
       "date": "2026-12-13",
       "en": [

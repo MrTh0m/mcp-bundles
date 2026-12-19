@@ -425,7 +425,7 @@ def test_write_tools_are_off_by_default(box, store):
     tools = paired(box, store)
     listed = fb.Server(tools).handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})["result"]["tools"]
     assert {t["name"] for t in listed} == {t["name"] for t in fb.TOOLS}
-    error, text = call(tools, "reboot_freebox", {"confirm": True})
+    error, text = call(tools, "reboot_freebox", {"confirm": "Freebox"})
     assert error and "unknown tool" in text
     with pytest.raises(fb.FreeboxError, match="read-only"):
         tools.client.call("POST", "/system/reboot/")
@@ -439,14 +439,15 @@ def test_write_tools_when_allowed(box, store):
     assert set(listed) == {t["name"] for t in fb.TOOLS + fb.WRITE_TOOLS}
     assert listed["reboot_freebox"]["annotations"]["destructiveHint"] is True
     assert all(listed[t["name"]]["annotations"]["readOnlyHint"] is False for t in fb.WRITE_TOOLS)
-    assert "confirm with the user" in server.instructions
+    assert "get the user's agreement" in server.instructions
 
     def ok(name, args):
         error, value = call(tools, name, args)
         assert not error, value
         return value
 
-    ok("set_wifi_enabled", {"enabled": False})
+    assert call(tools, "set_wifi_enabled", {"enabled": False})[0]  # needs confirm
+    ok("set_wifi_enabled", {"enabled": False, "confirm": "wifi"})
     ok("set_wifi_network_enabled", {"network_id": "00:24:D4:AA:BB:CC", "enabled": True})
     guest = ok("create_guest_wifi_access", {"description": "Paul", "hours": 48})
     assert len(guest["accessCode"]) == 12 and guest["hours"] == 48 and guest["internetOnly"] is True
@@ -455,19 +456,21 @@ def test_write_tools_when_allowed(box, store):
     assert unlimited["accessCode"] == "bienvenue123" and unlimited["hours"] == 0
     ok("delete_guest_wifi_access", {"id": 1})
     ok("add_port_forward", {"lan_ip": "192.168.1.41", "lan_port": 443, "wan_port": 8443})
-    ok("set_port_forward_enabled", {"id": 3, "enabled": False})
-    ok("delete_port_forward", {"id": 3})
+    ok("set_port_forward_enabled", {"id": 3, "enabled": False, "confirm": "3"})
+    assert call(tools, "delete_port_forward", {"id": 3, "confirm": "4"})[0]
+    ok("delete_port_forward", {"id": 3, "confirm": 3})
     ok("add_dhcp_static_lease", {"mac": "00:11:22:33:44:55", "ip": "192.168.1.50"})
     ok("delete_dhcp_static_lease", {"id": "00:11:22:33:44:55"})
-    ok("block_devices", {"macs": ["00:11:22:33:44:55"], "description": "console"})
+    assert call(tools, "block_devices", {"macs": ["00:11:22:33:44:55"], "confirm": "00:11:22:33:44:66"})[0]
+    ok("block_devices", {"macs": ["00:11:22:33:44:55"], "description": "console", "confirm": "00-11-22-33-44-55"})
     ok("set_parental_filter_mode", {"id": 7, "mode": "schedule"})
     ok("set_parental_filter_mode", {"id": 7, "mode": "webonly"})
     ok("delete_parental_filter", {"id": 7})
     ok("mark_calls_read", {})
     ok("mark_calls_read", {"id": 12})
     ok("delete_call", {"id": 12})
-    assert call(tools, "reboot_freebox", {})[0]  # needs confirm=true
-    ok("reboot_freebox", {"confirm": True})
+    assert call(tools, "reboot_freebox", {"confirm": True})[0]  # needs confirm "Freebox"
+    ok("reboot_freebox", {"confirm": "freebox"})
     writes = [(m, p) for m, p, _ in box.writes]
     assert writes == [
         ("PUT", "/wifi/config/"), ("PUT", "/wifi/bss/00:24:D4:AA:BB:CC"),
@@ -502,7 +505,7 @@ def test_only_listed_writes_even_when_allowed(box, store):
                          ("PUT", "/wifi/bss/a/b"), ("POST", "/fw/redir/1"), ("DELETE", "/fw/redir/abc")]:
         with pytest.raises(fb.FreeboxError, match="not a write"):
             tools.client.call(method, path, {})
-    error, text = call(tools, "block_devices", {"macs": ["aa"]})
+    error, text = call(tools, "block_devices", {"macs": ["aa"], "confirm": "aa"})
     assert error and "'parental' right" in text
     assert call(tools, "set_parental_filter_mode", {"id": 1, "mode": "off"})[0]
 
@@ -511,3 +514,17 @@ def test_application_name_follows_the_mode(box, store):
     write_tools(box, store)
     assert fb.FreeboxClient(box.url, store, allow_write=True).app_name == "MCP Gateway"
     assert fb.FreeboxClient(box.url, store).app_name == "MCP Gateway (lecture seule)"
+
+
+def test_names_from_lists_and_window(box, store, monkeypatch):
+    tools = write_tools(box, store)
+    tools.window = fb.guards.Window("01:00-06:00")
+    # The network is known by its SSID too.
+    assert "Maison" in tools._names("/wifi/bss/", "bss0", "config.ssid")
+    error, text = call(tools, "set_wifi_network_enabled", {"network_id": "bss0", "enabled": False, "confirm": "Autre"})
+    assert error and "'confirm'" in text
+    assert not call(tools, "set_wifi_network_enabled", {"network_id": "bss0", "enabled": False, "confirm": "maison"})[0]
+    monkeypatch.setattr(fb.guards.Window, "now_minutes", lambda self: 15 * 60)
+    error, text = call(tools, "reboot_freebox", {"confirm": "Freebox"})
+    assert error and "maintenance window" in text
+    assert ("POST", "/system/reboot/") not in [(m, p) for m, p, _ in box.writes]

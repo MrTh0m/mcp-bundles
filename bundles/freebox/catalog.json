@@ -4,6 +4,22 @@
   ],
   "changelog": [
     {
+      "version": "1.2.0",
+      "date": "2026-12-19",
+      "en": [
+        "Write tools say what they cut, what to check before and after (EFFECT, BEFORE, RULES, AFTER), and the server instructions give the rules to follow.",
+        "The changes that cut access ask for 'confirm': turning the Wi-Fi or a Wi-Fi network off, disabling or deleting a port forwarding, blocking devices, a parental rule set to denied, a reboot.",
+        "reboot_freebox: 'confirm' is now the word \"Freebox\", no longer true.",
+        "New setting: maintenance window, outside which a reboot is refused."
+      ],
+      "fr": [
+        "Les outils de modification disent ce qu'ils coupent, quoi vérifier avant et après (EFFET, AVANT, RÈGLES, APRÈS), et les instructions du serveur donnent les règles à suivre.",
+        "Les modifications qui coupent un accès demandent « confirm » : couper le Wi-Fi ou un réseau Wi-Fi, désactiver ou supprimer une redirection de port, bloquer des appareils, une règle parentale en refus, un redémarrage.",
+        "reboot_freebox : « confirm » est maintenant le mot « Freebox », et non plus true.",
+        "Nouveau réglage : fenêtre de maintenance, hors de laquelle un redémarrage est refusé."
+      ]
+    },
+    {
       "version": "1.1.1",
       "date": "2026-12-13",
       "en": [

@@ -38,10 +38,11 @@ import urllib.parse
 import urllib.request
 from typing import Any, Callable
 
+import guards
 import mcp_stdio
 from mcp_stdio import read_only, schema
 
-SERVER_INFO = {"name": "synology", "version": "1.0.1"}
+SERVER_INFO = {"name": "synology", "version": "1.1.0"}
 SESSION = "MCPGateway"
 # Session gone (timeout, displaced, unknown SID): log in again once.
 SESSION_ERRORS = {106, 107, 119}
@@ -87,6 +88,24 @@ def check_ip(value: Any) -> str:
     except ValueError:
         raise DsmError(f"invalid IP address: {text!r}") from None
     return text
+
+
+# Addresses of the home network and of the NAS itself: blocking them can lock
+# the user, the gateway or the NAS's own services out.
+LOCAL_NETS = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10",
+                                                 "127.0.0.0/8", "169.254.0.0/16", "0.0.0.0/8", "fc00::/7",
+                                                 "fe80::/10", "::1/128", "::/128")]
+MIN_PREFIX = {4: 16, 6: 48}
+
+
+def check_block(text: str) -> None:
+    """Refuse to block local addresses or networks wider than /16 (/48 in IPv6)."""
+    net = ipaddress.ip_network(text, strict=False)
+    if any(net.version == local.version and net.overlaps(local) for local in LOCAL_NETS):
+        raise guards.Refused(f"{text} is a local address (home network, loopback or link-local): blocking it "
+                             "could lock out the user, the gateway or the NAS itself")
+    if net.prefixlen < MIN_PREFIX[net.version]:
+        raise guards.Refused(f"{text} is too wide: at most /{MIN_PREFIX[net.version]} at a time")
 
 
 class DsmClient:
@@ -205,13 +224,26 @@ IPS_ARG = {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItem
            "description": "IP addresses, or networks in CIDR form (e.g. 203.0.113.0/24)"}
 WRITE_TOOLS = [
     _write({"name": "block_ip", "title": "Block IP addresses",
-            "description": "Add IP addresses to the block list of DSM: they can no longer sign in to any service.",
+            "description": guards.describe(
+                "Add IP addresses to the block list of DSM.",
+                effect="they can no longer reach any service of the NAS (DSM, files, Drive, VPN...), at once.",
+                before=("check in connection_log that these addresses really failed or attacked; tell the user "
+                        "which addresses and why, and get their agreement."),
+                rules=("'confirm' lists the addresses again; local addresses (home network, loopback, link-local) "
+                       "and networks wider than /16 (/48 in IPv6) are refused."),
+                after="autoblock_list shows them; prefer a duration ('days') to a block forever."),
             "inputSchema": schema({"ips": IPS_ARG,
                                    "days": {"type": "integer", "minimum": 0, "maximum": 3650,
-                                            "description": "Days before the block expires; 0 or absent: never"}},
-                                  ["ips"])}, destructive=True),
+                                            "description": "Days before the block expires; 0 or absent: never"},
+                                   "confirm": {**guards.CONFIRM_ARG,
+                                               "description": "The same addresses, repeated once the user agreed"}},
+                                  ["ips", "confirm"])}, destructive=True),
     _write({"name": "unblock_ip", "title": "Unblock IP addresses",
-            "description": "Remove IP addresses from the block list of DSM, e.g. a device of the home blocked by mistake.",
+            "description": guards.describe(
+                "Remove IP addresses from the block list of DSM, e.g. a device of the home blocked by mistake.",
+                effect="they can reach the NAS again, at once.",
+                before="check in autoblock_list that they are there; for an unknown address, ask the user first.",
+                after="autoblock_list no longer shows them."),
             "inputSchema": schema({"ips": IPS_ARG}, ["ips"])}, destructive=False),
 ]
 
@@ -301,6 +333,9 @@ class Tools:
         ips = [check_ip(ip) for ip in args.get("ips") or []]
         if not ips:
             raise DsmError("give the IP addresses to block")
+        for ip in ips:
+            check_block(ip)
+        guards.confirm_all(args, ips, what="addresses")
         days = int(args.get("days") or 0)
         self.client.call("SYNO.Core.Security.AutoBlock.Rules", "create", 1,
                          {"type": "deny", "block_days": days, "overwrite": True, "ip": ips}, write=True)
@@ -314,15 +349,21 @@ class Tools:
         return {"ok": True, "unblocked": ips}
 
 
-INSTRUCTIONS = ("Security of a Synology NAS (DSM 7): connection log (sign-ins, failures, blocks), file transfer "
-                "log, auto block list and settings. {writes}")
+SCOPE = ("Security of a Synology NAS (DSM 7): connection log (sign-ins, failures, blocks), file transfer "
+         "log, auto block list and settings.")
+INSTRUCTIONS = SCOPE + " Read only."
+INSTRUCTIONS_WRITE = guards.rules(
+    SCOPE + " block_ip and unblock_ip change the NAS at once.",
+    guards.RULE_AGREEMENT,
+    "Block only addresses seen failing or attacking in connection_log, never because of one failed sign-in of a "
+    "known user; prefer a block with a duration.",
+    "Never block the home network, the gateway, or the address the user connects from: the server refuses "
+    "local addresses, but not a public address of the home.")
 
 
 def Server(tools: Tools) -> mcp_stdio.Server:  # noqa: N802
     writes = tools.client.allow_write
-    text = INSTRUCTIONS.format(writes="block_ip and unblock_ip change the NAS at once: confirm with the user first, "
-                               "and never block an address of the home network or of the gateway." if writes
-                               else "Read only.")
+    text = INSTRUCTIONS_WRITE if writes else INSTRUCTIONS
     return mcp_stdio.Server(TOOLS + (WRITE_TOOLS if writes else []), tools.call, SERVER_INFO, text, "synology")
 
 

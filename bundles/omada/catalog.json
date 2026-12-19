@@ -4,6 +4,16 @@
   ],
   "changelog": [
     {
+      "version": "3.2.1",
+      "date": "2026-12-19",
+      "en": [
+        "No change of behaviour: the safeguards (confirmation, maintenance window) move to a module shared by the bundles."
+      ],
+      "fr": [
+        "Pas de changement de comportement : les garde-fous (confirmation, fenêtre de maintenance) passent dans un module partagé par les bundles."
+      ]
+    },
+    {
       "version": "3.2.0",
       "date": "2026-12-19",
       "en": [

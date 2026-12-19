@@ -56,7 +56,10 @@ do now, an `effect` field repeating what the change cuts.
 
 What would be costly to get wrong is enforced by the server, not left to the
 text. The answer of a refusal starts with `refused:` and says why and what to
-do instead.
+do instead. `shared/guards.py` holds the common pieces: `Window`, `confirm`,
+`confirm_all`, `Refused`, `describe` (descriptions of changes), `rules`
+(instructions) and the rules every server repeats (`RULE_AGREEMENT`,
+`RULE_READ_FIRST`, `RULE_WINDOW`).
 
 - **Confirmation**: a change that cuts access takes a `confirm` argument that
   repeats the name (or identifier) of its target, given once the user agreed.
@@ -78,6 +81,15 @@ do instead.
 State kept in the server (plans, the change in progress) lives in memory: it is
 lost on restart, which is safe since a plan can be made again.
 
+### Generated bundles
+
+The generated Omada bundles (`shared/omada_openapi.py`) cannot name each
+change by hand, so the rules come from the family of the operation (`RISKS`,
+matched on its name): the effect goes into the description; deletions and
+the families that can cut access take `confirm` (the id of the object, or the
+name of the tool for a setting); the family that can cut the Internet is
+refused outside the maintenance window.
+
 ## 5. Answers
 
 - Compact JSON (`compact`): empty values left out, except lists whose
@@ -93,12 +105,21 @@ lost on restart, which is safe since a plan can be made again.
 - A bundle's version follows semver; every version has its entry in the
   bundle's `catalog.json` changelog, in English and in French.
 
+## Where the bundles stand
+
+| Bundle | Rules in instructions and descriptions | `confirm` | Maintenance window | Plan then apply |
+|---|---|---|---|---|
+| omada | yes | reboot, firmware, upgrade plan | reboot, firmware | firmware |
+| omada-network | yes, by family | deletions and changes that can cut access | WAN and Internet changes | no |
+| freebox | yes | Wi-Fi off, port forwarding off or deleted, blocking, parental denied, reboot | reboot | no |
+| synology | yes | block_ip (and local or too wide addresses refused) | no reboot or upgrade tool | no |
+
 ## Checklist for a new server
 
 - [ ] Reads and changes split, changes behind `allow_write`, HTTP client refusing changes when off
 - [ ] No generic API tool
-- [ ] Two instruction texts, with the rules of the domain
-- [ ] Descriptions of changes: EFFECT, BEFORE, RULES, AFTER
+- [ ] Two instruction texts, with the rules of the domain (`guards.rules`)
+- [ ] Descriptions of changes: EFFECT, BEFORE, RULES, AFTER (`guards.describe`)
 - [ ] `confirm` on every change that cuts access
 - [ ] Plan then apply, ordered, one step at a time, for operations in several steps
 - [ ] Maintenance window setting if the server can reboot or upgrade something
