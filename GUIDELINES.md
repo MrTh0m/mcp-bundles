@@ -83,6 +83,11 @@ lost on restart, which is safe since a plan can be made again.
 
 ### Generated bundles
 
+The generated OVHcloud bundles (`shared/ovh_api.py`) get the risk of each
+change from `scripts/gen_ovh.py` (`RISKS` of the family, matched on the path):
+its effect, whether it takes `confirm` (the last path parameter: the object,
+else the service) and whether it is refused outside the maintenance window.
+
 The generated Omada bundles (`shared/omada_openapi.py`) cannot name each
 change by hand, so the rules come from the family of the operation (`RISKS`,
 matched on its name): the effect goes into the description; deletions and
@@ -113,6 +118,9 @@ refused outside the maintenance window.
 | omada-network | yes, by family | deletions and changes that can cut access | WAN and Internet changes | no |
 | freebox | yes | Wi-Fi off, port forwarding off or deleted, blocking, parental denied, reboot | reboot | no |
 | synology | yes | block_ip (and local or too wide addresses refused) | no reboot or upgrade tool | no |
+| ovh-domains | yes, by family | deletions, record and redirection changes, name servers, DNSSEC, DS and glue records, zone reset, import, restore | name servers, DNSSEC, DS and glue records, zone reset, import, restore | no |
+| ovh-web-hosting | yes, by family | deletions, restores, runtime and PHP, attached domains, SSL, users and passwords | restores, runtime and PHP, environment | no |
+| ovh-email | yes, by family | deletions, passwords, delegations, redirections, filters, replies, MX filter | MX filter, mailbox migration | no |
 
 ## Checklist for a new server
 

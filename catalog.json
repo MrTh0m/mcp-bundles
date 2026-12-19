@@ -365,6 +365,150 @@
     {
       "server": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/ovh-domains",
+        "title": "OVHcloud Domains & DNS",
+        "description": "OVHcloud domains and DNS zones: records, redirections, name servers, DNSSEC; changes optional",
+        "version": "1.0.0",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "bundles/ovh-domains"
+        },
+        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/ovh-domains",
+        "packages": [
+          {
+            "registryType": "mcpb",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/ovh-domains-v1.0.0/ovh-domains-1.0.0.mcpb",
+            "version": "1.0.0",
+            "fileSha256": "883122474f7c76301e0420e7103a98d350ae5425cc8b55a654da98ae41b374bb",
+            "transport": {
+              "type": "stdio"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Domaines et zones DNS OVHcloud : enregistrements, redirections, serveurs DNS, DNSSEC ; modifications en option",
+          "changelog": [
+            {
+              "version": "1.0.0",
+              "date": "2026-12-19",
+              "en": [
+                "First version: 80 tools generated from the OVHcloud API: domains (name servers, DNSSEC, DS and glue records, options, tasks) and DNS zones (records, redirections, DynHost, SOA, history, export, import); changes behind \"Allow changes\".",
+                "Sign-in with application keys or a service account (OAuth2), on the ovh-eu, ovh-ca or ovh-us endpoints.",
+                "Each change says what it can cut and what to check before and after; deletions and changes that can cut access ask for 'confirm', the riskiest ones only start in the maintenance window."
+              ],
+              "fr": [
+                "Première version : 80 outils générés depuis l'API OVHcloud : domaines (serveurs DNS, DNSSEC, enregistrements DS et glue, options, tâches) et zones DNS (enregistrements, redirections, DynHost, SOA, historique, export, import) ; modifications derrière « Autoriser les modifications ».",
+                "Connexion par clés d'application ou par compte de service (OAuth2), sur les points d'accès ovh-eu, ovh-ca ou ovh-us.",
+                "Chaque modification dit ce qu'elle peut couper et quoi vérifier avant et après ; les suppressions et les modifications qui peuvent couper un accès demandent « confirm », les plus risquées ne démarrent que dans la fenêtre de maintenance."
+              ]
+            }
+          ],
+          "tools": 80
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/ovh-email",
+        "title": "OVHcloud Email (MX Plan)",
+        "description": "OVHcloud e-mail (MX Plan): mailboxes, redirections, replies, filters, lists; changes optional",
+        "version": "1.0.0",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "bundles/ovh-email"
+        },
+        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/ovh-email",
+        "packages": [
+          {
+            "registryType": "mcpb",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/ovh-email-v1.0.0/ovh-email-1.0.0.mcpb",
+            "version": "1.0.0",
+            "fileSha256": "56020198e64342ac9f438a852e317fc2414226f59989cee510f6633779d2acfb",
+            "transport": {
+              "type": "stdio"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "E-mails OVHcloud (MX Plan) : comptes, redirections, répondeurs, filtres, listes ; modifications en option",
+          "changelog": [
+            {
+              "version": "1.0.0",
+              "date": "2026-12-19",
+              "en": [
+                "First version: 97 tools generated from the OVHcloud API: mailboxes, delegations, redirections, automatic replies, filters, mailing lists, MX filter, recommended DNS records, tasks; changes behind \"Allow changes\".",
+                "Sign-in with application keys or a service account (OAuth2), on the ovh-eu, ovh-ca or ovh-us endpoints.",
+                "Each change says what it can cut and what to check before and after; deletions and changes that can cut access ask for 'confirm', the riskiest ones only start in the maintenance window."
+              ],
+              "fr": [
+                "Première version : 97 outils générés depuis l'API OVHcloud : comptes, délégations, redirections, répondeurs, filtres, listes de diffusion, filtre MX, enregistrements DNS recommandés, tâches ; modifications derrière « Autoriser les modifications ».",
+                "Connexion par clés d'application ou par compte de service (OAuth2), sur les points d'accès ovh-eu, ovh-ca ou ovh-us.",
+                "Chaque modification dit ce qu'elle peut couper et quoi vérifier avant et après ; les suppressions et les modifications qui peuvent couper un accès demandent « confirm », les plus risquées ne démarrent que dans la fenêtre de maintenance."
+              ]
+            }
+          ],
+          "tools": 97
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "io.github.mrth0m/ovh-web-hosting",
+        "title": "OVHcloud Web Hosting",
+        "description": "OVHcloud web hosting: domains, SSL, PHP, databases, FTP/SSH users, cron, logs; changes optional",
+        "version": "1.0.0",
+        "repository": {
+          "url": "https://github.com/MrTh0m/mcp-bundles",
+          "source": "github",
+          "subfolder": "bundles/ovh-web-hosting"
+        },
+        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/ovh-web-hosting",
+        "packages": [
+          {
+            "registryType": "mcpb",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/ovh-web-hosting-v1.0.0/ovh-web-hosting-1.0.0.mcpb",
+            "version": "1.0.0",
+            "fileSha256": "7bcd23ba3e4b6e142053e8e17b5b07112b4bd1cde4a49fe40fe1ea3367dd1c7a",
+            "transport": {
+              "type": "stdio"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Hébergement web OVHcloud : domaines, SSL, PHP, bases, utilisateurs FTP/SSH, cron, logs ; modifications en option",
+          "changelog": [
+            {
+              "version": "1.0.0",
+              "date": "2026-12-19",
+              "en": [
+                "First version: 140 tools generated from the OVHcloud API: attached domains, SSL, runtime and PHP, environment variables, databases and dumps, FTP/SSH users, cron, modules, CDN, logs access, statistics, tasks; changes behind \"Allow changes\".",
+                "Sign-in with application keys or a service account (OAuth2), on the ovh-eu, ovh-ca or ovh-us endpoints.",
+                "Each change says what it can cut and what to check before and after; deletions and changes that can cut access ask for 'confirm', the riskiest ones only start in the maintenance window."
+              ],
+              "fr": [
+                "Première version : 140 outils générés depuis l'API OVHcloud : domaines attachés, SSL, runtime et PHP, variables d'environnement, bases et sauvegardes, utilisateurs FTP/SSH, cron, modules, CDN, accès aux logs, statistiques, tâches ; modifications derrière « Autoriser les modifications ».",
+                "Connexion par clés d'application ou par compte de service (OAuth2), sur les points d'accès ovh-eu, ovh-ca ou ovh-us.",
+                "Chaque modification dit ce qu'elle peut couper et quoi vérifier avant et après ; les suppressions et les modifications qui peuvent couper un accès demandent « confirm », les plus risquées ne démarrent que dans la fenêtre de maintenance."
+              ]
+            }
+          ],
+          "tools": 140
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
         "name": "io.github.mrth0m/synology",
         "title": "Synology",
         "description": "Synology DSM security: connection and file transfer logs, auto block list",
@@ -1028,6 +1172,6 @@
     }
   ],
   "metadata": {
-    "count": 13
+    "count": 16
   }
 }
