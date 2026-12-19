@@ -89,7 +89,7 @@
         "name": "io.github.mrth0m/omada",
         "title": "TP-Link Omada",
         "description": "TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events; changes optional",
-        "version": "3.2.1",
+        "version": "3.3.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -99,9 +99,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.2.1/omada-3.2.1.mcpb",
-            "version": "3.2.1",
-            "fileSha256": "3c721192dbebdd73cd5617d624c96b08f18448ce30696eaeb2198e4d95f97c83",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.3.0/omada-3.3.0.mcpb",
+            "version": "3.3.0",
+            "fileSha256": "23215883e7cda4cb81d7a5a0ec13763a61007774432f7618d8af2aa6120e0198",
             "transport": {
               "type": "stdio"
             }
@@ -115,6 +115,22 @@
             "omada"
           ],
           "changelog": [
+            {
+              "version": "3.3.0",
+              "date": "2026-12-19",
+              "en": [
+                "Manual firmware upgrade, for a firmware the controller does not offer: download_firmware (from the TP-Link sites only), plan_manual_upgrade (read only), apply_manual_upgrade (changes).",
+                "plan_manual_upgrade refuses a file for another model or hardware version, a version that differs from the file name, a downgrade, a device below the minimum version of the firmware (install the intermediate version first) and a controller older than the version the firmware is adapted to.",
+                "apply_manual_upgrade asks for 'confirm', the device name, a controller backup younger than 24 hours, one upgrade at a time and the maintenance window; firmware_status follows it until the device is back with the new version.",
+                "Controller backup: backup_controller (changes) and list_controller_backups (read only)."
+              ],
+              "fr": [
+                "Mise à jour manuelle de firmware, pour un firmware que le contrôleur ne propose pas : download_firmware (depuis les sites de TP-Link uniquement), plan_manual_upgrade (lecture), apply_manual_upgrade (modification).",
+                "plan_manual_upgrade refuse un fichier d'un autre modèle ou d'une autre version matérielle, une version différente de celle du nom du fichier, un retour en arrière, un équipement sous la version minimale du firmware (installer d'abord la version intermédiaire) et un contrôleur plus ancien que la version à laquelle le firmware est adapté.",
+                "apply_manual_upgrade demande « confirm », le nom de l'équipement, une sauvegarde du contrôleur de moins de 24 heures, une seule mise à jour à la fois et la fenêtre de maintenance ; firmware_status la suit jusqu'au retour de l'équipement avec la nouvelle version.",
+                "Sauvegarde du contrôleur : backup_controller (modification) et list_controller_backups (lecture)."
+              ]
+            },
             {
               "version": "3.2.1",
               "date": "2026-12-19",
@@ -240,7 +256,7 @@
               ]
             }
           ],
-          "tools": 31
+          "tools": 36
         }
       }
     },

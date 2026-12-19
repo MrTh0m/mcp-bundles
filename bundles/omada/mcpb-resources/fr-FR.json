@@ -28,7 +28,7 @@
     },
     "allow_write": {
       "title": "Autoriser les modifications",
-      "description": "Bloquer ou reconnecter des clients, redémarrer ou mettre à jour des équipements, ports de switch et PoE, SSID, LED. Les modifications s'appliquent tout de suite au réseau."
+      "description": "Bloquer ou reconnecter des clients, redémarrer ou mettre à jour des équipements (aussi manuellement avec un firmware téléchargé sur les sites de TP-Link), sauvegarder le contrôleur, ports de switch et PoE, SSID, LED. Les modifications s'appliquent tout de suite au réseau."
     },
     "maintenance_window": {
       "title": "Fenêtre de maintenance",
