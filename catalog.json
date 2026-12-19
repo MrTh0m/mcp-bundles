@@ -89,7 +89,7 @@
         "name": "io.github.mrth0m/omada",
         "title": "TP-Link Omada",
         "description": "TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events; changes optional",
-        "version": "3.3.0",
+        "version": "3.3.1",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -99,9 +99,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.3.0/omada-3.3.0.mcpb",
-            "version": "3.3.0",
-            "fileSha256": "23215883e7cda4cb81d7a5a0ec13763a61007774432f7618d8af2aa6120e0198",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.3.1/omada-3.3.1.mcpb",
+            "version": "3.3.1",
+            "fileSha256": "2cda89b87cd5999b553afc521f04dc3beef9b73c1a6a6bda2d897b486c80c359",
             "transport": {
               "type": "stdio"
             }
@@ -115,6 +115,16 @@
             "omada"
           ],
           "changelog": [
+            {
+              "version": "3.3.1",
+              "date": "2026-12-19",
+              "en": [
+                "Manual upgrade: done as soon as the device is back online with the expected version, even when the controller has dropped the finished task; a finished upgrade no longer blocks the next one. A task gone with the device still on its old version ends as failed after 15 minutes."
+              ],
+              "fr": [
+                "Mise à jour manuelle : terminée dès que l'équipement est revenu en ligne avec la version attendue, même si le contrôleur a effacé la tâche terminée ; une mise à jour terminée ne bloque plus la suivante. Une tâche disparue avec l'équipement resté sur son ancienne version finit en échec après 15 minutes."
+              ]
+            },
             {
               "version": "3.3.0",
               "date": "2026-12-19",
