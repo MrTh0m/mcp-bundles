@@ -139,3 +139,27 @@ def test_every_bundle_has_a_changelog(built):
         log = meta["changelog"]
         assert log[0]["version"] == server["version"], server["name"]
         assert all(entry["en"] and entry["fr"] for entry in log)
+
+
+def test_registry_entries():
+    """What goes to the official MCP Registry: the bundles only, under
+    fr.nidobyte, valid server.json, publisher metadata within its limit;
+    the catalog keeps the old names so installed servers find them."""
+    import jsonschema
+    import registry
+
+    schema = json.loads((ROOT / "schemas" / "server.schema.json").read_text())
+    entries = registry.registry_entries()
+    catalog = json.loads((ROOT / "catalog.json").read_text())
+    bundles = [i for i in catalog["servers"]
+               if (i["server"].get("packages") or [{}])[0].get("registryType") == "mcpb"]
+    assert len(entries) == len(bundles) and entries
+    for server in entries:
+        assert server["name"].startswith("fr.nidobyte/")
+        jsonschema.validate(server, schema)
+        assert set(server.get("_meta", {})) <= {registry.PUBLISHER_KEY}
+        assert len(json.dumps(server.get("_meta", {}))) < registry.MAX_PUBLISHER
+    for item in bundles:
+        short = item["server"]["name"].split("/", 1)[1]
+        assert item["_meta"]["io.github.mrth0m.mcp-bundles"]["formerNames"] == [f"io.github.mrth0m/{short}"]
+    assert all(not i["server"]["name"].startswith("fr.nidobyte/") for i in catalog["servers"] if i not in bundles)

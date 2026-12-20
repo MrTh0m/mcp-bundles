@@ -51,8 +51,28 @@ release of a bundle and open it.
 [MCP Registry API](https://modelcontextprotocol.io/registry/about)
 (`GET /v0.1/servers`): one standard `server.json` per bundle, with an `mcpb`
 package that points to its GitHub release asset and carries its `fileSha256`.
-Any tool that reads the MCP Registry format can read it; the same entries can
-be published to the official registry.
+Any tool that reads the MCP Registry format can read it.
+
+## In the official MCP Registry
+
+The bundles are also published in the official
+[MCP Registry](https://registry.modelcontextprotocol.io) under the namespace
+`fr.nidobyte` (`fr.nidobyte/omada`, `fr.nidobyte/freebox`...), proved by the
+public key at `https://nidobyte.fr/.well-known/mcp-registry-auth`. The
+servers of `servers/` are not: they belong to their authors.
+
+Their earlier names (`io.github.mrth0m/<name>`) stay in the `formerNames` of
+their catalog entry, so the servers installed under them still find their
+updates in MCP Gateway (0.15.0 or later).
+
+Each new bundle version reaches the registry after its GitHub release: the
+**Publish new bundle versions to the MCP Registry** job of the CI runs
+`scripts/registry.py`, which writes the `server.json` of the versions the
+registry does not have yet, then `mcp-publisher` publishes them with the
+private key of the `mcp-registry` environment (usable from `main` only).
+The registry keeps only its `publisher-provided` metadata, so the changelog
+and the field labels stay in this catalog. A version published there never
+changes.
 
 URL of the catalog:
 `https://raw.githubusercontent.com/MrTh0m/mcp-bundles/HEAD/catalog.json`
@@ -134,8 +154,9 @@ shared/tls.py                HTTPS: certificate checked by default, or pinned by
    archive.
 4. Commit and push to `main`. The CI checks again, validates the manifests
    with the official `mcpb` tool and publishes a release `<name>-v<version>`
-   for every new version. A published version never changes: if its sources
-   change without a new version, the CI fails.
+   for every new version, then publishes that version in the MCP Registry.
+   A published version never changes: if its sources change without a new
+   version, the CI fails.
 
 ## License
 
