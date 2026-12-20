@@ -28,6 +28,7 @@
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Freebox OS : connexion, appareils, Wi-Fi, accès invités, redirections, appels ; écriture en option",
+          "registry": false,
           "replaces": [
             "freebox"
           ],

@@ -61,7 +61,7 @@ The bundles are also published in the official
 public key at `https://nidobyte.fr/.well-known/mcp-registry-auth`. The
 servers of `servers/` are not: they belong to their authors. A bundle with
 `"registry": false` in its `catalog.json` is kept out of the registry (the
-OVH bundles, for now).
+OVH and Freebox bundles, for now).
 
 Their earlier names (`io.github.mrth0m/<name>`) stay in the `formerNames` of
 their catalog entry, so the servers installed under them still find their
