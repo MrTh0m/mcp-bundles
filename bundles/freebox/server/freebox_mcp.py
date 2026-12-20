@@ -18,7 +18,8 @@ Standard library only, like the rest of the add-on.
 
 Environment:
   FREEBOX_URL          Address of the Freebox (default http://mafreebox.freebox.fr)
-  FREEBOX_VERIFY_SSL   "true" to check the certificate with https
+  FREEBOX_VERIFY_SSL   "false" to accept any certificate with https (default: checked)
+  FREEBOX_CERT_FINGERPRINT  SHA-256 fingerprint of the certificate to trust (pinning)
   FREEBOX_TOKEN_FILE   Where the application token is kept
                        (default ~/freebox_token.json)
   FREEBOX_DEVICE_NAME  Name shown on the Freebox for this application
@@ -37,7 +38,6 @@ import json
 import os
 import re
 import secrets
-import ssl
 import threading
 import time
 import urllib.error
@@ -47,9 +47,10 @@ from typing import Any, Callable
 
 import guards
 import mcp_stdio
+import tls
 from mcp_stdio import read_only, schema
 
-SERVER_INFO = {"name": "freebox", "version": "1.2.0"}
+SERVER_INFO = {"name": "freebox", "version": "1.3.0"}
 APP_ID = "fr.mcpgateway.readonly"
 APP_NAME = "MCP Gateway (lecture seule)"
 APP_NAME_WRITE = "MCP Gateway"  # when writes are allowed, at pairing time
@@ -133,8 +134,8 @@ class TokenStore:
 
 class FreeboxClient:
     def __init__(self, url: str, store: TokenStore, device_name: str = "MCP Gateway",
-                 verify_ssl: bool = False, timeout: float = 20.0,
-                 opener: Callable[..., Any] | None = None, allow_write: bool = False) -> None:
+                 verify_ssl: bool = True, timeout: float = 20.0,
+                 opener: Callable[..., Any] | None = None, allow_write: bool = False, cert_fingerprint: str = "") -> None:
         self.allow_write = allow_write
         self.app_name = APP_NAME_WRITE if allow_write else APP_NAME
         if not re.match(r"^https?://", url):
@@ -143,11 +144,7 @@ class FreeboxClient:
         self.store = store
         self.device_name = device_name
         self.timeout = timeout
-        self.context = ssl.create_default_context()
-        if not verify_ssl:
-            self.context.check_hostname = False
-            self.context.verify_mode = ssl.CERT_NONE
-        self._open = opener or urllib.request.urlopen
+        self.context, self._open = tls.client(self.base, verify_ssl, cert_fingerprint, opener)
         self._lock = threading.Lock()
         self._discovery: dict[str, Any] = {}
         self._session = ""
@@ -171,6 +168,9 @@ class FreeboxClient:
             if not raw:
                 raise FreeboxError(f"the Freebox answered HTTP {exc.code}") from None
         except (urllib.error.URLError, OSError) as exc:
+            certificate = tls.explain(exc, self.base, "Certificate fingerprint")
+            if certificate:
+                raise FreeboxError(certificate) from None
             reason = getattr(exc, "reason", exc)
             raise FreeboxError(f"cannot reach the Freebox at {self.base}: {reason}") from None
         try:
@@ -805,9 +805,10 @@ def main() -> int:
             (env.get("FREEBOX_URL") or "http://mafreebox.freebox.fr").strip(),
             TokenStore((env.get("FREEBOX_TOKEN_FILE") or os.path.expanduser("~/freebox_token.json")).strip()),
             (env.get("FREEBOX_DEVICE_NAME") or "MCP Gateway").strip(),
-            env.get("FREEBOX_VERIFY_SSL", "").strip().lower() == "true",
+            tls.parse_flag(env.get("FREEBOX_VERIFY_SSL"), True),
             float(env.get("FREEBOX_TIMEOUT") or 20),
             allow_write=env.get("FREEBOX_ALLOW_WRITE", "").strip().lower() == "true",
+            cert_fingerprint=env.get("FREEBOX_CERT_FINGERPRINT", ""),
         )
     except (FreeboxError, ValueError) as exc:
         log(str(exc))

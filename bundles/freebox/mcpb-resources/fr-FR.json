@@ -7,8 +7,12 @@
       "description": "Gardez la valeur par défaut sur une ligne Free, en général aussi en mode bridge, ou donnez l'adresse d'accès distant."
     },
     "verify_ssl": {
-      "title": "Vérifier le certificat (https uniquement)",
-      "description": "Seulement avec une adresse https et un certificat reconnu."
+      "title": "Vérifier le certificat",
+      "description": "Vérifie que le certificat de la Freebox est signé par une autorité reconnue et correspond à son adresse. Laissez coché ; pour un certificat auto-signé, donnez plutôt son empreinte ci-dessous."
+    },
+    "cert_fingerprint": {
+      "title": "Empreinte du certificat",
+      "description": "Empreinte SHA-256 du certificat de la Freebox (https), pour faire confiance à un certificat auto-signé ou émis pour un autre nom : seul ce certificat est accepté. Comparez-la avec celle qu'affiche l'appareil ; quand la vérification échoue, l'erreur donne l'empreinte présentée."
     },
     "allow_write": {
       "title": "Autoriser l'écriture",

@@ -1,6 +1,16 @@
 {
   "changelog": [
     {
+      "version": "1.2.0",
+      "date": "2026-12-20",
+      "en": [
+        "The certificate of the controller is now checked by default (https). A new 'Certificate fingerprint' setting trusts a self-signed certificate, or one issued for another name, by its SHA-256 fingerprint; when the check fails, the error gives the fingerprint the device presented. Servers already installed keep their setting."
+      ],
+      "fr": [
+        "Le certificat du contrôleur est maintenant vérifié par défaut (https). Un nouveau réglage « Empreinte du certificat » fait confiance à un certificat auto-signé, ou émis pour un autre nom, par son empreinte SHA-256 ; quand la vérification échoue, l'erreur donne l'empreinte présentée. Les serveurs déjà installés gardent leur réglage."
+      ]
+    },
+    {
       "version": "1.1.0",
       "date": "2026-12-19",
       "en": [

@@ -24,7 +24,11 @@
     },
     "verify_ssl": {
       "title": "Vérifier le certificat du contrôleur",
-      "description": "Laissez décoché si le contrôleur utilise un certificat auto-signé."
+      "description": "Vérifie que le certificat du contrôleur est signé par une autorité reconnue et correspond à son adresse. Laissez coché ; pour un certificat auto-signé, donnez plutôt son empreinte ci-dessous."
+    },
+    "cert_fingerprint": {
+      "title": "Empreinte du certificat",
+      "description": "Empreinte SHA-256 du certificat du contrôleur (https), pour faire confiance à un certificat auto-signé ou émis pour un autre nom : seul ce certificat est accepté. Comparez-la avec celle qu'affiche l'appareil ; quand la vérification échoue, l'erreur donne l'empreinte présentée."
     },
     "allow_write": {
       "title": "Autoriser les modifications",

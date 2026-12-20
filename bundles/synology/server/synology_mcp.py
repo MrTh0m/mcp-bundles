@@ -18,7 +18,8 @@ Environment:
   SYNOLOGY_URL          Address of DSM, e.g. https://192.168.1.10:5001 (required)
   SYNOLOGY_USERNAME     DSM account (required)
   SYNOLOGY_PASSWORD     Its password (required)
-  SYNOLOGY_VERIFY_SSL   "true" to check the certificate of DSM
+  SYNOLOGY_VERIFY_SSL   "false" to accept any certificate of DSM (default: checked)
+  SYNOLOGY_CERT_FINGERPRINT  SHA-256 fingerprint of the certificate to trust (pinning)
   SYNOLOGY_ALLOW_WRITE  "true" to offer block_ip and unblock_ip
   SYNOLOGY_TIMEOUT      HTTP timeout in seconds (default 30)
 """
@@ -29,7 +30,6 @@ import ipaddress
 import json
 import os
 import re
-import ssl
 import sys
 import threading
 import time
@@ -40,9 +40,10 @@ from typing import Any, Callable
 
 import guards
 import mcp_stdio
+import tls
 from mcp_stdio import read_only, schema
 
-SERVER_INFO = {"name": "synology", "version": "1.1.0"}
+SERVER_INFO = {"name": "synology", "version": "1.2.0"}
 SESSION = "MCPGateway"
 # Session gone (timeout, displaced, unknown SID): log in again once.
 SESSION_ERRORS = {106, 107, 119}
@@ -111,19 +112,15 @@ def check_block(text: str) -> None:
 class DsmClient:
     """DSM Web API client: one session, renewed when DSM drops it."""
 
-    def __init__(self, url: str, username: str, password: str, verify_ssl: bool = False, timeout: float = 30.0,
-                 opener: Callable[..., Any] | None = None, allow_write: bool = False) -> None:
+    def __init__(self, url: str, username: str, password: str, verify_ssl: bool = True, timeout: float = 30.0,
+                 opener: Callable[..., Any] | None = None, allow_write: bool = False, cert_fingerprint: str = "") -> None:
         if not re.match(r"^https?://", url):
             raise DsmError("SYNOLOGY_URL must start with http:// or https://")
         self.base = url.rstrip("/")
         self.username, self.password = username, password
         self.timeout = timeout
         self.allow_write = allow_write
-        self.context = ssl.create_default_context()
-        if not verify_ssl:
-            self.context.check_hostname = False
-            self.context.verify_mode = ssl.CERT_NONE
-        self._open = opener or urllib.request.urlopen
+        self.context, self._open = tls.client(self.base, verify_ssl, cert_fingerprint, opener)
         self._sid = ""
         self._token = ""
         self._lock = threading.Lock()
@@ -140,6 +137,9 @@ class DsmClient:
         except urllib.error.HTTPError as exc:
             raise DsmError(f"DSM answered HTTP {exc.code}") from None
         except (urllib.error.URLError, OSError) as exc:
+            certificate = tls.explain(exc, self.base, "Certificate fingerprint")
+            if certificate:
+                raise DsmError(certificate) from None
             raise DsmError(f"cannot reach DSM at {self.base}: {getattr(exc, 'reason', exc)}") from None
         try:
             answer = json.loads(raw or b"{}")
@@ -375,9 +375,10 @@ def main() -> int:
         return 2
     try:
         client = DsmClient(env["SYNOLOGY_URL"].strip(), env["SYNOLOGY_USERNAME"].strip(), env["SYNOLOGY_PASSWORD"],
-                           env.get("SYNOLOGY_VERIFY_SSL", "").strip().lower() == "true",
+                           tls.parse_flag(env.get("SYNOLOGY_VERIFY_SSL"), True),
                            float(env.get("SYNOLOGY_TIMEOUT") or 30),
-                           allow_write=env.get("SYNOLOGY_ALLOW_WRITE", "").strip().lower() == "true")
+                           allow_write=env.get("SYNOLOGY_ALLOW_WRITE", "").strip().lower() == "true",
+                           cert_fingerprint=env.get("SYNOLOGY_CERT_FINGERPRINT", ""))
     except (DsmError, ValueError) as exc:
         log(str(exc))
         return 2

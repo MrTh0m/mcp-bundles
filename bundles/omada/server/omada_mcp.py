@@ -23,7 +23,8 @@ Environment:
   OMADA_ID             Omada ID (omadacId); read from the controller if empty
   OMADA_SITE           Default site (name or id); optional when the
                        controller has a single site
-  OMADA_VERIFY_SSL     "true" to check the controller certificate
+  OMADA_VERIFY_SSL     "false" to accept any controller certificate (default: checked)
+  OMADA_CERT_FINGERPRINT  SHA-256 fingerprint of the certificate to trust (pinning)
   OMADA_ALLOW_WRITE    "true" to add the tools that change the network
   OMADA_MAINTENANCE_WINDOW  hours when firmware upgrades and reboots may start,
                        e.g. "01:00-06:00" or "01:00-06:00 Europe/Paris" (empty: any time)
@@ -37,7 +38,6 @@ import io
 import json
 import os
 import re
-import ssl
 import sys
 import tempfile
 import threading
@@ -50,9 +50,10 @@ from typing import Any, Callable
 
 import guards
 import mcp_stdio
+import tls
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "3.3.2"}
+SERVER_INFO = {"name": "omada", "version": "3.4.0"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
 # Logs: how many lines a call may read at most (pages of PAGE_SIZE).
@@ -104,8 +105,8 @@ class OmadaClient:
     GET only when allow_write is set."""
 
     def __init__(self, url: str, client_id: str, client_secret: str, omada_id: str = "",
-                 verify_ssl: bool = False, timeout: float = 30.0,
-                 opener: Callable[..., Any] | None = None, allow_write: bool = False) -> None:
+                 verify_ssl: bool = True, timeout: float = 30.0,
+                 opener: Callable[..., Any] | None = None, allow_write: bool = False, cert_fingerprint: str = "") -> None:
         self.allow_write = allow_write
         if not re.match(r"^https?://", url):
             raise OmadaError("OMADA_URL must start with http:// or https://")
@@ -114,11 +115,7 @@ class OmadaClient:
         self.client_secret = client_secret
         self.omada_id = omada_id.strip()
         self.timeout = timeout
-        self.context = ssl.create_default_context()
-        if not verify_ssl:
-            self.context.check_hostname = False
-            self.context.verify_mode = ssl.CERT_NONE
-        self._open = opener or urllib.request.urlopen
+        self.context, self._open = tls.client(self.base, verify_ssl, cert_fingerprint, opener)
         self._token = ""
         self._token_expires = 0.0
         self._lock = threading.Lock()
@@ -148,6 +145,9 @@ class OmadaClient:
             if not raw:
                 raise OmadaError(f"controller answered HTTP {exc.code} for {path}") from None
         except (urllib.error.URLError, OSError) as exc:
+            certificate = tls.explain(exc, self.base, "Certificate fingerprint")
+            if certificate:
+                raise OmadaError(certificate) from None
             reason = getattr(exc, "reason", exc)
             raise OmadaError(f"cannot reach the controller at {self.base}: {reason}") from None
         try:
@@ -1596,8 +1596,9 @@ def main() -> int:
         timeout = float(env.get("OMADA_TIMEOUT") or 30)
         client = OmadaClient(
             env["OMADA_URL"].strip(), env["OMADA_CLIENT_ID"].strip(), env["OMADA_CLIENT_SECRET"].strip(),
-            env.get("OMADA_ID", ""), env.get("OMADA_VERIFY_SSL", "").strip().lower() == "true", timeout,
+            env.get("OMADA_ID", ""), tls.parse_flag(env.get("OMADA_VERIFY_SSL"), True), timeout,
             allow_write=env.get("OMADA_ALLOW_WRITE", "").strip().lower() == "true",
+            cert_fingerprint=env.get("OMADA_CERT_FINGERPRINT", ""),
         )
     except (OmadaError, ValueError) as exc:
         log(str(exc))

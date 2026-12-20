@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "omada-network",
   "display_name": "TP-Link Omada Network",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Network settings of a TP-Link Omada site: LAN and VLANs, WAN, routing, NAT, DHCP, DNS, IPTV, mDNS, VRRP, OSPF; changes optional.",
   "long_description": "One tool per operation of the official Omada Open API for the network settings of a site (LAN networks and VLANs, WAN and internet, static and policy routing, NAT and port forwarding, DHCP reservations, LAN DNS, DDNS, IP-MAC binding, IPTV, IGMP and MLD, mDNS, LAN multicast, UPnP, OUI based VLANs, VRRP, OSPF), generated from the Open API description. Reads by default; with 'Allow changes' the operations that change the configuration are added. The Open API describes the latest controllers: an operation your controller version does not have answers 'not found'. Use it with the TP-Link Omada bundle, which covers devices, clients and monitoring. Python standard library only.",
   "author": {
@@ -54,6 +54,7 @@
         "OMADA_ID": "${user_config.omada_id}",
         "OMADA_SITE": "${user_config.site}",
         "OMADA_VERIFY_SSL": "${user_config.verify_ssl}",
+        "OMADA_CERT_FINGERPRINT": "${user_config.cert_fingerprint}",
         "OMADA_ALLOW_WRITE": "${user_config.allow_write}",
         "OMADA_MAINTENANCE_WINDOW": "${user_config.maintenance_window}"
       }
@@ -97,8 +98,15 @@
       "type": "boolean",
       "title": "Check the controller certificate",
       "required": false,
-      "default": false,
-      "description": "Leave off when the controller uses a self-signed certificate."
+      "default": true,
+      "description": "Checks that the certificate of the controller is signed by a known authority and matches its address. Leave on; for a self-signed certificate, give its fingerprint below instead of turning this off."
+    },
+    "cert_fingerprint": {
+      "type": "string",
+      "title": "Certificate fingerprint",
+      "required": false,
+      "default": "",
+      "description": "SHA-256 fingerprint of the certificate of the controller (https), to trust a self-signed certificate or one issued for another name: only this certificate is accepted. Compare it with the one the device shows; when the check fails, the error gives the fingerprint the device presented."
     },
     "allow_write": {
       "type": "boolean",

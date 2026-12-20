@@ -9,7 +9,8 @@ scripts/gen_omada.py into tools.json; the calls go through the shared
 omada_openapi module. Read only unless OMADA_ALLOW_WRITE is "true".
 
 Environment: OMADA_URL, OMADA_CLIENT_ID, OMADA_CLIENT_SECRET (required),
-OMADA_ID, OMADA_SITE, OMADA_VERIFY_SSL, OMADA_ALLOW_WRITE, OMADA_TIMEOUT.
+OMADA_ID, OMADA_SITE, OMADA_VERIFY_SSL, OMADA_CERT_FINGERPRINT, OMADA_ALLOW_WRITE,
+OMADA_TIMEOUT.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from pathlib import Path
 
 import omada_openapi as oa
 
-SERVER_INFO = {"name": "omada-network", "version": "1.1.0"}
+SERVER_INFO = {"name": "omada-network", "version": "1.2.0"}
 OPERATIONS = oa.load_operations(Path(__file__).with_name("tools.json"))
 TOOLS = [oa.mcp_tool(op) for op in OPERATIONS if op["read"]]
 WRITE_TOOLS = [oa.mcp_tool(op) for op in OPERATIONS if not op["read"]]
