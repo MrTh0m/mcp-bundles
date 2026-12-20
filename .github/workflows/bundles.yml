@@ -31,6 +31,8 @@ jobs:
         run: python -m pytest -q tests
       - name: Catalog is up to date
         run: python scripts/build.py --check
+      - name: Bundles are ready for the MCP Registry
+        run: python scripts/registry.py --check
       - name: Manifests pass the official MCPB validator
         run: |
           for f in dist/*.mcpb; do
@@ -60,3 +62,53 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/release.py
+
+  registry:
+    name: Publish new bundle versions to the MCP Registry
+    needs: release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # MCP_PRIVATE_KEY (the private key of https://nidobyte.fr/.well-known/mcp-registry-auth)
+    # lives in this environment, which only main can use.
+    environment: mcp-registry
+    permissions:
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.28
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Versions not yet in the registry
+        run: python scripts/registry.py --out registry
+      - name: Install cosign
+        if: hashFiles('registry/*.json') != ''
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify mcp-publisher
+        if: hashFiles('registry/*.json') != ''
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      - name: Publish
+        if: hashFiles('registry/*.json') != ''
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          ./mcp-publisher login http --domain nidobyte.fr
+          for f in registry/*.json; do
+            echo "::group::$f"
+            ./mcp-publisher publish "$f"
+            echo "::endgroup::"
+          done

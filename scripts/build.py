@@ -44,7 +44,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/MrTh0m/mcp-bundles"
-NAMESPACE = "io.github.mrth0m"
+NAMESPACE = "io.github.mrth0m"  # servers/ (not published in the MCP Registry)
+# Bundles: the namespace they are published under in the official MCP Registry
+# (proved by https://nidobyte.fr/.well-known/mcp-registry-auth). Their names
+# under NAMESPACE are kept in formerNames, so installed servers still find them.
+BUNDLE_NAMESPACE = "fr.nidobyte"
 META_KEY = "io.github.mrth0m.mcp-bundles"
 SERVER_SCHEMA = "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
@@ -135,7 +139,7 @@ def catalog_entry(manifest: dict, sha256: str, folder: str) -> dict:
     name, version = manifest["name"], manifest["version"]
     server = {
         "$schema": SERVER_SCHEMA,
-        "name": f"{NAMESPACE}/{name}",
+        "name": f"{BUNDLE_NAMESPACE}/{name}",
         "title": manifest.get("display_name") or name,
         "description": meta.get("summary") or manifest["description"][:100],
         "version": version,
@@ -162,6 +166,7 @@ def catalog_entry(manifest: dict, sha256: str, folder: str) -> dict:
         if not (item.get("version") and item.get("en") and item.get("fr")):
             raise SystemExit(f"{folder}/catalog.json: every changelog item needs version, en and fr")
     extra["tools"] = len(manifest.get("tools") or [])
+    extra["formerNames"] = [f"{NAMESPACE}/{name}"]
     return {"server": server, "_meta": {META_KEY: extra}}
 
 
