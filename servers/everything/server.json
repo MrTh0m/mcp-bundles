@@ -5,7 +5,7 @@
   "description": "Reference test server with sample tools, prompts and resources",
   "version": "2.4.1",
   "repository": {
-    "url": "https://github.com/MrTh0m/mcp-bundles",
+    "url": "https://github.com/nidobyte-fr/mcp-bundles",
     "source": "github",
     "subfolder": "servers/everything"
   },

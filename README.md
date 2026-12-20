@@ -35,7 +35,7 @@ tokens) from its answers.
 
 ## Use them
 
-**With [MCP Gateway](https://github.com/MrTh0m/hassio-addons/tree/main/MCP-Gateway)**
+**With [MCP Gateway](https://github.com/nidobyte-fr/hassio-addons/tree/main/MCP-Gateway)**
 (Home Assistant add-on or Docker): this repository is in its list of bundle
 repositories by default. Open **+ Add a server**, pick a bundle and click
 **Install**: the gateway downloads the `.mcpb` of the release, checks its
@@ -77,7 +77,7 @@ and the field labels stay in this catalog. A version published there never
 changes.
 
 URL of the catalog:
-`https://raw.githubusercontent.com/MrTh0m/mcp-bundles/HEAD/catalog.json`
+`https://raw.githubusercontent.com/nidobyte-fr/mcp-bundles/HEAD/catalog.json`
 
 ## Add or change a package or remote server
 

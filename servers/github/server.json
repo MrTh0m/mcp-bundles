@@ -5,7 +5,7 @@
   "description": "GitHub's hosted MCP server: repositories, issues, pull requests",
   "version": "1.0.0",
   "repository": {
-    "url": "https://github.com/MrTh0m/mcp-bundles",
+    "url": "https://github.com/nidobyte-fr/mcp-bundles",
     "source": "github",
     "subfolder": "servers/github"
   },

@@ -43,7 +43,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = "https://github.com/MrTh0m/mcp-bundles"
+REPO = "https://github.com/nidobyte-fr/mcp-bundles"
 NAMESPACE = "io.github.mrth0m"  # servers/ (not published in the MCP Registry)
 # Bundles: the namespace they are published under in the official MCP Registry
 # (proved by https://nidobyte.fr/.well-known/mcp-registry-auth). Their names

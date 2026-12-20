@@ -5,7 +5,7 @@
   "description": "Reference server: read and write files in one folder",
   "version": "2.4.3",
   "repository": {
-    "url": "https://github.com/MrTh0m/mcp-bundles",
+    "url": "https://github.com/nidobyte-fr/mcp-bundles",
     "source": "github",
     "subfolder": "servers/filesystem"
   },
