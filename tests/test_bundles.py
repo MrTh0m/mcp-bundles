@@ -153,7 +153,8 @@ def test_registry_entries():
     catalog = json.loads((ROOT / "catalog.json").read_text())
     bundles = [i for i in catalog["servers"]
                if (i["server"].get("packages") or [{}])[0].get("registryType") == "mcpb"]
-    assert len(entries) == len(bundles) and entries
+    listed = [i for i in bundles if i["_meta"]["io.github.mrth0m.mcp-bundles"].get("registry") is not False]
+    assert [e["name"] for e in entries] == [i["server"]["name"] for i in listed] and entries
     for server in entries:
         assert server["name"].startswith("fr.nidobyte/")
         jsonschema.validate(server, schema)
