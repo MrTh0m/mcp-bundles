@@ -132,4 +132,5 @@ refused outside the maintenance window.
 - [ ] Plan then apply, ordered, one step at a time, for operations in several steps
 - [ ] Maintenance window setting if the server can reboot or upgrade something
 - [ ] Tests for every guardrail
+- [ ] HTTPS through `shared/tls.py`: certificate checked by default, pinning by SHA-256 fingerprint for self-signed certificates, never a plain "verify off" as the only answer
 - [ ] Changelog entry, en and fr

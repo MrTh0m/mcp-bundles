@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "freebox",
   "display_name": "Freebox",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "A Freebox (Freebox OS): connection, box state, history, devices, Wi-Fi, guest access, DHCP, port forwarding, parental control, call log. Writes optional.",
   "long_description": "Uses the official Freebox OS API, never the Freebox password: the application is paired once on the screen of the Freebox Server, and its token is kept in the home folder of the host. Read only by default; with writes allowed it can switch Wi-Fi, create guest access codes, manage port forwarding, DHCP reservations and parental control, handle the call log and reboot the box. Each write may only send its own method and path. Python standard library only.",
   "author": {
@@ -49,6 +49,7 @@
       "env": {
         "FREEBOX_URL": "${user_config.url}",
         "FREEBOX_VERIFY_SSL": "${user_config.verify_ssl}",
+        "FREEBOX_CERT_FINGERPRINT": "${user_config.cert_fingerprint}",
         "FREEBOX_ALLOW_WRITE": "${user_config.allow_write}",
         "FREEBOX_TOKEN_FILE": "${HOME}/freebox_token.json",
         "FREEBOX_MAINTENANCE_WINDOW": "${user_config.maintenance_window}"
@@ -65,10 +66,17 @@
     },
     "verify_ssl": {
       "type": "boolean",
-      "title": "Check the certificate (https only)",
+      "title": "Check the certificate",
       "required": false,
-      "default": false,
-      "description": "Only with an https address and a certificate the host trusts."
+      "default": true,
+      "description": "Checks that the certificate of the Freebox is signed by a known authority and matches its address. Leave on; for a self-signed certificate, give its fingerprint below instead of turning this off."
+    },
+    "cert_fingerprint": {
+      "type": "string",
+      "title": "Certificate fingerprint",
+      "required": false,
+      "default": "",
+      "description": "SHA-256 fingerprint of the certificate of the Freebox (https), to trust a self-signed certificate or one issued for another name: only this certificate is accepted. Compare it with the one the device shows; when the check fails, the error gives the fingerprint the device presented."
     },
     "allow_write": {
       "type": "boolean",

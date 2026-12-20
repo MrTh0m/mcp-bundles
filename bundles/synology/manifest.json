@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "synology",
   "display_name": "Synology",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Security of a Synology NAS (DSM 7): connection log, file transfer log, auto block list; blocking optional.",
   "long_description": "Reads the Log Center of DSM (connection log: sign-ins, failed sign-ins and addresses blocked by auto block; file transfer log: SMB, AFP, FTP, WebDAV, File Station) and the auto block list and settings. With 'Allow changes' it can also block or unblock IP addresses. Every tool calls a fixed DSM API. DSM shows the Log Center to administrators only: use a dedicated account of the administrators group, without two-factor authentication. It complements the community Synology server (files, Download Station, health...). Python standard library only.",
   "author": {
@@ -50,6 +50,7 @@
         "SYNOLOGY_USERNAME": "${user_config.username}",
         "SYNOLOGY_PASSWORD": "${user_config.password}",
         "SYNOLOGY_VERIFY_SSL": "${user_config.verify_ssl}",
+        "SYNOLOGY_CERT_FINGERPRINT": "${user_config.cert_fingerprint}",
         "SYNOLOGY_ALLOW_WRITE": "${user_config.allow_write}"
       }
     }
@@ -78,8 +79,15 @@
       "type": "boolean",
       "title": "Check the DSM certificate",
       "required": false,
-      "default": false,
-      "description": "Leave off when DSM uses a self-signed certificate."
+      "default": true,
+      "description": "Checks that the certificate of DSM is signed by a known authority and matches its address. Leave on; for a self-signed certificate, give its fingerprint below instead of turning this off."
+    },
+    "cert_fingerprint": {
+      "type": "string",
+      "title": "Certificate fingerprint",
+      "required": false,
+      "default": "",
+      "description": "SHA-256 fingerprint of the certificate of DSM (https), to trust a self-signed certificate or one issued for another name: only this certificate is accepted. Compare it with the one the device shows; when the check fails, the error gives the fingerprint the device presented."
     },
     "allow_write": {
       "type": "boolean",

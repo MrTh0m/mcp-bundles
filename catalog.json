@@ -6,7 +6,7 @@
         "name": "io.github.mrth0m/freebox",
         "title": "Freebox",
         "description": "Freebox OS: connection, devices, Wi-Fi, guest access, forwarding, calls; writes optional",
-        "version": "1.2.0",
+        "version": "1.3.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -16,9 +16,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/freebox-v1.2.0/freebox-1.2.0.mcpb",
-            "version": "1.2.0",
-            "fileSha256": "00a36858b8ebc749d9fb70fe5648da79a25fc9ebc00f82fde084f0ebdb15b87a",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/freebox-v1.3.0/freebox-1.3.0.mcpb",
+            "version": "1.3.0",
+            "fileSha256": "7a599c9abe0860fd45518b29a6b9ac0e5d16e7f2a31f1bb3b8a463718b328882",
             "transport": {
               "type": "stdio"
             }
@@ -32,6 +32,16 @@
             "freebox"
           ],
           "changelog": [
+            {
+              "version": "1.3.0",
+              "date": "2026-12-20",
+              "en": [
+                "The certificate of the Freebox is now checked by default (https). A new 'Certificate fingerprint' setting trusts a self-signed certificate, or one issued for another name, by its SHA-256 fingerprint; when the check fails, the error gives the fingerprint the device presented. Servers already installed keep their setting."
+              ],
+              "fr": [
+                "Le certificat de la Freebox est maintenant vérifié par défaut (https). Un nouveau réglage « Empreinte du certificat » fait confiance à un certificat auto-signé, ou émis pour un autre nom, par son empreinte SHA-256 ; quand la vérification échoue, l'erreur donne l'empreinte présentée. Les serveurs déjà installés gardent leur réglage."
+              ]
+            },
             {
               "version": "1.2.0",
               "date": "2026-12-19",
@@ -89,7 +99,7 @@
         "name": "io.github.mrth0m/omada",
         "title": "TP-Link Omada",
         "description": "TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events; changes optional",
-        "version": "3.3.2",
+        "version": "3.4.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -99,9 +109,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.3.2/omada-3.3.2.mcpb",
-            "version": "3.3.2",
-            "fileSha256": "1fc979e36348ecb076fdb562cdee07e66acbaf49568d28e4d8fd3b1135249101",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-v3.4.0/omada-3.4.0.mcpb",
+            "version": "3.4.0",
+            "fileSha256": "7499af96cdf44bdf791d99dfd48db3bae58c3897762115a4ec0a8aeece61da55",
             "transport": {
               "type": "stdio"
             }
@@ -115,6 +125,16 @@
             "omada"
           ],
           "changelog": [
+            {
+              "version": "3.4.0",
+              "date": "2026-12-20",
+              "en": [
+                "The certificate of the controller is now checked by default (https). A new 'Certificate fingerprint' setting trusts a self-signed certificate, or one issued for another name, by its SHA-256 fingerprint; when the check fails, the error gives the fingerprint the device presented. Servers already installed keep their setting."
+              ],
+              "fr": [
+                "Le certificat du contrôleur est maintenant vérifié par défaut (https). Un nouveau réglage « Empreinte du certificat » fait confiance à un certificat auto-signé, ou émis pour un autre nom, par son empreinte SHA-256 ; quand la vérification échoue, l'erreur donne l'empreinte présentée. Les serveurs déjà installés gardent leur réglage."
+              ]
+            },
             {
               "version": "3.3.2",
               "date": "2026-12-19",
@@ -288,7 +308,7 @@
         "name": "io.github.mrth0m/omada-network",
         "title": "TP-Link Omada Network",
         "description": "TP-Link Omada network settings: LAN, VLANs, WAN, routing, NAT, DHCP, DNS; changes optional",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -298,9 +318,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-network-v1.1.0/omada-network-1.1.0.mcpb",
-            "version": "1.1.0",
-            "fileSha256": "5c255fd2a98c54946e99ea5fd2cbc8bfaf85a23ec4b4e7ae3f465c0cd11de1dc",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/omada-network-v1.2.0/omada-network-1.2.0.mcpb",
+            "version": "1.2.0",
+            "fileSha256": "d7be08a29af38b4cc441172c7e8039ae9896c3082612946080fcf11638f22e5e",
             "transport": {
               "type": "stdio"
             }
@@ -311,6 +331,16 @@
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Réglages réseau TP-Link Omada : LAN, VLAN, WAN, routage, NAT, DHCP, DNS ; modifications en option",
           "changelog": [
+            {
+              "version": "1.2.0",
+              "date": "2026-12-20",
+              "en": [
+                "The certificate of the controller is now checked by default (https). A new 'Certificate fingerprint' setting trusts a self-signed certificate, or one issued for another name, by its SHA-256 fingerprint; when the check fails, the error gives the fingerprint the device presented. Servers already installed keep their setting."
+              ],
+              "fr": [
+                "Le certificat du contrôleur est maintenant vérifié par défaut (https). Un nouveau réglage « Empreinte du certificat » fait confiance à un certificat auto-signé, ou émis pour un autre nom, par son empreinte SHA-256 ; quand la vérification échoue, l'erreur donne l'empreinte présentée. Les serveurs déjà installés gardent leur réglage."
+              ]
+            },
             {
               "version": "1.1.0",
               "date": "2026-12-19",
@@ -548,7 +578,7 @@
         "name": "io.github.mrth0m/synology",
         "title": "Synology",
         "description": "Synology DSM security: connection and file transfer logs, auto block list",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "repository": {
           "url": "https://github.com/MrTh0m/mcp-bundles",
           "source": "github",
@@ -558,9 +588,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/synology-v1.1.0/synology-1.1.0.mcpb",
-            "version": "1.1.0",
-            "fileSha256": "65d92ecd8d4f5d60ff767b329fccf92495c1ff6e77fe413da5ed4c87e0c7fd10",
+            "identifier": "https://github.com/MrTh0m/mcp-bundles/releases/download/synology-v1.2.0/synology-1.2.0.mcpb",
+            "version": "1.2.0",
+            "fileSha256": "e6d595b6b90525c1c1b653093a3926bbfd7d84b9ea5d7a4061baef8161744b6b",
             "transport": {
               "type": "stdio"
             }
@@ -571,6 +601,16 @@
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Sécurité Synology DSM : journaux de connexion et de transfert de fichiers, liste d'auto-blocage",
           "changelog": [
+            {
+              "version": "1.2.0",
+              "date": "2026-12-20",
+              "en": [
+                "The certificate of DSM is now checked by default (https). A new 'Certificate fingerprint' setting trusts a self-signed certificate, or one issued for another name, by its SHA-256 fingerprint; when the check fails, the error gives the fingerprint the device presented. Servers already installed keep their setting."
+              ],
+              "fr": [
+                "Le certificat de DSM est maintenant vérifié par défaut (https). Un nouveau réglage « Empreinte du certificat » fait confiance à un certificat auto-signé, ou émis pour un autre nom, par son empreinte SHA-256 ; quand la vérification échoue, l'erreur donne l'empreinte présentée. Les serveurs déjà installés gardent leur réglage."
+              ]
+            },
             {
               "version": "1.1.0",
               "date": "2026-12-19",

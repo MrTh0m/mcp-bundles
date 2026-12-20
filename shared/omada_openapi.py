@@ -21,7 +21,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import ssl
 import sys
 import threading
 import time
@@ -33,6 +32,7 @@ from typing import Any, Callable
 
 import guards
 import mcp_stdio
+import tls
 
 # Error codes of an expired or invalid access token: authenticate again.
 AUTH_ERRORS = {-44106, -44111, -44112, -44113, -44114, -44116}
@@ -101,8 +101,8 @@ class OmadaClient:
     for writes when allow_write is set, or for operations marked as reads."""
 
     def __init__(self, url: str, client_id: str, client_secret: str, omada_id: str = "",
-                 verify_ssl: bool = False, timeout: float = 30.0,
-                 opener: Callable[..., Any] | None = None, allow_write: bool = False) -> None:
+                 verify_ssl: bool = True, timeout: float = 30.0,
+                 opener: Callable[..., Any] | None = None, allow_write: bool = False, cert_fingerprint: str = "") -> None:
         if not re.match(r"^https?://", url):
             raise OmadaError("OMADA_URL must start with http:// or https://")
         self.base = url.rstrip("/")
@@ -110,11 +110,7 @@ class OmadaClient:
         self.omada_id = omada_id.strip()
         self.timeout = timeout
         self.allow_write = allow_write
-        self.context = ssl.create_default_context()
-        if not verify_ssl:
-            self.context.check_hostname = False
-            self.context.verify_mode = ssl.CERT_NONE
-        self._open = opener or urllib.request.urlopen
+        self.context, self._open = tls.client(self.base, verify_ssl, cert_fingerprint, opener)
         self._token, self._token_expires = "", 0.0
         self._lock = threading.Lock()
         self._sites: list[dict[str, Any]] = []
@@ -141,6 +137,9 @@ class OmadaClient:
                 raise OmadaError(f"controller answered HTTP {exc.code} for {path}"
                                  + (" (this controller version may not have this operation)" if exc.code == 404 else "")) from None
         except (urllib.error.URLError, OSError) as exc:
+            certificate = tls.explain(exc, self.base, "Certificate fingerprint")
+            if certificate:
+                raise OmadaError(certificate) from None
             raise OmadaError(f"cannot reach the controller at {self.base}: {getattr(exc, 'reason', exc)}") from None
         try:
             return json.loads(raw or b"{}")
@@ -349,9 +348,10 @@ def main(info: dict[str, str], tools_file: Path, instructions_read: str, instruc
         return 2
     try:
         client = OmadaClient(env["OMADA_URL"].strip(), env["OMADA_CLIENT_ID"].strip(), env["OMADA_CLIENT_SECRET"].strip(),
-                             env.get("OMADA_ID", ""), env.get("OMADA_VERIFY_SSL", "").strip().lower() == "true",
+                             env.get("OMADA_ID", ""), tls.parse_flag(env.get("OMADA_VERIFY_SSL"), True),
                              float(env.get("OMADA_TIMEOUT") or 30),
-                             allow_write=env.get("OMADA_ALLOW_WRITE", "").strip().lower() == "true")
+                             allow_write=env.get("OMADA_ALLOW_WRITE", "").strip().lower() == "true",
+                             cert_fingerprint=env.get("OMADA_CERT_FINGERPRINT", ""))
         window = guards.Window(env.get("OMADA_MAINTENANCE_WINDOW", ""))
     except (mcp_stdio.ToolError, ValueError) as exc:
         mcp_stdio.log(info["name"], str(exc))
