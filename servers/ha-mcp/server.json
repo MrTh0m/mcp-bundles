@@ -5,7 +5,7 @@
   "description": "ha-mcp, the community Home Assistant server, over the network (URL with its secret path)",
   "version": "1.0.0",
   "repository": {
-    "url": "https://github.com/MrTh0m/mcp-bundles",
+    "url": "https://github.com/nidobyte-fr/mcp-bundles",
     "source": "github",
     "subfolder": "servers/ha-mcp"
   },

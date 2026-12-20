@@ -5,7 +5,7 @@
   "description": "Reference server: fetches a web page and turns it into Markdown",
   "version": "2026.12.11",
   "repository": {
-    "url": "https://github.com/MrTh0m/mcp-bundles",
+    "url": "https://github.com/nidobyte-fr/mcp-bundles",
     "source": "github",
     "subfolder": "servers/fetch"
   },

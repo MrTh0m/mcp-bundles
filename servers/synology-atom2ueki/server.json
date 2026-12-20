@@ -5,7 +5,7 @@
   "description": "Synology DSM 7: files, Download Station, health, Container Manager (atom2ueki)",
   "version": "1.10.0",
   "repository": {
-    "url": "https://github.com/MrTh0m/mcp-bundles",
+    "url": "https://github.com/nidobyte-fr/mcp-bundles",
     "source": "github",
     "subfolder": "servers/synology-atom2ueki"
   },
