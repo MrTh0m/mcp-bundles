@@ -95,7 +95,38 @@ the families that can cut access take `confirm` (the id of the object, or the
 name of the tool for a setting); the family that can cut the Internet is
 refused outside the maintenance window.
 
-## 5. Answers
+## 5. Connections to the device
+
+A server sends a password, a key or a token to the device it drives. Whoever
+reads that connection gets the same rights as the server, so the connection is
+protected by default, for every user and every network, not only the
+author's.
+
+- **HTTPS through `shared/tls.py`**: every client builds its connection with
+  `tls.client(url, verify, fingerprint)`. No `ssl.CERT_NONE`,
+  `check_hostname = False` or unverified context anywhere else (a test
+  enforces it).
+- **Checked by default**: the setting `verify_ssl` defaults to `true` and the
+  server reads an empty value as `true` (`tls.parse_flag(value, True)`).
+- **Pinning, not "verify off"**: devices often have a self-signed
+  certificate, or one issued for another name (a NAS reached by its IP). The
+  answer is the setting `cert_fingerprint` (SHA-256), which accepts that
+  certificate only. Turning the check off stays possible but is never the
+  advice given in the descriptions.
+- **Errors that help**: a failed check says why and gives the fingerprint the
+  device presented (`tls.explain`), so the user can compare it with the one
+  the device displays before pinning it.
+- **No downgrade**: a pinned connection does not follow a redirect to http.
+- **Certificates that rotate**: a certificate renewed every few months (Let's
+  Encrypt) is not pinned; the server is reached by the name in the
+  certificate, with the check on.
+- **Plain http** is accepted only when the device offers nothing else; the
+  description of the address setting says so.
+- **Existing installations**: changing a default never breaks a server
+  already installed (the gateway keeps the values entered); the changelog
+  says what to set to benefit from it.
+
+## 6. Answers
 
 - Compact JSON (`compact`): empty values left out, except lists whose
   emptiness says something (`entries`).
@@ -103,7 +134,7 @@ refused outside the maintenance window.
   reached, and why the reading stopped.
 - Errors from the device are described in words, never `error (None)`.
 
-## 6. Tests and versions
+## 7. Tests and versions
 
 - Each bundle has tests against a fake device: reads, every change with the
   request it sends, every guardrail refusing what it must refuse.
@@ -132,5 +163,5 @@ refused outside the maintenance window.
 - [ ] Plan then apply, ordered, one step at a time, for operations in several steps
 - [ ] Maintenance window setting if the server can reboot or upgrade something
 - [ ] Tests for every guardrail
-- [ ] HTTPS through `shared/tls.py`: certificate checked by default, pinning by SHA-256 fingerprint for self-signed certificates, never a plain "verify off" as the only answer
+- [ ] Connections as in section 5: `shared/tls.py`, `verify_ssl` on by default, `cert_fingerprint` setting
 - [ ] Changelog entry, en and fr

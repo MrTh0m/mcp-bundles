@@ -110,7 +110,8 @@ credentials, rights given by IAM policies), on the `ovh-eu`, `ovh-ca` or
 
 Servers follow [GUIDELINES.md](GUIDELINES.md): reads and changes split, rules in the
 instructions and descriptions, guardrails in code (confirmation, plan then apply,
-order, maintenance window).
+order, maintenance window), connections to the device checked by default
+(certificate verified, or pinned by fingerprint).
 
 ```
 bundles/<name>/
@@ -120,6 +121,7 @@ bundles/<name>/
                              changelog (newest first, en and fr), replaces
   server/<name>_mcp.py       the server
 shared/mcp_stdio.py          MCP over stdio and secret masking, copied into every bundle
+shared/tls.py                HTTPS: certificate checked by default, or pinned by fingerprint
 ```
 
 1. Change the code, and raise `version` in `manifest.json` and in the
