@@ -140,6 +140,16 @@ author's.
   request it sends, every guardrail refusing what it must refuse.
 - A bundle's version follows semver; every version has its entry in the
   bundle's `catalog.json` changelog, in English and in French.
+- A new bundle starts at `0.1.0`. It goes to `1.0.0` only after real use on
+  a device, not when its tests pass.
+- A risky change (new changes, firmware, a rewrite of the connection) is
+  published first as a pre-release (`3.5.0-beta.1`, then `-beta.2`...), and
+  as the release (`3.5.0`) once it has run on a real device. MCP Gateway
+  orders them right (3.4.0 < 3.5.0-beta.1 < 3.5.0) and offers each one as
+  an update.
+- `"stage"` in the bundle's `catalog.json` says how far it is tested:
+  `experimental` (written and tested against fakes), `beta` (in real use,
+  changes still moving) or `stable`. MCP Gateway shows it on the card.
 
 ## 8. What goes in `servers/`
 
@@ -180,3 +190,4 @@ from the official MCP Registry.
 - [ ] Tests for every guardrail
 - [ ] Connections as in section 5: `shared/tls.py`, `verify_ssl` on by default, `cert_fingerprint` setting
 - [ ] Changelog entry, en and fr
+- [ ] Version `0.1.0` and `"stage": "experimental"` for a new bundle; a pre-release for a risky change

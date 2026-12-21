@@ -28,6 +28,7 @@
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Freebox OS : connexion, appareils, Wi-Fi, accès invités, redirections, appels ; écriture en option",
+          "stage": "experimental",
           "registry": false,
           "replaces": [
             "freebox"
@@ -125,6 +126,7 @@
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Contrôleur TP-Link Omada : équipements, clients, WAN, Wi-Fi, événements ; modifications en option",
+          "stage": "experimental",
           "replaces": [
             "omada"
           ],
@@ -337,6 +339,7 @@
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Réglages réseau TP-Link Omada : LAN, VLAN, WAN, routage, NAT, DHCP, DNS ; modifications en option",
+          "stage": "experimental",
           "changelog": [
             {
               "version": "1.2.0",
@@ -430,6 +433,7 @@
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Domaines et zones DNS OVHcloud : enregistrements, redirections, serveurs DNS, DNSSEC ; modifications en option",
+          "stage": "experimental",
           "changelog": [
             {
               "version": "1.1.0",
@@ -493,6 +497,7 @@
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "E-mails OVHcloud (MX Plan) : comptes, redirections, répondeurs, filtres, listes ; modifications en option",
+          "stage": "experimental",
           "changelog": [
             {
               "version": "1.1.0",
@@ -556,6 +561,7 @@
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Hébergement web OVHcloud : domaines, SSL, PHP, bases, utilisateurs FTP/SSH, cron, logs ; modifications en option",
+          "stage": "experimental",
           "changelog": [
             {
               "version": "1.1.0",
@@ -619,6 +625,7 @@
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Sécurité Synology DSM : journaux de connexion et de transfert de fichiers, liste d'auto-blocage",
+          "stage": "experimental",
           "changelog": [
             {
               "version": "1.2.0",
