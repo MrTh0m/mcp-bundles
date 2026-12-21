@@ -34,6 +34,9 @@ this repository:
 | [Home Assistant (built-in MCP server)](servers/home-assistant) | connection help | [MCP Server integration](https://www.home-assistant.io/integrations/mcp_server/) |
 | [Home Assistant (ha-mcp)](servers/ha-mcp) | connection help | [homeassistant-ai/ha-mcp](https://github.com/homeassistant-ai/ha-mcp) |
 
+To publish a repository of your own in the same format, see
+[Publishing servers for MCP Gateway](https://github.com/nidobyte-fr/hassio-addons/blob/main/MCP-Gateway/REPOSITORIES.md).
+
 Other third-party servers are not listed here. In MCP Gateway (0.16.0 or
 later), add the GitHub repository of a server in **Repositories**: the
 gateway reads its `server.json`, or proposes a configuration from its README
