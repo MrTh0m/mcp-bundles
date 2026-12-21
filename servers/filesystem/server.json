@@ -3,7 +3,7 @@
   "name": "io.github.mrth0m/filesystem",
   "title": "Filesystem",
   "description": "Reference server: read and write files in one folder",
-  "version": "2.4.3",
+  "version": "2.5.0",
   "repository": {
     "url": "https://github.com/nidobyte-fr/mcp-bundles",
     "source": "github",
@@ -14,7 +14,7 @@
     {
       "registryType": "npm",
       "identifier": "@modelcontextprotocol/server-filesystem",
-      "version": "2.4.3",
+      "version": "2.5.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

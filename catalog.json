@@ -679,7 +679,7 @@
         "name": "io.github.mrth0m/everything",
         "title": "Everything (test)",
         "description": "Reference test server with sample tools, prompts and resources",
-        "version": "2.4.1",
+        "version": "2.5.0",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -690,7 +690,7 @@
           {
             "registryType": "npm",
             "identifier": "@modelcontextprotocol/server-everything",
-            "version": "2.4.1",
+            "version": "2.5.0",
             "runtimeHint": "npx",
             "transport": {
               "type": "stdio"
@@ -717,7 +717,7 @@
         "name": "io.github.mrth0m/fetch",
         "title": "Fetch",
         "description": "Reference server: fetches a web page and turns it into Markdown",
-        "version": "2026.12.11",
+        "version": "2026.12.18",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -728,7 +728,7 @@
           {
             "registryType": "pypi",
             "identifier": "mcp-server-fetch",
-            "version": "2026.12.11",
+            "version": "2026.12.18",
             "runtimeHint": "uvx",
             "transport": {
               "type": "stdio"
@@ -755,7 +755,7 @@
         "name": "io.github.mrth0m/filesystem",
         "title": "Filesystem",
         "description": "Reference server: read and write files in one folder",
-        "version": "2.4.3",
+        "version": "2.5.0",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -766,7 +766,7 @@
           {
             "registryType": "npm",
             "identifier": "@modelcontextprotocol/server-filesystem",
-            "version": "2.4.3",
+            "version": "2.5.0",
             "runtimeHint": "npx",
             "transport": {
               "type": "stdio"
@@ -940,7 +940,7 @@
         "name": "io.github.mrth0m/memory",
         "title": "Memory",
         "description": "Reference server: a persistent knowledge graph the assistant writes and reads",
-        "version": "2.2.3",
+        "version": "2.2.4",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -951,7 +951,7 @@
           {
             "registryType": "npm",
             "identifier": "@modelcontextprotocol/server-memory",
-            "version": "2.2.3",
+            "version": "2.2.4",
             "runtimeHint": "npx",
             "transport": {
               "type": "stdio"
@@ -999,7 +999,7 @@
         "name": "io.github.mrth0m/time",
         "title": "Time",
         "description": "Reference server: current time and time zone conversions",
-        "version": "2026.12.5",
+        "version": "2026.12.18",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -1010,7 +1010,7 @@
           {
             "registryType": "pypi",
             "identifier": "mcp-server-time",
-            "version": "2026.12.5",
+            "version": "2026.12.18",
             "runtimeHint": "uvx",
             "transport": {
               "type": "stdio"

@@ -3,7 +3,7 @@
   "name": "io.github.mrth0m/memory",
   "title": "Memory",
   "description": "Reference server: a persistent knowledge graph the assistant writes and reads",
-  "version": "2.2.3",
+  "version": "2.2.4",
   "repository": {
     "url": "https://github.com/nidobyte-fr/mcp-bundles",
     "source": "github",
@@ -14,7 +14,7 @@
     {
       "registryType": "npm",
       "identifier": "@modelcontextprotocol/server-memory",
-      "version": "2.2.3",
+      "version": "2.2.4",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
