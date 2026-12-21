@@ -430,7 +430,6 @@
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Domaines et zones DNS OVHcloud : enregistrements, redirections, serveurs DNS, DNSSEC ; modifications en option",
-          "registry": false,
           "changelog": [
             {
               "version": "1.1.0",
@@ -494,7 +493,6 @@
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "E-mails OVHcloud (MX Plan) : comptes, redirections, répondeurs, filtres, listes ; modifications en option",
-          "registry": false,
           "changelog": [
             {
               "version": "1.1.0",
@@ -558,7 +556,6 @@
       "_meta": {
         "io.github.mrth0m.mcp-bundles": {
           "summary_fr": "Hébergement web OVHcloud : domaines, SSL, PHP, bases, utilisateurs FTP/SSH, cron, logs ; modifications en option",
-          "registry": false,
           "changelog": [
             {
               "version": "1.1.0",
