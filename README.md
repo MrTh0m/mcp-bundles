@@ -15,18 +15,33 @@ code and a `manifest.json` that says how to run it and what to ask the user.
 | [OVHcloud Web Hosting](bundles/ovh-web-hosting) | Web hostings of an OVHcloud account (generated): attached domains, SSL, runtime and PHP, environment variables, databases and dumps, FTP/SSH users, cron, modules, CDN, logs access, tasks | optional, off by default |
 | [OVHcloud Email (MX Plan)](bundles/ovh-email) | E-mail of domains at OVHcloud (generated): mailboxes, delegations, redirections, automatic replies, filters, mailing lists, MX filter, tasks | optional, off by default |
 
-The catalog also lists servers that are not bundles, described by a
-standard `server.json` in [`servers/`](servers): packages run with `uvx` or
-`npx` at a pinned version, and remote servers reached by URL.
+The catalog also lists a few servers that are not bundles, described by a
+standard `server.json` in [`servers/`](servers). None of their code is in
+this repository:
+
+- the **MCP reference servers**, third-party code run with `uvx` or `npx` at a
+  pinned version;
+- **connection helps** for self-hosted remote servers: nothing runs in the
+  gateway, which connects to the server of their editor; the entry says what
+  to fill in (URL, token) and where to find it. The official MCP Registry
+  accepts only remote servers reachable from the Internet, so the editors of
+  these servers cannot publish such an entry themselves.
 
 | Server | Kind | Source |
 |---|---|---|
-| [Synology NAS (atom2ueki)](servers/synology-atom2ueki) | package (pypi) | [atom2ueki/mcp-server-synology](https://github.com/atom2ueki/mcp-server-synology) |
-| [Home Assistant (built-in MCP server)](servers/home-assistant) | remote | [MCP Server integration](https://www.home-assistant.io/integrations/mcp_server/) |
-| [Home Assistant (ha-mcp)](servers/ha-mcp) | remote | [homeassistant-ai/ha-mcp](https://github.com/homeassistant-ai/ha-mcp) |
-| [GitHub](servers/github) | remote | [github/github-mcp-server](https://github.com/github/github-mcp-server) |
 | [Fetch](servers/fetch), [Time](servers/time) | package (pypi) | [MCP reference servers](https://github.com/modelcontextprotocol/servers) |
 | [Filesystem](servers/filesystem), [Memory](servers/memory), [Everything](servers/everything) | package (npm) | [MCP reference servers](https://github.com/modelcontextprotocol/servers) |
+| [Home Assistant (built-in MCP server)](servers/home-assistant) | connection help | [MCP Server integration](https://www.home-assistant.io/integrations/mcp_server/) |
+| [Home Assistant (ha-mcp)](servers/ha-mcp) | connection help | [homeassistant-ai/ha-mcp](https://github.com/homeassistant-ai/ha-mcp) |
+
+Other third-party servers are not listed here. In MCP Gateway (0.16.0 or
+later), add the GitHub repository of a server in **Repositories**: the
+gateway reads its `server.json`, or proposes a configuration from its README
+for you to confirm. Public remote servers published by their editors in the
+official MCP Registry (GitHub, for instance) are found from the search field
+of the catalog. The entries that were here before (Synology NAS by
+atom2ueki, GitHub) are followed that way by the servers already installed
+from them.
 
 Every bundle uses the Python standard library only (Python 3.10 or later),
 reads by default, declares which tools read and which write (MCP annotations
