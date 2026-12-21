@@ -3,7 +3,7 @@
   "name": "io.github.mrth0m/everything",
   "title": "Everything (test)",
   "description": "Reference test server with sample tools, prompts and resources",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "repository": {
     "url": "https://github.com/nidobyte-fr/mcp-bundles",
     "source": "github",
@@ -14,7 +14,7 @@
     {
       "registryType": "npm",
       "identifier": "@modelcontextprotocol/server-everything",
-      "version": "2.4.1",
+      "version": "2.5.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

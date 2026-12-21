@@ -3,7 +3,7 @@
   "name": "io.github.mrth0m/time",
   "title": "Time",
   "description": "Reference server: current time and time zone conversions",
-  "version": "2026.12.5",
+  "version": "2026.12.18",
   "repository": {
     "url": "https://github.com/nidobyte-fr/mcp-bundles",
     "source": "github",
@@ -14,7 +14,7 @@
     {
       "registryType": "pypi",
       "identifier": "mcp-server-time",
-      "version": "2026.12.5",
+      "version": "2026.12.18",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

@@ -3,7 +3,7 @@
   "name": "io.github.mrth0m/fetch",
   "title": "Fetch",
   "description": "Reference server: fetches a web page and turns it into Markdown",
-  "version": "2026.12.11",
+  "version": "2026.12.18",
   "repository": {
     "url": "https://github.com/nidobyte-fr/mcp-bundles",
     "source": "github",
@@ -14,7 +14,7 @@
     {
       "registryType": "pypi",
       "identifier": "mcp-server-fetch",
-      "version": "2026.12.11",
+      "version": "2026.12.18",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
