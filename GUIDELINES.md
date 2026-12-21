@@ -141,6 +141,21 @@ author's.
 - A bundle's version follows semver; every version has its entry in the
   bundle's `catalog.json` changelog, in English and in French.
 
+## 8. What goes in `servers/`
+
+This repository holds the code of its bundles, and no third-party code.
+`servers/` only takes:
+
+- the MCP reference servers (`modelcontextprotocol/servers`);
+- connection helps for self-hosted remote servers (a Home Assistant, a
+  server on a local network): the official MCP Registry accepts only remote
+  servers reachable from the Internet, so their editors cannot publish such
+  an entry themselves. An entry is removed once its editor publishes one.
+
+Any other third-party server is added in MCP Gateway from its own GitHub
+repository (its `server.json`, or its README), and a public remote server
+from the official MCP Registry.
+
 ## Where the bundles stand
 
 | Bundle | Rules in instructions and descriptions | `confirm` | Maintenance window | Plan then apply |
