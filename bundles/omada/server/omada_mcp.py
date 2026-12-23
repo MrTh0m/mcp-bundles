@@ -53,7 +53,7 @@ import mcp_stdio
 import tls
 from mcp_stdio import compact, read_only, schema as _schema, scrub
 
-SERVER_INFO = {"name": "omada", "version": "3.4.0"}
+SERVER_INFO = {"name": "omada", "version": "3.4.1"}
 PAGE_SIZE = 100
 MAX_ITEMS = 1000
 # Logs: how many lines a call may read at most (pages of PAGE_SIZE).

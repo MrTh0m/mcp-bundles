@@ -2,6 +2,16 @@
   "stage": "experimental",
   "changelog": [
     {
+      "version": "1.2.1",
+      "date": "2026-12-23",
+      "en": [
+        "Links point to the nidobyte-fr organization. No change to the tools."
+      ],
+      "fr": [
+        "Les liens pointent vers l'organisation nidobyte-fr. Aucun changement des outils."
+      ]
+    },
+    {
       "version": "1.2.0",
       "date": "2026-12-20",
       "en": [
