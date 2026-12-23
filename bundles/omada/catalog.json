@@ -5,6 +5,16 @@
   ],
   "changelog": [
     {
+      "version": "3.4.2",
+      "date": "2026-12-23",
+      "en": [
+        "Public keys (WireGuard peers, DNSSEC) and the search keys of lists are no longer hidden as secrets; private keys, pre-shared keys, passwords and tokens still are."
+      ],
+      "fr": [
+        "Les clés publiques (pairs WireGuard, DNSSEC) et les clés de recherche des listes ne sont plus masquées comme des secrets ; les clés privées, clés pré-partagées, mots de passe et jetons le restent."
+      ]
+    },
+    {
       "version": "3.4.1",
       "date": "2026-12-23",
       "en": [

@@ -15,6 +15,9 @@ from typing import Any, Callable
 PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
 SECRET_KEYS = re.compile(r"(pass(word|phrase)?|psk|secret|key|token)$", re.IGNORECASE)
+# Names that end like a secret but are not one: a public key (WireGuard peer,
+# DNSSEC), or the search and sort keys of a list.
+NOT_SECRET = re.compile(r"(public|pub)_?key$|^(search|sort)_?key$", re.IGNORECASE)
 
 
 class ToolError(Exception):
@@ -42,10 +45,15 @@ def compact(value: Any) -> Any:
     return value
 
 
+def is_secret(name: Any) -> bool:
+    name = str(name)
+    return bool(SECRET_KEYS.search(name)) and not NOT_SECRET.search(name)
+
+
 def scrub(value: Any) -> Any:
     """Replace anything that looks like a secret (Wi-Fi keys, tokens...)."""
     if isinstance(value, dict):
-        return {k: ("<hidden>" if SECRET_KEYS.search(str(k)) and not isinstance(v, (dict, list, bool)) else scrub(v))
+        return {k: ("<hidden>" if is_secret(k) and not isinstance(v, (dict, list, bool)) else scrub(v))
                 for k, v in value.items()}
     if isinstance(value, list):
         return [scrub(v) for v in value]
