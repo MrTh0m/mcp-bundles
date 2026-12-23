@@ -337,7 +337,7 @@
         "name": "fr.nidobyte/omada-network",
         "title": "TP-Link Omada Network",
         "description": "TP-Link Omada network settings: LAN, VLANs, WAN, routing, NAT, DHCP, DNS; changes optional",
-        "version": "1.2.1",
+        "version": "1.2.2",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -347,9 +347,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-network-v1.2.1/omada-network-1.2.1.mcpb",
-            "version": "1.2.1",
-            "fileSha256": "6b1577a2bb59dd14112f9c2d97183a00cea17fc39d3e87cd33cc2e77d1d8b42f",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-network-v1.2.2/omada-network-1.2.2.mcpb",
+            "version": "1.2.2",
+            "fileSha256": "e03b55414fbe3c8c833c37681d5f4110b2aafea6304ef14d40d37ff46dc56ff8",
             "transport": {
               "type": "stdio"
             }
@@ -361,6 +361,16 @@
           "summary_fr": "Réglages réseau TP-Link Omada : LAN, VLAN, WAN, routage, NAT, DHCP, DNS ; modifications en option",
           "stage": "experimental",
           "changelog": [
+            {
+              "version": "1.2.2",
+              "date": "2026-12-23",
+              "en": [
+                "Shared Omada module updated for the new VPN and Security bundles. No change to the tools of this bundle."
+              ],
+              "fr": [
+                "Module Omada commun mis à jour pour les nouveaux bundles VPN et Sécurité. Aucun changement des outils de ce bundle."
+              ]
+            },
             {
               "version": "1.2.1",
               "date": "2026-12-23",
@@ -431,6 +441,102 @@
           "tools": 145,
           "formerNames": [
             "io.github.mrth0m/omada-network"
+          ]
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "fr.nidobyte/omada-security",
+        "title": "TP-Link Omada Security",
+        "description": "TP-Link Omada security: ACL, firewall, IDS/IPS, URL filtering, application control; changes optional",
+        "version": "0.1.0",
+        "repository": {
+          "url": "https://github.com/nidobyte-fr/mcp-bundles",
+          "source": "github",
+          "subfolder": "bundles/omada-security"
+        },
+        "websiteUrl": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/omada-security",
+        "packages": [
+          {
+            "registryType": "mcpb",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-security-v0.1.0/omada-security-0.1.0.mcpb",
+            "version": "0.1.0",
+            "fileSha256": "ab17a285a80accae86bf6cfe7708afb4e7fa9b2c623360e6bd5e9fb5911ce50a",
+            "transport": {
+              "type": "stdio"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "Sécurité TP-Link Omada : ACL, pare-feu, IDS/IPS, filtrage d'URL, contrôle des applications ; modifications en option",
+          "stage": "experimental",
+          "changelog": [
+            {
+              "version": "0.1.0",
+              "date": "2026-12-23",
+              "en": [
+                "First version: one tool per operation of the Open API for the security settings of a site (ACL, firewall, IDS/IPS, URL filtering, application control, attack defense, blocked countries, MAC filtering, ARP detection, DHCP snooping, session limits); changes behind \"Allow changes\", with 'confirm' on deletions and on the rules that can block traffic."
+              ],
+              "fr": [
+                "Première version : un outil par opération de l'Open API pour les réglages de sécurité d'un site (ACL, pare-feu, IDS/IPS, filtrage d'URL, contrôle des applications, défense contre les attaques, pays bloqués, filtrage MAC, détection ARP, DHCP snooping, limites de sessions) ; modifications derrière « Autoriser les modifications », avec « confirm » sur les suppressions et les règles qui peuvent bloquer du trafic."
+              ]
+            }
+          ],
+          "tools": 124,
+          "formerNames": [
+            "io.github.mrth0m/omada-security"
+          ]
+        }
+      }
+    },
+    {
+      "server": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+        "name": "fr.nidobyte/omada-vpn",
+        "title": "TP-Link Omada VPN",
+        "description": "TP-Link Omada VPN: site to site, client to site, SSL VPN, WireGuard, SD-WAN; changes optional",
+        "version": "0.1.0",
+        "repository": {
+          "url": "https://github.com/nidobyte-fr/mcp-bundles",
+          "source": "github",
+          "subfolder": "bundles/omada-vpn"
+        },
+        "websiteUrl": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/omada-vpn",
+        "packages": [
+          {
+            "registryType": "mcpb",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-vpn-v0.1.0/omada-vpn-0.1.0.mcpb",
+            "version": "0.1.0",
+            "fileSha256": "e65af2963104d3591114cca2bc11e62d8e57cf903bcc00cf59fe88ae1969d289",
+            "transport": {
+              "type": "stdio"
+            }
+          }
+        ]
+      },
+      "_meta": {
+        "io.github.mrth0m.mcp-bundles": {
+          "summary_fr": "VPN TP-Link Omada : site à site, client à site, SSL VPN, WireGuard, SD-WAN ; modifications en option",
+          "stage": "experimental",
+          "changelog": [
+            {
+              "version": "0.1.0",
+              "date": "2026-12-23",
+              "en": [
+                "First version: one tool per operation of the Open API for the VPN of a site (site to site and client to site VPN, IPsec failover, SSL VPN, WireGuard, remote access, SD-WAN, GRE and EoGRE tunnels); changes behind \"Allow changes\", each with 'confirm', SD-WAN only in the maintenance window."
+              ],
+              "fr": [
+                "Première version : un outil par opération de l'Open API pour le VPN d'un site (VPN site à site et client à site, bascule IPsec, SSL VPN, WireGuard, accès à distance, SD-WAN, tunnels GRE et EoGRE) ; modifications derrière « Autoriser les modifications », chacune avec « confirm », le SD-WAN seulement dans la fenêtre de maintenance."
+              ]
+            }
+          ],
+          "tools": 106,
+          "formerNames": [
+            "io.github.mrth0m/omada-vpn"
           ]
         }
       }
@@ -1129,6 +1235,6 @@
     }
   ],
   "metadata": {
-    "count": 14
+    "count": 16
   }
 }

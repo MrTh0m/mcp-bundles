@@ -2,6 +2,16 @@
   "stage": "experimental",
   "changelog": [
     {
+      "version": "1.2.2",
+      "date": "2026-12-23",
+      "en": [
+        "Shared Omada module updated for the new VPN and Security bundles. No change to the tools of this bundle."
+      ],
+      "fr": [
+        "Module Omada commun mis à jour pour les nouveaux bundles VPN et Sécurité. Aucun changement des outils de ce bundle."
+      ]
+    },
+    {
       "version": "1.2.1",
       "date": "2026-12-23",
       "en": [

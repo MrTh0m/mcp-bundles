@@ -1,0 +1,15 @@
+{
+  "stage": "experimental",
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-23",
+      "en": [
+        "First version: one tool per operation of the Open API for the VPN of a site (site to site and client to site VPN, IPsec failover, SSL VPN, WireGuard, remote access, SD-WAN, GRE and EoGRE tunnels); changes behind \"Allow changes\", each with 'confirm', SD-WAN only in the maintenance window."
+      ],
+      "fr": [
+        "Première version : un outil par opération de l'Open API pour le VPN d'un site (VPN site à site et client à site, bascule IPsec, SSL VPN, WireGuard, accès à distance, SD-WAN, tunnels GRE et EoGRE) ; modifications derrière « Autoriser les modifications », chacune avec « confirm », le SD-WAN seulement dans la fenêtre de maintenance."
+      ]
+    }
+  ]
+}

@@ -9,6 +9,8 @@ code and a `manifest.json` that says how to run it and what to ask the user.
 |---|---|---|
 | [TP-Link Omada](bundles/omada) | Omada SDN controller through its official Open API: sites, devices, clients, WAN, Wi-Fi networks, events, alerts; clients, devices, switch ports and PoE, SSIDs, LEDs, firmware | optional, off by default |
 | [TP-Link Omada Network](bundles/omada-network) | Network settings of an Omada site, one tool per Open API operation: LAN and VLANs, WAN, routing, NAT and port forwarding, DHCP, DNS, DDNS, IPTV, mDNS, VRRP, OSPF | optional, off by default |
+| [TP-Link Omada VPN](bundles/omada-vpn) | VPN of an Omada site, one tool per Open API operation: site to site and client to site VPN (IPsec, L2TP, PPTP, OpenVPN), IPsec failover, SSL VPN, WireGuard, remote access, SD-WAN, GRE and EoGRE tunnels | optional, off by default |
+| [TP-Link Omada Security](bundles/omada-security) | Security settings of an Omada site, one tool per Open API operation: ACL, firewall, IDS/IPS and threats, URL filtering, application control, attack defense, blocked countries, MAC filtering, ARP detection, DHCP snooping, session limits | optional, off by default |
 | [Synology](bundles/synology) | Security of a DSM 7 NAS: connection log (sign-ins, failures, blocks), file transfer log, auto block list and settings; block or unblock IP addresses | optional, off by default |
 | [Freebox](bundles/freebox) | Freebox OS: connection, box state, history, network devices, Wi-Fi, guest access, DHCP, port forwarding, parental control, switch ports, call log | optional, off by default |
 | [OVHcloud Domains & DNS](bundles/ovh-domains) | Domain names and DNS zones of an OVHcloud account, one tool per API operation: records, redirections, DynHost, SOA, history, name servers, DNSSEC, DS and glue records, tasks | optional, off by default |
@@ -115,7 +117,7 @@ checks run on it. Merge it after reading the release notes. By hand: change
 
 ## Generated Omada bundles
 
-The Omada family bundles (`omada-network`, and the next ones) are generated
+The Omada family bundles (`omada-network`, `omada-vpn`, `omada-security`) are generated
 from the Omada Open API description: `scripts/gen_omada.py <family>` writes
 `bundles/<family>/server/tools.json`, one tool per operation of the tags of
 the family, and the shared `shared/omada_openapi.py` serves them. The

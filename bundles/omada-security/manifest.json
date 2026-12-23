@@ -1,0 +1,133 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "omada-security",
+  "display_name": "TP-Link Omada Security",
+  "version": "0.1.0",
+  "description": "Security of a TP-Link Omada site: ACL, firewall, IDS/IPS, URL filtering, application control, attack defense, MAC filtering; changes optional.",
+  "long_description": "Covers every operation of the official Omada Open API for the security settings of a site: gateway, switch and access point ACL, firewall, IDS/IPS (settings, signatures, allow and block lists, threats), wireless IDS/IPS, URL filtering, application control (filters, rules, restrictions), attack defense, global threat management and blocked countries, MAC filtering, ARP detection, DHCP snooping, session limits. Reads by default; with 'Allow changes' the operations that change the configuration are added, each saying what it can block, with 'confirm' on deletions and on the rules that can block traffic. The Open API describes the latest controllers: an operation your controller version does not have answers 'not found'. Use it with the TP-Link Omada bundle, which covers devices, clients and monitoring. Python standard library only.",
+  "author": {
+    "name": "MrTh0m",
+    "url": "https://github.com/MrTh0m"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nidobyte-fr/mcp-bundles"
+  },
+  "license": "MIT",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  },
+  "localization": {
+    "resources": "mcpb-resources/${locale}.json",
+    "default_locale": "en-US"
+  },
+  "homepage": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/omada-security",
+  "keywords": [
+    "omada",
+    "tp-link",
+    "security",
+    "acl",
+    "firewall",
+    "ids",
+    "ips",
+    "url-filtering"
+  ],
+  "server": {
+    "type": "python",
+    "entry_point": "server/omada_security_mcp.py",
+    "mcp_config": {
+      "command": "python3",
+      "args": [
+        "${__dirname}/server/omada_security_mcp.py"
+      ],
+      "env": {
+        "OMADA_URL": "${user_config.url}",
+        "OMADA_CLIENT_ID": "${user_config.client_id}",
+        "OMADA_CLIENT_SECRET": "${user_config.client_secret}",
+        "OMADA_ID": "${user_config.omada_id}",
+        "OMADA_SITE": "${user_config.site}",
+        "OMADA_VERIFY_SSL": "${user_config.verify_ssl}",
+        "OMADA_CERT_FINGERPRINT": "${user_config.cert_fingerprint}",
+        "OMADA_ALLOW_WRITE": "${user_config.allow_write}",
+        "OMADA_MAINTENANCE_WINDOW": "${user_config.maintenance_window}"
+      }
+    }
+  },
+  "user_config": {
+    "url": {
+      "type": "string",
+      "title": "Interface access address",
+      "required": true,
+      "description": "Shown on the controller page Settings > Platform Integration > Open API, e.g. https://192.168.1.2:8043"
+    },
+    "client_id": {
+      "type": "string",
+      "title": "Client ID",
+      "required": true,
+      "description": "Of an Open API application in Client mode. Role Viewer to only read; Administrator (or a role with the matching rights) to allow changes."
+    },
+    "client_secret": {
+      "type": "string",
+      "title": "Client secret",
+      "required": true,
+      "sensitive": true,
+      "description": "Of the same Open API application."
+    },
+    "omada_id": {
+      "type": "string",
+      "title": "Omada ID",
+      "required": false,
+      "default": "",
+      "description": "Leave empty to read it from the controller."
+    },
+    "site": {
+      "type": "string",
+      "title": "Default site",
+      "required": false,
+      "default": "",
+      "description": "Name of the site used when none is given. Not needed with a single site."
+    },
+    "verify_ssl": {
+      "type": "boolean",
+      "title": "Check the controller certificate",
+      "required": false,
+      "default": true,
+      "description": "Checks that the certificate of the controller is signed by a known authority and matches its address. Leave on; for a self-signed certificate, give its fingerprint below instead of turning this off."
+    },
+    "cert_fingerprint": {
+      "type": "string",
+      "title": "Certificate fingerprint",
+      "required": false,
+      "default": "",
+      "description": "SHA-256 fingerprint of the certificate of the controller (https), to trust a self-signed certificate or one issued for another name: only this certificate is accepted. Compare it with the one the device shows; when the check fails, the error gives the fingerprint the device presented."
+    },
+    "allow_write": {
+      "type": "boolean",
+      "title": "Allow changes",
+      "required": false,
+      "default": false,
+      "description": "Add the operations that change the security settings (create, modify, delete ACL, filtering rules, allow and block lists...). Changes apply at once to the live network."
+    },
+    "maintenance_window": {
+      "type": "string",
+      "title": "Maintenance window",
+      "required": false,
+      "default": "",
+      "description": "Hours when reboots and changes that can cut the Internet may start, e.g. 01:00-06:00 or 01:00-06:00 Europe/Paris. Empty: any time."
+    }
+  },
+  "_meta": {
+    "io.github.mrth0m.mcp-bundles": {
+      "summary": "TP-Link Omada security: ACL, firewall, IDS/IPS, URL filtering, application control; changes optional",
+      "summary_fr": "Sécurité TP-Link Omada : ACL, pare-feu, IDS/IPS, filtrage d'URL, contrôle des applications ; modifications en option"
+    }
+  }
+}
