@@ -1,0 +1,15 @@
+{
+  "stage": "experimental",
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-23",
+      "en": [
+        "First version: one tool per operation of the Open API for the security settings of a site (ACL, firewall, IDS/IPS, URL filtering, application control, attack defense, blocked countries, MAC filtering, ARP detection, DHCP snooping, session limits); changes behind \"Allow changes\", with 'confirm' on deletions and on the rules that can block traffic."
+      ],
+      "fr": [
+        "Première version : un outil par opération de l'Open API pour les réglages de sécurité d'un site (ACL, pare-feu, IDS/IPS, filtrage d'URL, contrôle des applications, défense contre les attaques, pays bloqués, filtrage MAC, détection ARP, DHCP snooping, limites de sessions) ; modifications derrière « Autoriser les modifications », avec « confirm » sur les suppressions et les règles qui peuvent bloquer du trafic."
+      ]
+    }
+  ]
+}

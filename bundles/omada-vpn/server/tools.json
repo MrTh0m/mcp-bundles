@@ -1,0 +1,5233 @@
+{
+ "source": "https://raw.githubusercontent.com/Tohaker/omada-go-sdk/6f0bafa8fdb133d7917572100297b6276e47f1db/omada/api/openapi.yaml",
+ "tools": [
+  {
+   "name": "list_sd_wan_group",
+   "title": "Get SD-WAN Group Grid.",
+   "description": "Get SD-WAN Group Grid.. Get all SD-WAN Group. This interface has been deprecated. Please use the following interfaces instead: getGridSdWanGroupBrief The interface requires one of the permissions: SD WAN View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sdwan/sdwan-group",
+   "pathParams": [],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SD-WAN"
+  },
+  {
+   "name": "create_sd_wan_group",
+   "title": "Create SD-WAN Group.",
+   "description": "Create SD-WAN Group.. Create SD-WAN Group. The interface requires one of the permissions: SD WAN Modify",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sdwan/sdwan-group",
+   "pathParams": [],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "description": {
+       "description": "The description of the SD-WAN group",
+       "type": "string"
+      },
+      "enableNat": {
+       "description": "Whether the group enable SD-WAN virtual network Map",
+       "type": "boolean"
+      },
+      "ipPoolEnd": {
+       "description": "The end of the IP pool of the SD-WAN group, it is recommended to ignore it as it will be generated automatically",
+       "type": "string"
+      },
+      "ipPoolStart": {
+       "description": "The start of the IP pool of the SD-WAN group, it is recommended to ignore it as it will be generated automatically",
+       "type": "string"
+      },
+      "linkedSpokes": {
+       "description": "A list of linked-spokes of the SD-WAN group",
+       "items": {
+        "description": "A list of linked-spokes of the SD-WAN group",
+        "properties": {
+         "deviceMac1": {
+          "description": "The device MAC of one of the two linked-spokes",
+          "type": "string"
+         },
+         "deviceMac2": {
+          "description": "Another device MAC of the two linked-spokes",
+          "type": "string"
+         }
+        },
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "memberList": {
+       "description": "A list of members of the SD-WAN group",
+       "items": {
+        "description": "A list of members of the SD-WAN group",
+        "properties": {
+         "deviceMac": {
+          "description": "The device MAC of the sdWan member.",
+          "type": "string"
+         },
+         "lanNetworkInfo": {
+          "description": "A list of lan network info for SdWan Member.",
+          "items": {
+           "type": "object",
+           "description": "LanNetworkBrief (see the API documentation)"
+          },
+          "type": "array"
+         },
+         "publicIp": {
+          "description": "Whether the sdWan member has a public IP.",
+          "type": "boolean"
+         },
+         "role": {
+          "description": "The role of sdWan member, hub or spoke.",
+          "format": "int32",
+          "type": "integer"
+         },
+         "siteId": {
+          "description": "The ID of the site where the sdWan member is located.",
+          "type": "string"
+         },
+         "siteName": {
+          "description": "The name of the site where the sdWan member is located.",
+          "type": "string"
+         },
+         "wanPortsInfo": {
+          "description": "A list of device port status info for SdWan Member.",
+          "items": {
+           "type": "object",
+           "description": "OsgPortStatBrief (see the API documentation)"
+          },
+          "type": "array"
+         }
+        },
+        "required": [
+         "deviceMac",
+         "role",
+         "siteId"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "name": {
+       "description": "The name of the SD-WAN group",
+       "type": "string"
+      },
+      "natInfo": {
+       "description": "The NAT info of the SD-WAN group",
+       "properties": {
+        "customMapNetworkList": {
+         "description": "A list of the customized mapping network",
+         "items": {
+          "description": "A list of the customized mapping network",
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "defaultMapNetworkList": {
+         "description": "A list of the default mapping network",
+         "items": {
+          "description": "A list of the default mapping network",
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "networkMapList": {
+         "description": "A list of the network map item",
+         "items": {
+          "description": "A list of the network map item",
+          "properties": {
+           "gatewaySubnet": {
+            "description": "The IP range of the original network before mapping",
+            "type": "string"
+           },
+           "lanNetworkId": {
+            "description": "The ID of the original network before mapping",
+            "type": "string"
+           },
+           "mappedNetwork": {
+            "description": "mapped network",
+            "type": "string"
+           },
+           "networkType": {
+            "description": "Network type, 0/null: LAN network, 1: custom route",
+            "format": "int32",
+            "type": "integer"
+           },
+           "siteId": {
+            "description": "The ID of the site",
+            "type": "string"
+           }
+          },
+          "required": [
+           "gatewaySubnet",
+           "siteId"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "type": "object"
+      }
+     },
+     "required": [
+      "enableNat",
+      "memberList",
+      "name"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SD-WAN"
+  },
+  {
+   "name": "list_sd_wan_group_brief",
+   "title": "Get SD-WAN Group Grid brief info.",
+   "description": "Get SD-WAN Group Grid brief info.. Get all SD-WAN Group brief info. The interface requires one of the permissions: SD WAN View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sdwan/sdwan-group/brief",
+   "pathParams": [],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SD-WAN"
+  },
+  {
+   "name": "list_sd_wan_group_devices",
+   "title": "Get SD-WAN candidate devices.",
+   "description": "Get SD-WAN candidate devices.. Get SD-WAN candidate devices. The interface requires one of the permissions: SD WAN View Only",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sdwan/sdwan-group/candidate/devices",
+   "pathParams": [],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "excludeDeviceMacs": {
+       "description": "A list of exclude Device MAC for the candidate.",
+       "items": {
+        "description": "A list of exclude Device MAC for the candidate.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "filters": {
+       "additionalProperties": {
+        "type": "object"
+       },
+       "type": "object"
+      },
+      "groupId": {
+       "description": "The ID of the SD-WAN group.",
+       "type": "string"
+      },
+      "page": {
+       "description": "Start from 1.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "pageSize": {
+       "description": "It should be within the range of 1–1000.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "role": {
+       "description": "The role in SD-WAN Group. 0:Hub,1:Spoke",
+       "format": "int32",
+       "type": "integer"
+      },
+      "searchField": {
+       "type": "string"
+      },
+      "searchKey": {
+       "description": "Look for a specific piece of data.",
+       "type": "string"
+      },
+      "sorts": {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "type": "object"
+      },
+      "tunnelLimit": {
+       "description": "The maximum number of VPN tunnels that can be created. Used to filter devices that meet the minimum supported tunnel count. Only those that support a tunnel count greater than the minimum will be…",
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "page",
+      "pageSize",
+      "role",
+      "tunnelLimit"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": true,
+   "destructive": false,
+   "tag": "SD-WAN"
+  },
+  {
+   "name": "modify_lan_ip_range",
+   "title": "Modify selected LanNetwork IP.",
+   "description": "Modify selected LanNetwork IP.. Modify selected LanNetwork IP. The interface requires one of the permissions: SD WAN Modify",
+   "method": "PUT",
+   "version": "v1",
+   "path": "/sdwan/sdwan-group/lan/modify",
+   "pathParams": [],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "gatewaySubnet": {
+       "description": "The Gateway Subnet of the lan network",
+       "type": "string"
+      },
+      "id": {
+       "description": "The ID of the lan network",
+       "type": "string"
+      },
+      "ipaddrEnd": {
+       "description": "The ending host IP address of gatewaySubnet",
+       "type": "string"
+      },
+      "ipaddrStart": {
+       "description": "The starting host IP address of gatewaySubnet",
+       "type": "string"
+      },
+      "name": {
+       "description": "The name of the lan network",
+       "type": "string"
+      },
+      "siteId": {
+       "description": "The site ID of the lan network",
+       "type": "string"
+      },
+      "vlan": {
+       "description": "The vlan number of the lan network",
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "gatewaySubnet",
+      "id",
+      "ipaddrEnd",
+      "ipaddrStart",
+      "name",
+      "siteId"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SD-WAN"
+  },
+  {
+   "name": "get_sd_wan_group_devices",
+   "title": "Get current SD-WAN devices.",
+   "description": "Get current SD-WAN devices.. Get current SD-WAN devices that participate in the networking. The interface requires one of the permissions: SD WAN View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sdwan/sdwan-group/saved/devices/{groupId}",
+   "pathParams": [
+    "groupId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SD-WAN"
+  },
+  {
+   "name": "delete_sd_wan_group",
+   "title": "Delete SD-WAN Group.",
+   "description": "Delete SD-WAN Group.. Delete SD-WAN Group. The interface requires one of the permissions: SD WAN Modify",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sdwan/sdwan-group/{groupId}",
+   "pathParams": [
+    "groupId"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "SD-WAN"
+  },
+  {
+   "name": "get_current_sd_wan_group",
+   "title": "Get SD-WAN Group.",
+   "description": "Get SD-WAN Group.. Get SD-WAN Group. The interface requires one of the permissions: SD WAN View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sdwan/sdwan-group/{groupId}",
+   "pathParams": [
+    "groupId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SD-WAN"
+  },
+  {
+   "name": "modify_sd_wan_group",
+   "title": "Modify SD-WAN Group.",
+   "description": "Modify SD-WAN Group.. Modify SD-WAN Group. The interface requires one of the permissions: SD WAN Modify",
+   "method": "PUT",
+   "version": "v1",
+   "path": "/sdwan/sdwan-group/{groupId}",
+   "pathParams": [
+    "groupId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "description": {
+       "description": "The description of the SD-WAN group",
+       "type": "string"
+      },
+      "enableNat": {
+       "description": "Whether the group enable SD-WAN virtual network Map",
+       "type": "boolean"
+      },
+      "ipPoolEnd": {
+       "description": "The end of the IP pool of the SD-WAN group, it is recommended to ignore it as it will be generated automatically",
+       "type": "string"
+      },
+      "ipPoolStart": {
+       "description": "The start of the IP pool of the SD-WAN group, it is recommended to ignore it as it will be generated automatically",
+       "type": "string"
+      },
+      "linkedSpokes": {
+       "description": "A list of linked-spokes of the SD-WAN group",
+       "items": {
+        "description": "A list of linked-spokes of the SD-WAN group",
+        "properties": {
+         "deviceMac1": {
+          "description": "The device MAC of one of the two linked-spokes",
+          "type": "string"
+         },
+         "deviceMac2": {
+          "description": "Another device MAC of the two linked-spokes",
+          "type": "string"
+         }
+        },
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "memberList": {
+       "description": "A list of members of the SD-WAN group",
+       "items": {
+        "description": "A list of members of the SD-WAN group",
+        "properties": {
+         "deviceMac": {
+          "description": "The device MAC of the sdWan member.",
+          "type": "string"
+         },
+         "lanNetworkInfo": {
+          "description": "A list of lan network info for SdWan Member.",
+          "items": {
+           "type": "object",
+           "description": "LanNetworkBrief (see the API documentation)"
+          },
+          "type": "array"
+         },
+         "publicIp": {
+          "description": "Whether the sdWan member has a public IP.",
+          "type": "boolean"
+         },
+         "role": {
+          "description": "The role of sdWan member, hub or spoke.",
+          "format": "int32",
+          "type": "integer"
+         },
+         "siteId": {
+          "description": "The ID of the site where the sdWan member is located.",
+          "type": "string"
+         },
+         "siteName": {
+          "description": "The name of the site where the sdWan member is located.",
+          "type": "string"
+         },
+         "wanPortsInfo": {
+          "description": "A list of device port status info for SdWan Member.",
+          "items": {
+           "type": "object",
+           "description": "OsgPortStatBrief (see the API documentation)"
+          },
+          "type": "array"
+         }
+        },
+        "required": [
+         "deviceMac",
+         "role",
+         "siteId"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "name": {
+       "description": "The name of the SD-WAN group",
+       "type": "string"
+      },
+      "natInfo": {
+       "description": "The NAT info of the SD-WAN group",
+       "properties": {
+        "customMapNetworkList": {
+         "description": "A list of the customized mapping network",
+         "items": {
+          "description": "A list of the customized mapping network",
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "defaultMapNetworkList": {
+         "description": "A list of the default mapping network",
+         "items": {
+          "description": "A list of the default mapping network",
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "networkMapList": {
+         "description": "A list of the network map item",
+         "items": {
+          "description": "A list of the network map item",
+          "properties": {
+           "gatewaySubnet": {
+            "description": "The IP range of the original network before mapping",
+            "type": "string"
+           },
+           "lanNetworkId": {
+            "description": "The ID of the original network before mapping",
+            "type": "string"
+           },
+           "mappedNetwork": {
+            "description": "mapped network",
+            "type": "string"
+           },
+           "networkType": {
+            "description": "Network type, 0/null: LAN network, 1: custom route",
+            "format": "int32",
+            "type": "integer"
+           },
+           "siteId": {
+            "description": "The ID of the site",
+            "type": "string"
+           }
+          },
+          "required": [
+           "gatewaySubnet",
+           "siteId"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        }
+       },
+       "type": "object"
+      }
+     },
+     "required": [
+      "enableNat",
+      "memberList",
+      "name"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SD-WAN"
+  },
+  {
+   "name": "get_tunnel",
+   "title": "Get remote access tunnel",
+   "description": "Get remote access tunnel. Get remote access tunnel The interface requires one of the permissions: Site Tools Manager View Only Site Tools Manager View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/remoteAccess/tunnel",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "Remote Access"
+  },
+  {
+   "name": "add_tunnel",
+   "title": "Create new remote access tunnel",
+   "description": "Create new remote access tunnel. Create new remote access tunnel The interface requires one of the permissions: Site Tools Manager Modify Site Tools Manager Modify",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/remoteAccess/tunnel",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "appType": {
+       "description": "App type of the remote access tunnel for the local target device. HTTP, HTTPS, SSH, TELNET.",
+       "type": "string"
+      },
+      "autoLogin": {
+       "description": "If the remote access tunnel enabled auto login. true: Auto login is enabled; false: Auto login is disabled.",
+       "type": "boolean"
+      },
+      "clientDeviceType": {
+       "description": "Client's type of the remote access tunnel for the client.",
+       "type": "string"
+      },
+      "clientManager": {
+       "description": "Client's manager of the remote access tunnel for the client.",
+       "type": "boolean"
+      },
+      "clientModel": {
+       "description": "Client's model of the remote access tunnel for the client.",
+       "type": "string"
+      },
+      "clientName": {
+       "description": "Client's name of the remote access tunnel for the client.",
+       "type": "string"
+      },
+      "duration": {
+       "description": "Valid duration time of the remote access tunnel, 1-24 hours.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "localAddress": {
+       "description": "IP address of the local target device.",
+       "type": "string"
+      },
+      "localMac": {
+       "description": "Mac of the local target device.",
+       "type": "string"
+      },
+      "localPort": {
+       "description": "Port of the local target device's service.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "name": {
+       "description": "Name of the remote access tunnel.",
+       "type": "string"
+      },
+      "openStatus": {
+       "description": "If open the remote access tunnel after create.",
+       "type": "boolean"
+      },
+      "tunnelEntryType": {
+       "description": "Entry of the remote access tunnel.1: custom tunnel 2: device tunnel 3:device detail 4:client detail",
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "appType",
+      "localAddress",
+      "localPort",
+      "name"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "Remote Access"
+  },
+  {
+   "name": "get_single_device_tunnel",
+   "title": "Get single device tunnel",
+   "description": "Get single device tunnel. Get single device tunnel The interface requires one of the permissions: Site Tools Manager View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/remoteAccess/tunnel/deviceTunnel/{localMac}",
+   "pathParams": [
+    "siteId",
+    "localMac"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "Remote Access"
+  },
+  {
+   "name": "get_tunnels_status",
+   "title": "Get all remote access tunnel's status",
+   "description": "Get all remote access tunnel's status. Get all remote access tunnel's status The interface requires one of the permissions: Site Tools Manager View Only Site Tools Manager View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/remoteAccess/tunnel/status",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "Remote Access"
+  },
+  {
+   "name": "delete_tunnel",
+   "title": "Delete remote access tunnel information",
+   "description": "Delete remote access tunnel information. Delete new remote access tunnel information The interface requires one of the permissions: Site Tools Manager Modify Site Tools Manager Modify",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/remoteAccess/tunnel/{tunnelId}",
+   "pathParams": [
+    "siteId",
+    "tunnelId"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "Remote Access"
+  },
+  {
+   "name": "edit_tunnel",
+   "title": "Modify remote access tunnel information",
+   "description": "Modify remote access tunnel information. Modify remote access tunnel information The interface requires one of the permissions: Site Tools Manager Modify Site Tools Manager Modify",
+   "method": "PATCH",
+   "version": "v1",
+   "path": "/sites/{siteId}/remoteAccess/tunnel/{tunnelId}",
+   "pathParams": [
+    "siteId",
+    "tunnelId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "appType": {
+       "description": "App type of the remote access tunnel for the local target device. HTTP, HTTPS, SSH, TELNET.",
+       "type": "string"
+      },
+      "autoLogin": {
+       "description": "If the remote access tunnel enabled auto login. true: Auto login is enabled; false: Auto login is disabled.",
+       "type": "boolean"
+      },
+      "clientDeviceType": {
+       "description": "Client's type of the remote access tunnel for the client.",
+       "type": "string"
+      },
+      "clientManager": {
+       "description": "Client's manager of the remote access tunnel for the client.",
+       "type": "boolean"
+      },
+      "clientModel": {
+       "description": "Client's model of the remote access tunnel for the client.",
+       "type": "string"
+      },
+      "clientName": {
+       "description": "Client's name of the remote access tunnel for the client.",
+       "type": "string"
+      },
+      "duration": {
+       "description": "Valid duration time of the remote access tunnel, 1-24 hours.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "localAddress": {
+       "description": "IP address of the local target device.",
+       "type": "string"
+      },
+      "localMac": {
+       "description": "Mac of the local target device.",
+       "type": "string"
+      },
+      "localPort": {
+       "description": "Port of the local target device's service.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "name": {
+       "description": "Name of the remote access tunnel.",
+       "type": "string"
+      },
+      "openStatus": {
+       "description": "If open the remote access tunnel after create.",
+       "type": "boolean"
+      },
+      "tunnelEntryType": {
+       "description": "Entry of the remote access tunnel.1: custom tunnel 2: device tunnel 3:device detail 4:client detail",
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "appType"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "Remote Access"
+  },
+  {
+   "name": "get_tunnels_eweb_info",
+   "title": "Get tunnel eweb info",
+   "description": "Get tunnel eweb info. Get tunnel eweb info The interface requires one of the permissions: Site Tools Manager View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/remoteAccess/tunnel/{tunnelId}/ewebInfo",
+   "pathParams": [
+    "siteId",
+    "tunnelId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "Remote Access"
+  },
+  {
+   "name": "get_tunnel_status",
+   "title": "Get remote access tunnel's status",
+   "description": "Get remote access tunnel's status. Get remote access tunnel's status The interface requires one of the permissions: Site Tools Manager View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/remoteAccess/tunnel/{tunnelId}/status",
+   "pathParams": [
+    "siteId",
+    "tunnelId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "Remote Access"
+  },
+  {
+   "name": "modify_tunnel",
+   "title": "Enable/Disable remote access tunnel",
+   "description": "Enable/Disable remote access tunnel. Enable/Disable remote access tunnel The interface requires one of the permissions: Site Tools Manager Modify Site Tools Manager Modify",
+   "method": "PATCH",
+   "version": "v1",
+   "path": "/sites/{siteId}/remoteAccess/tunnel/{tunnelId}/status",
+   "pathParams": [
+    "siteId",
+    "tunnelId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "openStatus": {
+       "description": "Enable/Disable existing remote access tunnel. True: Enable, False: Disable",
+       "type": "boolean"
+      }
+     },
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "Remote Access"
+  },
+  {
+   "name": "list_remote_site",
+   "title": "List Remote Site",
+   "description": "List Remote Site. List Remote Site. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/remoteSites",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "batch_delete_vpn",
+   "title": "Batch delete VPN",
+   "description": "Batch delete VPN. Batch delete VPN. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "ids": {
+       "description": "ID list of batch selected VPNs.",
+       "items": {
+        "description": "ID list of batch selected VPNs.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "searchKey": {
+       "description": "The keywords of the searchIt is effected when [selectAll] is 'true'.",
+       "type": "string"
+      },
+      "selectAll": {
+       "description": "Indicates whether to select all VPNs for deletion. The behavior depends on the combination with 'ids': 1: If selectAll is true and ids is not empty: perform a reverse selection (excluding the…",
+       "type": "boolean"
+      },
+      "usage": {
+       "description": "Parameter [usage] should be a value as follows: 0, Server; 1, Client; 2, Site-To-Site.",
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": true,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_all_vpn_list",
+   "title": "Get All VPN list",
+   "description": "Get All VPN list. Get All VPN list. This interface has been deprecated. Please use the following interfaces instead: Get VPN Server summary list and Get client-to-site VPN server detail info;Get VPN Client summary…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_ssl_vpn_user_group_brief_list",
+   "title": "Get SSL VPN user Group list V2",
+   "description": "Get SSL VPN user Group list V2. Get SSL VPN user Group brief information list. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/briefusergroups",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_client_to_site_vpn_client_list",
+   "title": "Get client-to-site VPN client list",
+   "description": "Get client-to-site VPN client list. Get client-to-site VPN client list. This interface has been deprecated. Please use the following interfaces instead: Get VPN Client summary list and Get client-to-site VPN client detail info. This…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/client-to-site-vpn-clients",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "create_client_to_site_vpn_client",
+   "title": "Create client-to-site VPN client",
+   "description": "Create client-to-site VPN client. Create client-to-site VPN client. This interface has been deprecated. Please use the following interfaces instead: Create client-to-site VPN client V2. This interface had been deprecated. The…",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/client-to-site-vpn-clients",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "clientPassword": {
+       "description": "Client password should contain 1 to 64 characters.",
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      "clientUserName": {
+       "description": "Client username should contain 1 to 64 characters.",
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      "clientVpnType": {
+       "description": "Client Vpn type should be a value as follows: 0: L2TP; 1: PPTP; 2: IPSec; 3: OpenVPN.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "customNetwork": {
+       "description": "Custom networks of the VPN.",
+       "items": {
+        "description": "User remote subnets of the VPN user.",
+        "properties": {
+         "description": {
+          "description": "Description should contain 1 to 512 characters.",
+          "type": "string"
+         },
+         "ip": {
+          "description": "IP address, should be a valid IP format",
+          "type": "string"
+         },
+         "mask": {
+          "description": "IP mask, mask should be within the range of 1-32",
+          "format": "int32",
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ip",
+         "mask"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "encryption": {
+       "description": "Encryption should be a value as follows: 0: Encrypted; 1: Unencrypted.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "id": {
+       "description": "ID of the VPN.",
+       "type": "string"
+      },
+      "mode": {
+       "description": "Mode(only for server OpenVPN) should be a value as follows: 0: certification; 1: certification+account.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "name": {
+       "description": "Name should contain 1 to 63 characters.",
+       "type": "string"
+      },
+      "networkList": {
+       "description": "Network list of the VPN. Network can be created using 'Create LAN network' interface, and network ID can be obtained from 'Get LAN network list' interface.",
+       "items": {
+        "description": "Network list of the VPN. Network can be created using 'Create LAN network' interface, and network ID can be obtained from 'Get LAN network list' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "networkType": {
+       "description": "Network type should be a value as follows: 0: network list; 1: custom networks.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "openVpnMode": {
+       "description": "OpenVPN mode should be a value as follows: 0: certification; 1: certification+account.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "openVpnTunnelMode": {
+       "description": "OpenVPN tunnel mode should be a value as follows: 0: split; 1: full.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "preSharedKey": {
+       "description": "Pre-shared key of the VPN.",
+       "type": "string"
+      },
+      "remoteIp": {
+       "description": "Remote IP of the VPN. Get whether supports domain from interface 'Get client-to-site VPN client list'.",
+       "type": "string"
+      },
+      "remoteSite": {
+       "description": "Remote site of the VPN.",
+       "type": "string"
+      },
+      "remoteSubnet": {
+       "description": "Remote subnet of the VPN.",
+       "items": {
+        "description": "User remote subnets of the VPN user.",
+        "properties": {
+         "description": {
+          "description": "Description should contain 1 to 512 characters.",
+          "type": "string"
+         },
+         "ip": {
+          "description": "IP address, should be a valid IP format",
+          "type": "string"
+         },
+         "mask": {
+          "description": "IP mask, mask should be within the range of 1-32",
+          "format": "int32",
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ip",
+         "mask"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "servicePort": {
+       "description": "Service port should be within the range of 1–65535.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "serviceType": {
+       "description": "Service type should be a value as follows: 0: UDP; 1: TCP.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "status": {
+       "description": "Status of the VPN.",
+       "type": "boolean"
+      },
+      "vpnConfiguration": {
+       "description": "VPN configuration of the VPN.",
+       "properties": {
+        "fileName": {
+         "description": "File name of the VPN certificate.",
+         "type": "string"
+        },
+        "id": {
+         "description": "ID of the VPN certificate.",
+         "type": "string"
+        }
+       },
+       "type": "object"
+      },
+      "wan": {
+       "description": "WAN list of the VPN. WAN port ID can be obtained from 'Get internet basic info' interface.",
+       "items": {
+        "description": "WAN list of the VPN. WAN port ID can be obtained from 'Get internet basic info' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "workingMode": {
+       "description": "Working mode should be a value as follows: 0: NAT; 1: Routing.",
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "clientVpnType",
+      "name",
+      "wan"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "delete_client_to_site_vpn_client",
+   "title": "Delete client-to-site VPN client",
+   "description": "Delete client-to-site VPN client. Delete client-to-site VPN client. This interface has been deprecated. Please use the following interfaces instead: Delete VPN V2. This interface had been deprecated. The interface requires one of…",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/client-to-site-vpn-clients/{vpnId}",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_vpn_client_to_site_client_info",
+   "title": "Get client-to-site VPN client info",
+   "description": "Get client-to-site VPN client info. Get client-to-site VPN client info. This interface has been deprecated. Please use the following interfaces instead: Get VPN Client summary list and Get client-to-site VPN client detail info. This…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/client-to-site-vpn-clients/{vpnId}",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "modify_client_to_site_vpn_client",
+   "title": "Modify client-to-site VPN client",
+   "description": "Modify client-to-site VPN client. Modify client-to-site VPN client. This interface has been deprecated. Please use the following interfaces instead: Modify client-to-site VPN client V2. This interface had been deprecated. The…",
+   "method": "PATCH",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/client-to-site-vpn-clients/{vpnId}",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "clientPassword": {
+       "description": "Client password should contain 1 to 64 characters.",
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      "clientUserName": {
+       "description": "Client username should contain 1 to 64 characters.",
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      "clientVpnType": {
+       "description": "Client Vpn type should be a value as follows: 0: L2TP; 1: PPTP; 2: IPSec; 3: OpenVPN.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "customNetwork": {
+       "description": "Custom networks of the VPN.",
+       "items": {
+        "description": "User remote subnets of the VPN user.",
+        "properties": {
+         "description": {
+          "description": "Description should contain 1 to 512 characters.",
+          "type": "string"
+         },
+         "ip": {
+          "description": "IP address, should be a valid IP format",
+          "type": "string"
+         },
+         "mask": {
+          "description": "IP mask, mask should be within the range of 1-32",
+          "format": "int32",
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ip",
+         "mask"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "encryption": {
+       "description": "Encryption should be a value as follows: 0: Encrypted; 1: Unencrypted.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "id": {
+       "description": "ID of the VPN.",
+       "type": "string"
+      },
+      "mode": {
+       "description": "Mode(only for server OpenVPN) should be a value as follows: 0: certification; 1: certification+account.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "name": {
+       "description": "Name should contain 1 to 63 characters.",
+       "type": "string"
+      },
+      "networkList": {
+       "description": "Network list of the VPN. Network can be created using 'Create LAN network' interface, and network ID can be obtained from 'Get LAN network list' interface.",
+       "items": {
+        "description": "Network list of the VPN. Network can be created using 'Create LAN network' interface, and network ID can be obtained from 'Get LAN network list' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "networkType": {
+       "description": "Network type should be a value as follows: 0: network list; 1: custom networks.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "openVpnMode": {
+       "description": "OpenVPN mode should be a value as follows: 0: certification; 1: certification+account.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "openVpnTunnelMode": {
+       "description": "OpenVPN tunnel mode should be a value as follows: 0: split; 1: full.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "preSharedKey": {
+       "description": "Pre-shared key of the VPN.",
+       "type": "string"
+      },
+      "remoteIp": {
+       "description": "Remote IP of the VPN. Get whether supports domain from interface 'Get client-to-site VPN client list'.",
+       "type": "string"
+      },
+      "remoteSite": {
+       "description": "Remote site of the VPN.",
+       "type": "string"
+      },
+      "remoteSubnet": {
+       "description": "Remote subnet of the VPN.",
+       "items": {
+        "description": "User remote subnets of the VPN user.",
+        "properties": {
+         "description": {
+          "description": "Description should contain 1 to 512 characters.",
+          "type": "string"
+         },
+         "ip": {
+          "description": "IP address, should be a valid IP format",
+          "type": "string"
+         },
+         "mask": {
+          "description": "IP mask, mask should be within the range of 1-32",
+          "format": "int32",
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ip",
+         "mask"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "servicePort": {
+       "description": "Service port should be within the range of 1–65535.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "serviceType": {
+       "description": "Service type should be a value as follows: 0: UDP; 1: TCP.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "status": {
+       "description": "Status of the VPN.",
+       "type": "boolean"
+      },
+      "vpnConfiguration": {
+       "description": "VPN configuration of the VPN.",
+       "properties": {
+        "fileName": {
+         "description": "File name of the VPN certificate.",
+         "type": "string"
+        },
+        "id": {
+         "description": "ID of the VPN certificate.",
+         "type": "string"
+        }
+       },
+       "type": "object"
+      },
+      "wan": {
+       "description": "WAN list of the VPN. WAN port ID can be obtained from 'Get internet basic info' interface.",
+       "items": {
+        "description": "WAN list of the VPN. WAN port ID can be obtained from 'Get internet basic info' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "workingMode": {
+       "description": "Working mode should be a value as follows: 0: NAT; 1: Routing.",
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "clientVpnType",
+      "name",
+      "wan"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_client_to_site_vpn_server_list",
+   "title": "Get client-to-site VPN server list",
+   "description": "Get client-to-site VPN server list. Get client-to-site VPN server list. This interface has been deprecated. Please use the following interfaces instead: Get VPN Server summary list and Get client-to-site VPN server detail info. This…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/client-to-site-vpn-servers",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "create_client_to_site_vpn_server",
+   "title": "Create client-to-site VPN server",
+   "description": "Create client-to-site VPN server. Create client-to-site VPN server. This interface has been deprecated. Please use the following interfaces instead: Create client-to-site VPN server V2. This interface had been deprecated. The…",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/client-to-site-vpn-servers",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "accountPassword": {
+       "description": "Account password of the VPN, only for server OpenVPN.",
+       "type": "boolean"
+      },
+      "advancedSetting": {
+       "description": "Advanced setting list of the VPN, only for IPSec type.",
+       "properties": {
+        "dpd": {
+         "description": "DPD of the VPN advanced setting.",
+         "type": "boolean"
+        },
+        "dpdInterval": {
+         "description": "DPD interval of the VPN advanced setting should be within the range of 1-300 seconds.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "encapsulationMode": {
+         "description": "Encapsulation mode should be a value as follows: 0: Tunnel Mode; 1: Transport Mode.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "exchangeMode": {
+         "description": "Exchange mode should be a value as follows: 0: Main Mode; 1: Aggressive Mode.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "keyExchangeVersion": {
+         "description": "Key exchange version should be a value as follows: 0: IKEv1; 1: IKEv2.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "localIdType": {
+         "description": "Local ID type should be a value as follows: 0: IP Address; 1: Name.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "localName": {
+         "description": "Local name of the VPN advanced setting.",
+         "type": "string"
+        },
+        "negotiationMode": {
+         "description": "Negotiation mode should be a value as follows: 0: Initiator; 1: Aggressive Mode.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "pfs": {
+         "description": "PFS should be a value as follows: 0: None; 1: dh1; 2: dh2; 3: dh5; 14: dh14; 15: dh15.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase1Proposal1": {
+         "description": "Phase1 proposal1 should be a value as follows: 0: MD5; 1: SHA1; 2: SHA256; 3: SHA384; 4: SHA512.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase1Proposal2": {
+         "description": "Phase1 proposal2 should be a value as follows: 0: DES; 1: 3DES; 2: AES128; 3: AES192; 4: AES256.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase1Proposal3": {
+         "description": "Phase1 proposal3 should be a value as follows: 0: DH1; 1: DH2; 2: DH5; 3: DH14; 4: DH15; 5: DH16; 6: DH19; 7: DH20; 8: DH21; 9: DH25; 10: DH26.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase2Proposal1": {
+         "description": "Phase2 proposal1 should be a value as follows: 0: AH; 1: ESP.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase2Proposal2": {
+         "description": "Phase2 proposal2 should be a value as follows: 0: MD5; 1: SHA1; 2: SHA256; 3: SHA384; 4:SHA512.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase2Proposal3": {
+         "description": "Phase2 proposal3 should be a value as follows: 0: DES; 1: 3DES; 2: AES128; 3: AES192; 4: AES256.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "remoteIdType": {
+         "description": "Remote ID type should be a value as follows: 0: IP Address; 1: Name.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "remoteName": {
+         "description": "Remote name of the VPN advanced setting.",
+         "type": "string"
+        },
+        "saLifetime": {
+         "description": "SA lifetime of the VPN advanced setting should be within the range of 60-604800 seconds.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "saLifetime2": {
+         "description": "SA lifetime2 of the VPN advanced setting should be within the range of 120-604800 seconds.",
+         "format": "int32",
+         "type": "integer"
+        }
+       },
+       "type": "object"
+      },
+      "authMode": {
+       "description": "Authentication mode should be a value as follows: 0: Local; 1: LDAP.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "clientVpnType": {
+       "description": "Client Vpn type should be a value as follows: 0: L2TP; 1: PPTP; 2: IPSec; 3: OpenVPN.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "customNetwork": {
+       "description": "Custom networks of the VPN.",
+       "items": {
+        "description": "User remote subnets of the VPN user.",
+        "properties": {
+         "description": {
+          "description": "Description should contain 1 to 512 characters.",
+          "type": "string"
+         },
+         "ip": {
+          "description": "IP address, should be a valid IP format",
+          "type": "string"
+         },
+         "mask": {
+          "description": "IP mask, mask should be within the range of 1-32",
+          "format": "int32",
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ip",
+         "mask"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "encryption": {
+       "description": "Encryption should be a value as follows: 0: Encrypted; 1: Unencrypted.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "id": {
+       "description": "ID of the VPN.",
+       "type": "string"
+      },
+      "ipPool": {
+       "description": "User remote subnets of the VPN user.",
+       "properties": {
+        "description": {
+         "description": "Description should contain 1 to 512 characters.",
+         "type": "string"
+        },
+        "ip": {
+         "description": "IP address, should be a valid IP format",
+         "type": "string"
+        },
+        "mask": {
+         "description": "IP mask, mask should be within the range of 1-32",
+         "format": "int32",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "ip",
+        "mask"
+       ],
+       "type": "object"
+      },
+      "ipPoolEnd": {
+       "description": "The end IP of the IP pool.",
+       "type": "string"
+      },
+      "ipPoolStart": {
+       "description": "The start IP of the IP pool.",
+       "type": "string"
+      },
+      "ipPoolType": {
+       "description": "IP pool type should be a value as follows: 0: Ip Address/Mask; 1: Ip Address Range.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "name": {
+       "description": "Name should contain 1 to 63 characters.",
+       "type": "string"
+      },
+      "networkList": {
+       "description": "Network list of the VPN. Network can be created using 'Create LAN network' interface, and network ID can be obtained from 'Get LAN network list' interface.",
+       "items": {
+        "description": "Network list of the VPN. Network can be created using 'Create LAN network' interface, and network ID can be obtained from 'Get LAN network list' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "networkType": {
+       "description": "Network type should be a value as follows: 0: network list; 1: custom networks.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "openVpnMode": {
+       "description": "OpenVPN mode should be a value as follows: 0: certification; 1: certification+account.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "preSharedKey": {
+       "description": "Pre-shared key of the VPN.",
+       "type": "string"
+      },
+      "primaryDns": {
+       "description": "Primary DNS of the VPN.",
+       "type": "string"
+      },
+      "remoteIp": {
+       "description": "Remote IP of the VPN",
+       "type": "string"
+      },
+      "secondaryDns": {
+       "description": "Secondary DNS of the VPN.",
+       "type": "string"
+      },
+      "servicePort": {
+       "description": "Service port should be within the range of 1–65535.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "serviceType": {
+       "description": "Service type of the VPN.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "status": {
+       "description": "Status of the VPN.",
+       "type": "boolean"
+      },
+      "tunnelMode": {
+       "description": "Tunnel mode(only for server OpenVPN)should be a value as follows: 0: split; 1: full.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "wan": {
+       "description": "WAN list of the VPN. WAN port ID can be obtained from 'Get internet basic info' interface.",
+       "items": {
+        "description": "WAN list of the VPN. WAN port ID can be obtained from 'Get internet basic info' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "clientVpnType",
+      "ipPool",
+      "name",
+      "wan"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "delete_client_to_site_vpn_server",
+   "title": "Delete client-to-site VPN server",
+   "description": "Delete client-to-site VPN server. Delete client-to-site VPN server. This interface has been deprecated. Please use the following interfaces instead: Delete VPN V2. This interface had been deprecated. The interface requires one of…",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/client-to-site-vpn-servers/{vpnId}",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_client_to_site_vpn_server_info",
+   "title": "Get client-to-site VPN server info",
+   "description": "Get client-to-site VPN server info. Get client-to-site VPN server info. This interface has been deprecated. Please use the following interfaces instead: Get VPN Server summary list and Get client-to-site VPN server detail info. This…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/client-to-site-vpn-servers/{vpnId}",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "modify_client_to_site_vpn_server",
+   "title": "Modify client-to-site VPN server",
+   "description": "Modify client-to-site VPN server. Modify client-to-site VPN server. This interface has been deprecated. Please use the following interfaces instead: Modify client-to-site VPN server V2. This interface had been deprecated. The…",
+   "method": "PATCH",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/client-to-site-vpn-servers/{vpnId}",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "accountPassword": {
+       "description": "Account password of the VPN, only for server OpenVPN.",
+       "type": "boolean"
+      },
+      "advancedSetting": {
+       "description": "Advanced setting list of the VPN, only for IPSec type.",
+       "properties": {
+        "dpd": {
+         "description": "DPD of the VPN advanced setting.",
+         "type": "boolean"
+        },
+        "dpdInterval": {
+         "description": "DPD interval of the VPN advanced setting should be within the range of 1-300 seconds.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "encapsulationMode": {
+         "description": "Encapsulation mode should be a value as follows: 0: Tunnel Mode; 1: Transport Mode.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "exchangeMode": {
+         "description": "Exchange mode should be a value as follows: 0: Main Mode; 1: Aggressive Mode.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "keyExchangeVersion": {
+         "description": "Key exchange version should be a value as follows: 0: IKEv1; 1: IKEv2.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "localIdType": {
+         "description": "Local ID type should be a value as follows: 0: IP Address; 1: Name.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "localName": {
+         "description": "Local name of the VPN advanced setting.",
+         "type": "string"
+        },
+        "negotiationMode": {
+         "description": "Negotiation mode should be a value as follows: 0: Initiator; 1: Aggressive Mode.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "pfs": {
+         "description": "PFS should be a value as follows: 0: None; 1: dh1; 2: dh2; 3: dh5; 14: dh14; 15: dh15.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase1Proposal1": {
+         "description": "Phase1 proposal1 should be a value as follows: 0: MD5; 1: SHA1; 2: SHA256; 3: SHA384; 4: SHA512.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase1Proposal2": {
+         "description": "Phase1 proposal2 should be a value as follows: 0: DES; 1: 3DES; 2: AES128; 3: AES192; 4: AES256.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase1Proposal3": {
+         "description": "Phase1 proposal3 should be a value as follows: 0: DH1; 1: DH2; 2: DH5; 3: DH14; 4: DH15; 5: DH16; 6: DH19; 7: DH20; 8: DH21; 9: DH25; 10: DH26.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase2Proposal1": {
+         "description": "Phase2 proposal1 should be a value as follows: 0: AH; 1: ESP.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase2Proposal2": {
+         "description": "Phase2 proposal2 should be a value as follows: 0: MD5; 1: SHA1; 2: SHA256; 3: SHA384; 4:SHA512.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase2Proposal3": {
+         "description": "Phase2 proposal3 should be a value as follows: 0: DES; 1: 3DES; 2: AES128; 3: AES192; 4: AES256.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "remoteIdType": {
+         "description": "Remote ID type should be a value as follows: 0: IP Address; 1: Name.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "remoteName": {
+         "description": "Remote name of the VPN advanced setting.",
+         "type": "string"
+        },
+        "saLifetime": {
+         "description": "SA lifetime of the VPN advanced setting should be within the range of 60-604800 seconds.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "saLifetime2": {
+         "description": "SA lifetime2 of the VPN advanced setting should be within the range of 120-604800 seconds.",
+         "format": "int32",
+         "type": "integer"
+        }
+       },
+       "type": "object"
+      },
+      "authMode": {
+       "description": "Authentication mode should be a value as follows: 0: Local; 1: LDAP.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "clientVpnType": {
+       "description": "Client Vpn type should be a value as follows: 0: L2TP; 1: PPTP; 2: IPSec; 3: OpenVPN.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "customNetwork": {
+       "description": "Custom networks of the VPN.",
+       "items": {
+        "description": "User remote subnets of the VPN user.",
+        "properties": {
+         "description": {
+          "description": "Description should contain 1 to 512 characters.",
+          "type": "string"
+         },
+         "ip": {
+          "description": "IP address, should be a valid IP format",
+          "type": "string"
+         },
+         "mask": {
+          "description": "IP mask, mask should be within the range of 1-32",
+          "format": "int32",
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ip",
+         "mask"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "encryption": {
+       "description": "Encryption should be a value as follows: 0: Encrypted; 1: Unencrypted.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "id": {
+       "description": "ID of the VPN.",
+       "type": "string"
+      },
+      "ipPool": {
+       "description": "User remote subnets of the VPN user.",
+       "properties": {
+        "description": {
+         "description": "Description should contain 1 to 512 characters.",
+         "type": "string"
+        },
+        "ip": {
+         "description": "IP address, should be a valid IP format",
+         "type": "string"
+        },
+        "mask": {
+         "description": "IP mask, mask should be within the range of 1-32",
+         "format": "int32",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "ip",
+        "mask"
+       ],
+       "type": "object"
+      },
+      "ipPoolEnd": {
+       "description": "The end IP of the IP pool.",
+       "type": "string"
+      },
+      "ipPoolStart": {
+       "description": "The start IP of the IP pool.",
+       "type": "string"
+      },
+      "ipPoolType": {
+       "description": "IP pool type should be a value as follows: 0: Ip Address/Mask; 1: Ip Address Range.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "name": {
+       "description": "Name should contain 1 to 63 characters.",
+       "type": "string"
+      },
+      "networkList": {
+       "description": "Network list of the VPN. Network can be created using 'Create LAN network' interface, and network ID can be obtained from 'Get LAN network list' interface.",
+       "items": {
+        "description": "Network list of the VPN. Network can be created using 'Create LAN network' interface, and network ID can be obtained from 'Get LAN network list' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "networkType": {
+       "description": "Network type should be a value as follows: 0: network list; 1: custom networks.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "openVpnMode": {
+       "description": "OpenVPN mode should be a value as follows: 0: certification; 1: certification+account.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "preSharedKey": {
+       "description": "Pre-shared key of the VPN.",
+       "type": "string"
+      },
+      "primaryDns": {
+       "description": "Primary DNS of the VPN.",
+       "type": "string"
+      },
+      "remoteIp": {
+       "description": "Remote IP of the VPN",
+       "type": "string"
+      },
+      "secondaryDns": {
+       "description": "Secondary DNS of the VPN.",
+       "type": "string"
+      },
+      "servicePort": {
+       "description": "Service port should be within the range of 1–65535.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "serviceType": {
+       "description": "Service type of the VPN.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "status": {
+       "description": "Status of the VPN.",
+       "type": "boolean"
+      },
+      "tunnelMode": {
+       "description": "Tunnel mode(only for server OpenVPN)should be a value as follows: 0: split; 1: full.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "wan": {
+       "description": "WAN list of the VPN. WAN port ID can be obtained from 'Get internet basic info' interface.",
+       "items": {
+        "description": "WAN list of the VPN. WAN port ID can be obtained from 'Get internet basic info' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "clientVpnType",
+      "ipPool",
+      "name",
+      "wan"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_client_to_site_vpn_server_user_list",
+   "title": "Get user list for client-to-site VPN server",
+   "description": "Get user list for client-to-site VPN server. Get user list for client-to-site VPN server. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/client-to-site-vpn-servers/{vpnId}/users",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_vpn_default_value",
+   "title": "Get default value for VPN",
+   "description": "Get default value for VPN. Get default value for VPN. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/defaultValue",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "type": {
+       "description": "Parameter [type] should be a value as follows: 0, name; 1, port; 2, tunnelIp.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "usage": {
+       "description": "Parameter [usage] should not be null when parameter [type] is name. Parameter [usage] should be a value as follows: 0, server; 1, client; 2, site-to-site.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "vpnType": {
+       "description": "Parameter [vpnType] should not be null when parameter [type] is port. Parameter [vpnType] should be a value as follows: 3, Open VPN; 4, Wire Guard; 5, SSL VPN.",
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_gre_tunnel_config",
+   "title": "Get EoGRE tunnel config",
+   "description": "Get EoGRE tunnel config. Get EoGRE tunnel config The interface requires one of the permissions: Site Settings Manager View Only Device Config Page View Only The possible error code for the interface in the returned body is…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/gre-tunnel",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "EoGRE Tunnel"
+  },
+  {
+   "name": "modify_gre_tunnel_config",
+   "title": "Modify EoGRE tunnel config",
+   "description": "Modify EoGRE tunnel config. Modify EoGRE tunnel config The interface requires one of the permissions: Site Settings Manager Modify Device Config Page Modify The possible error code for the interface in the returned body is one…",
+   "method": "PUT",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/gre-tunnel",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "greEnable": {
+       "description": "EoGRE Tunnel global config status; True: enable, false: disable.",
+       "type": "boolean"
+      },
+      "interval": {
+       "description": "EoGRE Tunnel keep interval config(Unit: Seconds); It should be within the range of 10–600.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "maxCount": {
+       "description": "EoGRE Tunnel max keepalive skip count config; It should be within the range of 3–10.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "primaryAddress": {
+       "description": "EoGRE Tunnel primary gateway IP address config",
+       "type": "string"
+      },
+      "secondaryAddress": {
+       "description": "EoGRE Tunnel secondary gateway IP address config",
+       "type": "string"
+      },
+      "tunnelMtu": {
+       "description": "Maximum Transmission Unit. The value of parameter [tunnelMtu] should be between [850, 1500].",
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "greEnable",
+      "tunnelMtu"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "EoGRE Tunnel"
+  },
+  {
+   "name": "get_vpn_available_ip_pool",
+   "title": "Get available IP pools for VPN",
+   "description": "Get available IP pools for VPN. Get available IP pools for VPN. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ippool",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "list_ipsec_failover",
+   "title": "Get IPsec failover list",
+   "description": "Get IPsec failover list. Get IPsec failover list. This interface has been deprecated. Please use the following interfaces instead: Get VPN Site to Site summary list and Get site-to-site VPN detail info. This interface had…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ipsec_failovers",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "create_ipsec_failover",
+   "title": "Create IPsec failover",
+   "description": "Create IPsec failover. Create IPsec failover. This interface has been deprecated. Please use the following interfaces instead: Create site-to-site VPN by manual or Modify site-to-site VPN by manual. This interface had…",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ipsec_failovers",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "candidates": {
+       "description": "Candidates of the IPSec failover. IPsec VPN can be created using 'Create site-to-site VPN' interface, and ID can be obtained from 'Get site-to-site VPN list' interface.",
+       "items": {
+        "description": "Candidates of the IPSec failover. IPsec VPN can be created using 'Create site-to-site VPN' interface, and ID can be obtained from 'Get site-to-site VPN list' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "failback": {
+       "description": "Failback of the IPSec failover.",
+       "type": "boolean"
+      },
+      "failbackTime": {
+       "description": "Failback time should be within the range of 10–3600s.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "id": {
+       "description": "ID of the IPSec failover.",
+       "type": "string"
+      },
+      "name": {
+       "description": "Name should contain 1 to 64 characters.",
+       "type": "string"
+      },
+      "primary": {
+       "description": "Primary of the IPSec failover. IPsec VPN can be created using 'Create site-to-site VPN' interface, and ID can be obtained from 'Get site-to-site VPN list' interface.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "candidates",
+      "name",
+      "primary"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "delete_ipsec_failover",
+   "title": "Delete IPsec failover",
+   "description": "Delete IPsec failover. Delete IPsec failover. This interface has been deprecated. Please use the following interfaces instead: Modify site-to-site VPN by manual. This interface had been deprecated. The interface requires…",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ipsec_failovers/{failoverId}",
+   "pathParams": [
+    "siteId",
+    "failoverId"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "VPN"
+  },
+  {
+   "name": "modify_ipsec_failover",
+   "title": "Modify IPsec failover",
+   "description": "Modify IPsec failover. Modify IPsec failover. This interface has been deprecated. Please use the following interfaces instead: Modify site-to-site VPN by manual. This interface had been deprecated. The interface requires…",
+   "method": "PATCH",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ipsec_failovers/{failoverId}",
+   "pathParams": [
+    "siteId",
+    "failoverId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "candidates": {
+       "description": "Candidates of the IPSec failover. IPsec VPN can be created using 'Create site-to-site VPN' interface, and ID can be obtained from 'Get site-to-site VPN list' interface.",
+       "items": {
+        "description": "Candidates of the IPSec failover. IPsec VPN can be created using 'Create site-to-site VPN' interface, and ID can be obtained from 'Get site-to-site VPN list' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "failback": {
+       "description": "Failback of the IPSec failover.",
+       "type": "boolean"
+      },
+      "failbackTime": {
+       "description": "Failback time should be within the range of 10–3600s.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "id": {
+       "description": "ID of the IPSec failover.",
+       "type": "string"
+      },
+      "name": {
+       "description": "Name should contain 1 to 64 characters.",
+       "type": "string"
+      },
+      "primary": {
+       "description": "Primary of the IPSec failover. IPsec VPN can be created using 'Create site-to-site VPN' interface, and ID can be obtained from 'Get site-to-site VPN list' interface.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "candidates",
+      "name",
+      "primary"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_vpn_pre_shared_key",
+   "title": "Generate a random pre-shared key for IPSec",
+   "description": "Generate a random pre-shared key for IPSec. Generate a random pre-shared key for IPSec. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/psk",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_site_to_site_vpn_list",
+   "title": "Get site-to-site VPN list",
+   "description": "Get site-to-site VPN list. Get site-to-site VPN list. This interface has been deprecated. Please use the following interfaces instead: Get VPN Site to Site summary list and Get site-to-site VPN detail info. This interface had…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/site-to-site-vpns",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "create_site_to_site_vpn",
+   "title": "Create site-to-site VPN",
+   "description": "Create site-to-site VPN. Create site-to-site VPN. This interface has been deprecated. Please use the following interfaces instead: Create site-to-site VPN by auto or Create site-to-site VPN by manual. This interface had…",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/site-to-site-vpns",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "advancedSetting": {
+       "description": "Advanced setting list of the VPN, only for IPSec type.",
+       "properties": {
+        "dpd": {
+         "description": "DPD of the VPN advanced setting.",
+         "type": "boolean"
+        },
+        "dpdInterval": {
+         "description": "DPD interval of the VPN advanced setting should be within the range of 1-300 seconds.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "encapsulationMode": {
+         "description": "Encapsulation mode should be a value as follows: 0: Tunnel Mode; 1: Transport Mode.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "exchangeMode": {
+         "description": "Exchange mode should be a value as follows: 0: Main Mode; 1: Aggressive Mode.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "keyExchangeVersion": {
+         "description": "Key exchange version should be a value as follows: 0: IKEv1; 1: IKEv2.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "localIdType": {
+         "description": "Local ID type should be a value as follows: 0: IP Address; 1: Name.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "localName": {
+         "description": "Local name of the VPN advanced setting.",
+         "type": "string"
+        },
+        "negotiationMode": {
+         "description": "Negotiation mode should be a value as follows: 0: Initiator; 1: Aggressive Mode.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "pfs": {
+         "description": "PFS should be a value as follows: 0: None; 1: dh1; 2: dh2; 3: dh5; 14: dh14; 15: dh15.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase1Proposal1": {
+         "description": "Phase1 proposal1 should be a value as follows: 0: MD5; 1: SHA1; 2: SHA256; 3: SHA384; 4: SHA512.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase1Proposal2": {
+         "description": "Phase1 proposal2 should be a value as follows: 0: DES; 1: 3DES; 2: AES128; 3: AES192; 4: AES256.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase1Proposal3": {
+         "description": "Phase1 proposal3 should be a value as follows: 0: DH1; 1: DH2; 2: DH5; 3: DH14; 4: DH15; 5: DH16; 6: DH19; 7: DH20; 8: DH21; 9: DH25; 10: DH26.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase2Proposal1": {
+         "description": "Phase2 proposal1 should be a value as follows: 0: AH; 1: ESP.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase2Proposal2": {
+         "description": "Phase2 proposal2 should be a value as follows: 0: MD5; 1: SHA1; 2: SHA256; 3: SHA384; 4:SHA512.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase2Proposal3": {
+         "description": "Phase2 proposal3 should be a value as follows: 0: DES; 1: 3DES; 2: AES128; 3: AES192; 4: AES256.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "remoteIdType": {
+         "description": "Remote ID type should be a value as follows: 0: IP Address; 1: Name.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "remoteName": {
+         "description": "Remote name of the VPN advanced setting.",
+         "type": "string"
+        },
+        "saLifetime": {
+         "description": "SA lifetime of the VPN advanced setting should be within the range of 60-604800 seconds.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "saLifetime2": {
+         "description": "SA lifetime2 of the VPN advanced setting should be within the range of 120-604800 seconds.",
+         "format": "int32",
+         "type": "integer"
+        }
+       },
+       "type": "object"
+      },
+      "customNetwork": {
+       "description": "Custom networks of the VPN, only for Manual IPSec type.",
+       "items": {
+        "description": "User remote subnets of the VPN user.",
+        "properties": {
+         "description": {
+          "description": "Description should contain 1 to 512 characters.",
+          "type": "string"
+         },
+         "ip": {
+          "description": "IP address, should be a valid IP format",
+          "type": "string"
+         },
+         "mask": {
+          "description": "IP mask, mask should be within the range of 1-32",
+          "format": "int32",
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ip",
+         "mask"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "id": {
+       "description": "ID of the VPN.",
+       "type": "string"
+      },
+      "name": {
+       "description": "Name should contain 1 to 63 characters.",
+       "type": "string"
+      },
+      "networkList": {
+       "description": "Network list of the VPN, only for Manual IPSec type. Network can be created using 'Create LAN network' interface, and network ID can be obtained from 'Get LAN network list' interface.",
+       "items": {
+        "description": "Network list of the VPN, only for Manual IPSec type. Network can be created using 'Create LAN network' interface, and network ID can be obtained from 'Get LAN network list' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "networkType": {
+       "description": "Network type should be a value as follows: 0: network list; 1: custom networks.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "preSharedKey": {
+       "description": "Pre-shared key of the VPN, only for Manual IPSec type.",
+       "type": "string"
+      },
+      "remoteIp": {
+       "description": "Remote IP of the VPN, only for Manual IPSec type.",
+       "type": "string"
+      },
+      "remoteSite": {
+       "description": "Remote site of the VPN, only for Auto IPSec type.",
+       "type": "string"
+      },
+      "remoteSubnet": {
+       "description": "Remote subnet of the VPN, only for Manual IPSec type.",
+       "items": {
+        "description": "User remote subnets of the VPN user.",
+        "properties": {
+         "description": {
+          "description": "Description should contain 1 to 512 characters.",
+          "type": "string"
+         },
+         "ip": {
+          "description": "IP address, should be a valid IP format",
+          "type": "string"
+         },
+         "mask": {
+          "description": "IP mask, mask should be within the range of 1-32",
+          "format": "int32",
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ip",
+         "mask"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "siteVpnType": {
+       "description": "Site VPN type should be a value as follows: 0: Auto IPSec; 1: Manual IPSec.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "status": {
+       "description": "Status of the VPN.",
+       "type": "boolean"
+      },
+      "wan": {
+       "description": "WAN list of the VPN, only for Manual IPSec type. WAN port ID can be obtained from 'Get internet basic info' interface.",
+       "items": {
+        "description": "WAN list of the VPN, only for Manual IPSec type. WAN port ID can be obtained from 'Get internet basic info' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "name",
+      "siteVpnType",
+      "status"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "create_s2_sauto_vpn",
+   "title": "Create site-to-site VPN by auto",
+   "description": "Create site-to-site VPN by auto. Create site-to-site VPN by auto. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned body…",
+   "method": "POST",
+   "version": "v2",
+   "path": "/sites/{siteId}/vpn/site-to-site-vpns/auto",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "name": {
+       "description": "Name should contain 1 to 63 characters.",
+       "type": "string"
+      },
+      "remoteSite": {
+       "description": "Remote site of the VPN.",
+       "type": "string"
+      },
+      "status": {
+       "description": "Status of the VPN.",
+       "type": "boolean"
+      },
+      "vpnType": {
+       "description": "Vpn type should be a value as follows: 2: IPSec; 4: WireGuard.",
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "name",
+      "remoteSite",
+      "status",
+      "vpnType"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "modify_s2_sauto_vpn",
+   "title": "Modify site-to-site VPN by auto",
+   "description": "Modify site-to-site VPN by auto. Modify site-to-site VPN by auto. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned body…",
+   "method": "PATCH",
+   "version": "v2",
+   "path": "/sites/{siteId}/vpn/site-to-site-vpns/auto/{vpnId}",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "name": {
+       "description": "Name should contain 1 to 63 characters.",
+       "type": "string"
+      },
+      "remoteSite": {
+       "description": "Remote site of the VPN.",
+       "type": "string"
+      },
+      "status": {
+       "description": "Status of the VPN.",
+       "type": "boolean"
+      },
+      "vpnType": {
+       "description": "Vpn type should be a value as follows: 2: IPSec; 4: WireGuard.",
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "name",
+      "remoteSite",
+      "status",
+      "vpnType"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "delete_site_to_site_vpn",
+   "title": "Delete site-to-site VPN",
+   "description": "Delete site-to-site VPN. Delete site-to-site VPN. This interface has been deprecated. Please use the following interfaces instead: Delete VPN V2. This interface had been deprecated. The interface requires one of the…",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/site-to-site-vpns/{vpnId}",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_site_to_site_vpn_info",
+   "title": "Get site-to-site VPN info",
+   "description": "Get site-to-site VPN info. Get site-to-site VPN info. This interface has been deprecated. Please use the following interfaces instead: Get VPN Site to Site summary list and Get site-to-site VPN detail info. This interface had…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/site-to-site-vpns/{vpnId}",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "modify_site_to_site_vpn",
+   "title": "Modify site-to-site VPN",
+   "description": "Modify site-to-site VPN. Modify site-to-site VPN. This interface has been deprecated. Please use the following interfaces instead: Modify site-to-site VPN by auto or Modify site-to-site VPN by manual. The interface requires…",
+   "method": "PATCH",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/site-to-site-vpns/{vpnId}",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "advancedSetting": {
+       "description": "Advanced setting list of the VPN, only for IPSec type.",
+       "properties": {
+        "dpd": {
+         "description": "DPD of the VPN advanced setting.",
+         "type": "boolean"
+        },
+        "dpdInterval": {
+         "description": "DPD interval of the VPN advanced setting should be within the range of 1-300 seconds.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "encapsulationMode": {
+         "description": "Encapsulation mode should be a value as follows: 0: Tunnel Mode; 1: Transport Mode.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "exchangeMode": {
+         "description": "Exchange mode should be a value as follows: 0: Main Mode; 1: Aggressive Mode.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "keyExchangeVersion": {
+         "description": "Key exchange version should be a value as follows: 0: IKEv1; 1: IKEv2.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "localIdType": {
+         "description": "Local ID type should be a value as follows: 0: IP Address; 1: Name.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "localName": {
+         "description": "Local name of the VPN advanced setting.",
+         "type": "string"
+        },
+        "negotiationMode": {
+         "description": "Negotiation mode should be a value as follows: 0: Initiator; 1: Aggressive Mode.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "pfs": {
+         "description": "PFS should be a value as follows: 0: None; 1: dh1; 2: dh2; 3: dh5; 14: dh14; 15: dh15.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase1Proposal1": {
+         "description": "Phase1 proposal1 should be a value as follows: 0: MD5; 1: SHA1; 2: SHA256; 3: SHA384; 4: SHA512.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase1Proposal2": {
+         "description": "Phase1 proposal2 should be a value as follows: 0: DES; 1: 3DES; 2: AES128; 3: AES192; 4: AES256.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase1Proposal3": {
+         "description": "Phase1 proposal3 should be a value as follows: 0: DH1; 1: DH2; 2: DH5; 3: DH14; 4: DH15; 5: DH16; 6: DH19; 7: DH20; 8: DH21; 9: DH25; 10: DH26.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase2Proposal1": {
+         "description": "Phase2 proposal1 should be a value as follows: 0: AH; 1: ESP.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase2Proposal2": {
+         "description": "Phase2 proposal2 should be a value as follows: 0: MD5; 1: SHA1; 2: SHA256; 3: SHA384; 4:SHA512.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "phase2Proposal3": {
+         "description": "Phase2 proposal3 should be a value as follows: 0: DES; 1: 3DES; 2: AES128; 3: AES192; 4: AES256.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "remoteIdType": {
+         "description": "Remote ID type should be a value as follows: 0: IP Address; 1: Name.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "remoteName": {
+         "description": "Remote name of the VPN advanced setting.",
+         "type": "string"
+        },
+        "saLifetime": {
+         "description": "SA lifetime of the VPN advanced setting should be within the range of 60-604800 seconds.",
+         "format": "int32",
+         "type": "integer"
+        },
+        "saLifetime2": {
+         "description": "SA lifetime2 of the VPN advanced setting should be within the range of 120-604800 seconds.",
+         "format": "int32",
+         "type": "integer"
+        }
+       },
+       "type": "object"
+      },
+      "customNetwork": {
+       "description": "Custom networks of the VPN, only for Manual IPSec type.",
+       "items": {
+        "description": "User remote subnets of the VPN user.",
+        "properties": {
+         "description": {
+          "description": "Description should contain 1 to 512 characters.",
+          "type": "string"
+         },
+         "ip": {
+          "description": "IP address, should be a valid IP format",
+          "type": "string"
+         },
+         "mask": {
+          "description": "IP mask, mask should be within the range of 1-32",
+          "format": "int32",
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ip",
+         "mask"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "id": {
+       "description": "ID of the VPN.",
+       "type": "string"
+      },
+      "name": {
+       "description": "Name should contain 1 to 63 characters.",
+       "type": "string"
+      },
+      "networkList": {
+       "description": "Network list of the VPN, only for Manual IPSec type. Network can be created using 'Create LAN network' interface, and network ID can be obtained from 'Get LAN network list' interface.",
+       "items": {
+        "description": "Network list of the VPN, only for Manual IPSec type. Network can be created using 'Create LAN network' interface, and network ID can be obtained from 'Get LAN network list' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "networkType": {
+       "description": "Network type should be a value as follows: 0: network list; 1: custom networks.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "preSharedKey": {
+       "description": "Pre-shared key of the VPN, only for Manual IPSec type.",
+       "type": "string"
+      },
+      "remoteIp": {
+       "description": "Remote IP of the VPN, only for Manual IPSec type.",
+       "type": "string"
+      },
+      "remoteSite": {
+       "description": "Remote site of the VPN, only for Auto IPSec type.",
+       "type": "string"
+      },
+      "remoteSubnet": {
+       "description": "Remote subnet of the VPN, only for Manual IPSec type.",
+       "items": {
+        "description": "User remote subnets of the VPN user.",
+        "properties": {
+         "description": {
+          "description": "Description should contain 1 to 512 characters.",
+          "type": "string"
+         },
+         "ip": {
+          "description": "IP address, should be a valid IP format",
+          "type": "string"
+         },
+         "mask": {
+          "description": "IP mask, mask should be within the range of 1-32",
+          "format": "int32",
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ip",
+         "mask"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "siteVpnType": {
+       "description": "Site VPN type should be a value as follows: 0: Auto IPSec; 1: Manual IPSec.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "status": {
+       "description": "Status of the VPN.",
+       "type": "boolean"
+      },
+      "wan": {
+       "description": "WAN list of the VPN, only for Manual IPSec type. WAN port ID can be obtained from 'Get internet basic info' interface.",
+       "items": {
+        "description": "WAN list of the VPN, only for Manual IPSec type. WAN port ID can be obtained from 'Get internet basic info' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "name",
+      "siteVpnType",
+      "status"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_ssl_vpn_resource_group_list",
+   "title": "Get SSL VPN resource group list.",
+   "description": "Get SSL VPN resource group list.. Get SSL VPN resource group list. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/briefresourcegroups",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "get_ssl_vpn_resource_list",
+   "title": "Get SSL VPN resource list",
+   "description": "Get SSL VPN resource list. Get SSL VPN resource list. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/briefresources",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "get_ssl_vpn_user_group_list",
+   "title": "Get SSL VPN user Group list.",
+   "description": "Get SSL VPN user Group list.. Get SSL VPN user Group list. This interface has been deprecated. Please use the following interfaces instead: Get SSL VPN user Group list V2. The interface requires one of the permissions: Site…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/briefusergroups",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "batch_delete_locked_ssl_vpn_tunnel",
+   "title": "Batch delete SSL VPN locked tunnel",
+   "description": "Batch delete SSL VPN locked tunnel. Batch delete SSL VPN locked tunnel. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/locked-tunnels",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "ids": {
+       "description": "ID list of batch selected SSL VPN users.",
+       "items": {
+        "description": "ID list of batch selected SSL VPN users.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "searchKey": {
+       "description": "The keywords of the searchIt is effected when [selectAll] is 'true'.",
+       "type": "string"
+      },
+      "selectAll": {
+       "description": "Indicates whether to select all SSL VPN users for deletion.The behavior depends on the combination with 'ids': - If selectAll is true and ids is not empty: perform a reverse selection (excluding the…",
+       "type": "boolean"
+      }
+     },
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": true,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "get_locked_ssl_vpn_tunnuels",
+   "title": "Get locked SSL VPN tunnel.",
+   "description": "Get locked SSL VPN tunnel.. Get locked SSL VPN tunnel. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only The possible error code for the interface in the returned body…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/locked-tunnels",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "create_locked_ssl_vpn_tunnuel",
+   "title": "Create locked SSL VPN tunnel",
+   "description": "Create locked SSL VPN tunnel. Create locked SSL VPN tunnel. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned body is…",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/locked-tunnels",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "ip": {
+       "description": "IP of the SSL VPN lock. It is required when parameter [type] is 1.",
+       "type": "string"
+      },
+      "totalLockTime": {
+       "description": "Total lock time of the SSL VPN lock should be within the range of 1–1080(min).",
+       "format": "int32",
+       "type": "integer"
+      },
+      "type": {
+       "description": "Type of the SSL VPN lock should be a value as follows: 0:username; 1:IP",
+       "format": "int32",
+       "type": "integer"
+      },
+      "username": {
+       "description": "Username of the SSL VPN lock. It is required when parameter [type] is 0.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "totalLockTime",
+      "type"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "delete_locked_ssl_vpn_tunnel",
+   "title": "Delete SSL VPN locked tunnel",
+   "description": "Delete SSL VPN locked tunnel. Delete SSL VPN locked tunnel. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/locked-tunnels/{lockTunnelId}",
+   "pathParams": [
+    "siteId",
+    "lockTunnelId"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "modify_locked_ssl_vpn_tunnuel",
+   "title": "Modify locked SSL VPN tunnel",
+   "description": "Modify locked SSL VPN tunnel. Modify locked SSL VPN tunnel. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned body is…",
+   "method": "PUT",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/locked-tunnels/{lockTunnelId}",
+   "pathParams": [
+    "siteId",
+    "lockTunnelId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "ip": {
+       "description": "IP of the SSL VPN lock. It is required when parameter [type] is 1.",
+       "type": "string"
+      },
+      "totalLockTime": {
+       "description": "Total lock time of the SSL VPN lock should be within the range of 1–1080(min).",
+       "format": "int32",
+       "type": "integer"
+      },
+      "type": {
+       "description": "Type of the SSL VPN lock should be a value as follows: 0:username; 1:IP",
+       "format": "int32",
+       "type": "integer"
+      },
+      "username": {
+       "description": "Username of the SSL VPN lock. It is required when parameter [type] is 0.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "totalLockTime",
+      "type"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "list_locked_ssl_vpn_server_user",
+   "title": "Get locked user list for SSL VPN server",
+   "description": "Get locked user list for SSL VPN server. Get locked user list for SSL VPN server. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only The possible error code for the interface in the…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/locked-users",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    },
+    "searchKey": {
+     "schema": {
+      "type": "string",
+      "description": "Fuzzy query parameters, support field name."
+     },
+     "required": false
+    },
+    "sorts.userName": {
+     "schema": {
+      "type": "string",
+      "description": "Sort parameter may be one of asc or desc. Optional parameter. If it is not carried, it means it is not sorted by this field. When there are more than one, the first one takes effect"
+     },
+     "required": false
+    },
+    "sorts.ip": {
+     "schema": {
+      "type": "string",
+      "description": "Sort parameter may be one of asc or desc. Optional parameter. If it is not carried, it means it is not sorted by this field. When there are more than one, the first one takes effect"
+     },
+     "required": false
+    },
+    "sorts.leftLockTime": {
+     "schema": {
+      "type": "string",
+      "description": "Sort parameter may be one of asc or desc. Optional parameter. If it is not carried, it means it is not sorted by this field. When there are more than one, the first one takes effect"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "create_locked_ssl_vpn_user",
+   "title": "Create SSL VPN locked user",
+   "description": "Create SSL VPN locked user. Create SSL VPN locked user. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned body is…",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/locked-users",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "ip": {
+       "description": "IP of the SSL VPN lock. It is required when parameter [type] is 1.",
+       "type": "string"
+      },
+      "totalLockTime": {
+       "description": "Total lock time of the SSL VPN lock should be within the range of 1–1080(min).",
+       "format": "int32",
+       "type": "integer"
+      },
+      "type": {
+       "description": "Type of the SSL VPN lock should be a value as follows: 0:username; 1:IP",
+       "format": "int32",
+       "type": "integer"
+      },
+      "username": {
+       "description": "Username of the SSL VPN lock. It is required when parameter [type] is 0.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "totalLockTime",
+      "type"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "delete_locked_ssl_vpn_user",
+   "title": "Delete SSL VPN locked user",
+   "description": "Delete SSL VPN locked user. Delete SSL VPN locked user. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/locked-users/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "modify_locked_ssl_vpn_user",
+   "title": "Modify SSL VPN locked user",
+   "description": "Modify SSL VPN locked user. Modify SSL VPN locked user. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned body is…",
+   "method": "PUT",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/locked-users/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "ip": {
+       "description": "IP of the SSL VPN lock. It is required when parameter [type] is 1.",
+       "type": "string"
+      },
+      "totalLockTime": {
+       "description": "Total lock time of the SSL VPN lock should be within the range of 1–1080(min).",
+       "format": "int32",
+       "type": "integer"
+      },
+      "type": {
+       "description": "Type of the SSL VPN lock should be a value as follows: 0:username, 1:IP. It can not be modified.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "username": {
+       "description": "Username of the SSL VPN lock. It is required when parameter [type] is 0.",
+       "type": "string"
+      }
+     },
+     "required": [
+      "totalLockTime",
+      "type"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "get_radius_server_info",
+   "title": "Get radius server for SSL VPN server",
+   "description": "Get radius server for SSL VPN server. Get radius server for SSL VPN server. The interface requires one of the permissions: Site Settings Manager View Only Global Other Setting View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/radius",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "list_ssl_vpn_server_resource_group",
+   "title": "Get resource group list for SSL VPN server",
+   "description": "Get resource group list for SSL VPN server. Get resource group list for SSL VPN server. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/resource-groups",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "create_ssl_vpn_resource_group",
+   "title": "Create SSL VPN resource group",
+   "description": "Create SSL VPN resource group. Create SSL VPN tunnel resource group. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned…",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/resource-groups",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "name": {
+       "description": "Name of the SSL VPN resource group should contain 1 to 20 characters.",
+       "type": "string"
+      },
+      "resourcesList": {
+       "description": "Resources ID list of the SSL VPN resource group",
+       "items": {
+        "description": "Resources ID list of the SSL VPN resource group",
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "delete_ssl_vpn_resource_group",
+   "title": "Delete SSL VPN resource group",
+   "description": "Delete SSL VPN resource group. Delete SSL VPN tunnel resource group. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/resource-groups/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "modify_ssl_vpn_resource_group",
+   "title": "Modify SSL VPN resource group",
+   "description": "Modify SSL VPN resource group. Modify SSL VPN tunnel resource group. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned…",
+   "method": "PUT",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/resource-groups/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "resourcesList": {
+       "description": "Resources ID list of the SSL VPN resource group. Resource can be created using 'Create SSL VPN resource' interface, and resource ID can be obtained from 'Get resource list for SSL VPN server'…",
+       "items": {
+        "description": "Resources ID list of the SSL VPN resource group. Resource can be created using 'Create SSL VPN resource' interface, and resource ID can be obtained from 'Get resource list for SSL VPN server'…",
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "list_ssl_vpn_server_resource",
+   "title": "Get resource list for SSL VPN server",
+   "description": "Get resource list for SSL VPN server. Get resource list for SSL VPN server. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/resources",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    },
+    "searchKey": {
+     "schema": {
+      "type": "string",
+      "description": "Fuzzy query parameters, support field name."
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "create_ssl_vpn_resource",
+   "title": "Create SSL VPN resource",
+   "description": "Create SSL VPN resource. Create SSL VPN tunnel resource. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned body…",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/resources",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "domain": {
+       "description": "Domain of the SSL VPN resource, exists when type is 1.",
+       "type": "string"
+      },
+      "dstPortEnd": {
+       "description": "End destination port of the SSL VPN resource, exists when protocol is TCP or UDP. It should be within the range of 0–65535",
+       "format": "int32",
+       "type": "integer"
+      },
+      "dstPortStart": {
+       "description": "Start destination port of the SSL VPN resource, exists when protocol is TCP or UDP. It should be within the range of 0–65535",
+       "format": "int32",
+       "type": "integer"
+      },
+      "icmpCode": {
+       "description": "ICMP code of the SSL VPN resource, exists when protocol is ICMP. It should be within the range of 0–255",
+       "format": "int32",
+       "type": "integer"
+      },
+      "icmpType": {
+       "description": "ICMP type of the SSL VPN resource, exists when protocol is ICMP. It should be within the range of 0–255",
+       "format": "int32",
+       "type": "integer"
+      },
+      "ip": {
+       "description": "IP of the SSL VPN resource, exists when type is 0.",
+       "type": "string"
+      },
+      "mask": {
+       "description": "Mask of the SSL VPN resource, exists when type is 0.",
+       "type": "string"
+      },
+      "name": {
+       "description": "Name of the SSL VPN resource should contain 1 to 20 characters.",
+       "type": "string"
+      },
+      "otherProtocol": {
+       "description": "Other protocol of the SSL VPN resource. It should be within the range of 1–255.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "protocol": {
+       "description": "Protocol of the SSL VPN resource should be a value as follows: 0:All; 1:TCP; 2:UDP; 3:TCP/UDP; 4:ICMP; 5:Other",
+       "format": "int32",
+       "type": "integer"
+      },
+      "srcPortEnd": {
+       "description": "End source port of the SSL VPN resource, exists when protocol is TCP or UDP. It should be within the range of 0–65535",
+       "format": "int32",
+       "type": "integer"
+      },
+      "srcPortStart": {
+       "description": "Start source port of the SSL VPN resource, exists when protocol is TCP or UDP. It should be within the range of 0–65535",
+       "format": "int32",
+       "type": "integer"
+      },
+      "type": {
+       "description": "Type of the SSL VPN resource should be a value as follows: 0: IP; 1: domain.",
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "name",
+      "type"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "delete_ssl_vpn_resource",
+   "title": "Delete SSL VPN resource",
+   "description": "Delete SSL VPN resource. Delete SSL VPN tunnel resource. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/resources/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "modify_ssl_vpn_resource",
+   "title": "Modify SSL VPN resource",
+   "description": "Modify SSL VPN resource. Modify SSL VPN tunnel resource. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned body…",
+   "method": "PUT",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/resources/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "domain": {
+       "description": "Domain of the SSL VPN resource, exists when type is 1.",
+       "type": "string"
+      },
+      "dstPortEnd": {
+       "description": "End destination port of the SSL VPN resource, exists when protocol is TCP or UDP. It should be within the range of 0–65535",
+       "format": "int32",
+       "type": "integer"
+      },
+      "dstPortStart": {
+       "description": "Start destination port of the SSL VPN resource, exists when protocol is TCP or UDP. It should be within the range of 0–65535",
+       "format": "int32",
+       "type": "integer"
+      },
+      "icmpCode": {
+       "description": "ICMP code of the SSL VPN resource, exists when protocol is ICMP. It should be within the range of 0–255",
+       "format": "int32",
+       "type": "integer"
+      },
+      "icmpType": {
+       "description": "ICMP type of the SSL VPN resource, exists when protocol is ICMP. It should be within the range of 0–255",
+       "format": "int32",
+       "type": "integer"
+      },
+      "ip": {
+       "description": "IP of the SSL VPN resource, exists when type is 0.",
+       "type": "string"
+      },
+      "mask": {
+       "description": "Mask of the SSL VPN resource, exists when type is 0.",
+       "type": "string"
+      },
+      "otherProtocol": {
+       "description": "Other protocol of the SSL VPN resource. It should be within the range of 1–255",
+       "format": "int32",
+       "type": "integer"
+      },
+      "protocol": {
+       "description": "Protocol of the SSL VPN resource should be a value as follows: 0:All; 1:TCP; 2:UDP; 3:TCP/UDP; 4:ICMP; 5:Other",
+       "format": "int32",
+       "type": "integer"
+      },
+      "srcPortEnd": {
+       "description": "End source port of the SSL VPN resource, exists when protocol is TCP or UDP. It should be within the range of 0–65535",
+       "format": "int32",
+       "type": "integer"
+      },
+      "srcPortStart": {
+       "description": "Start source port of the SSL VPN resource, exists when protocol is TCP or UDP. It should be within the range of 0–65535",
+       "format": "int32",
+       "type": "integer"
+      },
+      "type": {
+       "description": "Type of the SSL VPN resource should be a value as follows: 0: IP; 1: domain, and it can not be modified.",
+       "format": "int32",
+       "type": "integer"
+      }
+     },
+     "required": [
+      "type"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "get_ssl_vpn_server_setting",
+   "title": "Get SSL VPN server setting",
+   "description": "Get SSL VPN server setting. Get SSL VPN server setting.This interface has been deprecated. Please use the following interfaces instead: Get VPN Server summary list and Get client-to-site VPN server detail info. The interface…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/setting",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "modify_ssl_vpn_server_setting",
+   "title": "Modify SSL VPN server setting",
+   "description": "Modify SSL VPN server setting. Get SSL VPN server setting. This interface has been deprecated. Please use the following interfaces instead: Create client-to-site VPN server V2 or Modify client-to-site VPN server V2. The interface…",
+   "method": "PUT",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/setting",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "LDAPSetting": {
+       "description": "It is required when parameter [authType] is 2.",
+       "properties": {
+        "LDAPProfile": {
+         "description": "LDAP profile ID. LDAP profile can be created using 'Create a new LDAP profile' interface, and LDAP profile ID can be obtained from 'Get LDAP profile list' interface.",
+         "type": "string"
+        },
+        "defaultGroup": {
+         "description": "Default user group ID for the user on the LDAP server. User group can be created using 'Create SSL VPN user group' interface, and user group ID can be obtained from 'Get user group list for SSL VPN…",
+         "type": "string"
+        }
+       },
+       "required": [
+        "LDAPProfile",
+        "defaultGroup"
+       ],
+       "type": "object"
+      },
+      "authType": {
+       "description": "Authentication type of the SSL VPN server should be a value as follows: 0: local; 1: radius; 2: LDAP. It is required when parameter [status] is true.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "exitAtIdle": {
+       "description": "Whether to exit when idle. It is required when parameter [status] is true.",
+       "type": "boolean"
+      },
+      "exitTime": {
+       "description": "Exit time should be within the range of 5–3600(s). It is required when parameter [exitAtIdle] is true.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "ipLockSetting": {
+       "description": "IP lock config. It is required when parameter [status] is true.",
+       "properties": {
+        "duration": {
+         "description": "Lock duration should be within the range of 1–1080(min).",
+         "format": "int32",
+         "type": "integer"
+        },
+        "status": {
+         "description": "Status of the SSL VPN server name lock or IP lock.",
+         "type": "boolean"
+        },
+        "times": {
+         "description": "The number of login failures that trigger the lock. It is required when parameter [status] is true, and it should be within the range of 1–10",
+         "format": "int32",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "status"
+       ],
+       "type": "object"
+      },
+      "ipPoolEnd": {
+       "description": "The end IP of the IP pool. It is required when parameter [status] is true.",
+       "type": "string"
+      },
+      "ipPoolStart": {
+       "description": "The start IP of the IP pool. It is required when parameter [status] is true.",
+       "type": "string"
+      },
+      "nameLockSetting": {
+       "description": "IP lock config. It is required when parameter [status] is true.",
+       "properties": {
+        "duration": {
+         "description": "Lock duration should be within the range of 1–1080(min).",
+         "format": "int32",
+         "type": "integer"
+        },
+        "status": {
+         "description": "Status of the SSL VPN server name lock or IP lock.",
+         "type": "boolean"
+        },
+        "times": {
+         "description": "The number of login failures that trigger the lock. It is required when parameter [status] is true, and it should be within the range of 1–10",
+         "format": "int32",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "status"
+       ],
+       "type": "object"
+      },
+      "primaryDns": {
+       "description": "Primary DNS Server of the SSL VPN server. It is required when parameter [status] is true.",
+       "type": "string"
+      },
+      "radiusSetting": {
+       "description": "It is required when parameter [authType] is 1.",
+       "properties": {
+        "authType": {
+         "description": "Authtype should be a value as follows: 0：PAP; 1:CHAP",
+         "format": "int32",
+         "type": "integer"
+        },
+        "defaultGroup": {
+         "description": "Default user group ID for the user on the radius server. User group can be created using 'Create SSL VPN user group' interface, and user group ID can be obtained from 'Get user group list for SSL…",
+         "type": "string"
+        },
+        "nasIp": {
+         "description": "NAS IP",
+         "type": "string"
+        },
+        "overTime": {
+         "description": "Request Timeout, 1~60(s).",
+         "format": "int32",
+         "type": "integer"
+        },
+        "radiusProfile": {
+         "description": "Radius profile ID. RADIUS profile can be created using 'Create a new RADIUS profile' interface, and RADIUS profile ID can be obtained from 'Get RADIUS profile list' interface.",
+         "type": "string"
+        },
+        "repeatTime": {
+         "description": "Repeat time should be within the range of 1–10",
+         "format": "int32",
+         "type": "integer"
+        }
+       },
+       "required": [
+        "authType",
+        "defaultGroup",
+        "overTime",
+        "radiusProfile",
+        "repeatTime"
+       ],
+       "type": "object"
+      },
+      "secondaryDns": {
+       "description": "Secondary DNS Server of the SSL VPN server.",
+       "type": "string"
+      },
+      "servicePort": {
+       "description": "Service port of the SSL VPN server. Default value is 1194. It is required when parameter [status] is true, and it should be within the range of 1–65535",
+       "format": "int32",
+       "type": "integer"
+      },
+      "status": {
+       "description": "Status of the SSL VPN server.",
+       "type": "boolean"
+      },
+      "totalTraffic": {
+       "description": "Whether to proxy all traffic. It is required when parameter [status] is true.",
+       "type": "boolean"
+      },
+      "wanPort": {
+       "description": "WAN port ID of the SSL VPN server. It is required when parameter [status] is true. WAN port ID can be obtained from 'Get internet basic info' interface",
+       "type": "string"
+      }
+     },
+     "required": [
+      "status"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "batch_delete_ssl_vpn_user_group",
+   "title": "Batch delete SSL VPN user group",
+   "description": "Batch delete SSL VPN user group. Batch delete SSL VPN user group. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned body…",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/user-groups",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "ids": {
+       "description": "ID list of batch selected SSL VPN users.",
+       "items": {
+        "description": "ID list of batch selected SSL VPN users.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "searchKey": {
+       "description": "The keywords of the searchIt is effected when [selectAll] is 'true'.",
+       "type": "string"
+      },
+      "selectAll": {
+       "description": "Indicates whether to select all SSL VPN users for deletion.The behavior depends on the combination with 'ids': - If selectAll is true and ids is not empty: perform a reverse selection (excluding the…",
+       "type": "boolean"
+      }
+     },
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": true,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "list_ssl_vpn_server_user_group",
+   "title": "Get user group list for SSL VPN server",
+   "description": "Get user group list for SSL VPN server. Get user group list for SSL VPN server. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/user-groups",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    },
+    "searchKey": {
+     "schema": {
+      "type": "string",
+      "description": "Fuzzy query parameters, support field name."
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "create_ssl_vpn_user_group",
+   "title": "Create SSL VPN user group",
+   "description": "Create SSL VPN user group. Create SSL VPN user group. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned body is…",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/user-groups",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "ldapAttribute": {
+       "description": "Attribute value used for LDAP authentication. It should contain 1 to 20 characters.",
+       "type": "string"
+      },
+      "name": {
+       "description": "Name of the SSL VPN user group should contain 1 to 20 characters.",
+       "type": "string"
+      },
+      "radiusAttribute": {
+       "description": "Attribute value used for radius authentication. It should contain 1 to 20 characters.",
+       "type": "string"
+      },
+      "resourceGroupList": {
+       "description": "Resource group ID list of the SSL VPN user group. Resource group can be created using 'Create SSL VPN resource group' interface, and Resource group ID can be obtained from 'Get resource group list…",
+       "items": {
+        "description": "Resource group ID list of the SSL VPN user group. Resource group can be created using 'Create SSL VPN resource group' interface, and Resource group ID can be obtained from 'Get resource group list…",
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "name"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "delete_ssl_vpn_user_group",
+   "title": "Delete SSL VPN user group",
+   "description": "Delete SSL VPN user group. Delete SSL VPN user group. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned body is…",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/user-groups/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "modify_ssl_vpn_user_group",
+   "title": "Modify SSL VPN user group",
+   "description": "Modify SSL VPN user group. Modify SSL VPN user group. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned body is…",
+   "method": "PUT",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/user-groups/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "ldapAttribute": {
+       "description": "Attribute value used for LDAP authentication. It should contain 1 to 20 characters.",
+       "type": "string"
+      },
+      "radiusAttribute": {
+       "description": "Attribute value used for radius authentication. It should contain 1 to 20 characters.",
+       "type": "string"
+      },
+      "resourceGroupList": {
+       "description": "Resource group ID list of the SSL VPN user group. Resource group can be created using 'Create SSL VPN resource group' interface, and Resource group ID can be obtained from 'Get resource group list…",
+       "items": {
+        "description": "Resource group ID list of the SSL VPN user group. Resource group can be created using 'Create SSL VPN resource group' interface, and Resource group ID can be obtained from 'Get resource group list…",
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "list_ssl_vpn_user_in_group",
+   "title": "Get SSL VPN user list in group.",
+   "description": "Get SSL VPN user list in group.. Get SSL VPN user list in group. This interface has been deprecated. Please use the following interfaces instead: Get SSL VPN user list in group V2. The interface requires one of the permissions:…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/usergroups/{userGroupId}/users",
+   "pathParams": [
+    "siteId",
+    "userGroupId"
+   ],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "list_ssl_vpn_server_user",
+   "title": "Get user list for SSL VPN server",
+   "description": "Get user list for SSL VPN server. Get user list for SSL VPN server. This interface has been deprecated. Please use the following interfaces instead: Get VPN user list V2 or Get user list by VPN server ID. The interface requires one…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/users",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "create_ssl_vpn_user",
+   "title": "Create SSL VPN user",
+   "description": "Create SSL VPN user. Create SSL VPN user. This interface has been deprecated. Please use the following interfaces instead: Create VPN user V3. The interface requires one of the permissions: Site Settings Manager Modify…",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/users",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "concurrentNumber": {
+       "description": "Concurrent number of the SSL VPN user should be within the range of 1–100",
+       "format": "int32",
+       "type": "integer"
+      },
+      "groupId": {
+       "description": "Group ID of the SSL VPN user. User group can be created using 'Create SSL VPN user group' interface, and User Group ID can be obtained from 'Get user group list for SSL VPN server' interface.",
+       "type": "string"
+      },
+      "name": {
+       "description": "Name of the SSL VPN user should contain 1 to 20 characters.",
+       "type": "string"
+      },
+      "password": {
+       "description": "Password of the SSL VPN user should contain 1 to 64 characters.",
+       "type": "string"
+      },
+      "status": {
+       "description": "Status of the SSL VPN user",
+       "type": "boolean"
+      },
+      "validity": {
+       "description": "Validity of the SSL VPN user. The format is Month/Day/Year, for example 08/20/2022",
+       "type": "string"
+      }
+     },
+     "required": [
+      "concurrentNumber",
+      "name",
+      "password",
+      "status",
+      "validity"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "delete_ssl_vpn_user",
+   "title": "Delete SSL VPN user",
+   "description": "Delete SSL VPN user. Delete SSL VPN user. This interface has been deprecated. Please use the following interfaces instead: Delete VPN user. The interface requires one of the permissions: Site Settings Manager Modify…",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/users/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "modify_ssl_vpn_user",
+   "title": "Modify SSL VPN user",
+   "description": "Modify SSL VPN user. Modify SSL VPN user. This interface has been deprecated. Please use the following interfaces instead: Modify VPN user V3. The interface requires one of the permissions: Site Settings Manager Modify…",
+   "method": "PUT",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/ssl-vpn-server/users/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "concurrentNumber": {
+       "description": "Concurrent number of the SSL VPN user. It should be within the range of 1–100.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "groupId": {
+       "description": "Group ID of the SSL VPN user. User group can be created using 'Create SSL VPN user group' interface, and User Group ID can be obtained from 'Get user group list for SSL VPN server' interface.",
+       "type": "string"
+      },
+      "password": {
+       "description": "Password of the SSL VPN user should contain 1 to 64 characters.",
+       "type": "string"
+      },
+      "status": {
+       "description": "Status of the SSL VPN user",
+       "type": "boolean"
+      },
+      "validity": {
+       "description": "Validity of the SSL VPN user. The format is Month/Day/Year, for example 08/20/2022",
+       "type": "string"
+      }
+     },
+     "required": [
+      "concurrentNumber",
+      "password",
+      "status",
+      "validity"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "disconnect_ssl_vpn_tunnel",
+   "title": "Disconnect SSL VPN tunnel",
+   "description": "Disconnect SSL VPN tunnel. Disconnect SSL VPN tunnel by VPN ID. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/stats/sslvpn/tunnel/{tunnelId}/disconnect",
+   "pathParams": [
+    "siteId",
+    "tunnelId"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "lock_ssl_vpn_tunnel",
+   "title": "Lock SSL VPN tunnel",
+   "description": "Lock SSL VPN tunnel. Lock SSL VPN tunnel by VPN ID. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/stats/sslvpn/tunnel/{tunnelId}/lock",
+   "pathParams": [
+    "siteId",
+    "tunnelId"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_vpn_user_server_list",
+   "title": "Get VPN server list for user",
+   "description": "Get VPN server list for user. Get VPN server list for user. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/userServers",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "list_ssl_vpn_user_in_group_v2",
+   "title": "Get SSL VPN user list in group V2.",
+   "description": "Get SSL VPN user list in group V2.. Get SSL VPN user list in group V2. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v2",
+   "path": "/sites/{siteId}/vpn/usergroups/{userGroupId}/users",
+   "pathParams": [
+    "siteId",
+    "userGroupId"
+   ],
+   "query": {
+    "searchKey": {
+     "schema": {
+      "type": "string",
+      "description": "Fuzzy query parameters, support field user name."
+     },
+     "required": false
+    },
+    "sorts.username": {
+     "schema": {
+      "type": "string",
+      "description": "Sort parameter may be one of asc or desc. Optional parameter. If it is not carried, it means it is not sorted by this field. When there are more than one, the first one takes effectuser name."
+     },
+     "required": false
+    },
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "SSL VPN"
+  },
+  {
+   "name": "get_brief_vpn_user_by_server_id_list",
+   "title": "Get brief VPN user list by VPN server ID without page",
+   "description": "Get brief VPN user list by VPN server ID without page. Get brief VPN user list by VPN server ID without page. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/userlist/server/{serverId}",
+   "pathParams": [
+    "siteId",
+    "serverId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_vpn_user_list",
+   "title": "Get VPN user list without page",
+   "description": "Get VPN user list without page. Get VPN user list without page. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/userlist/{protocol}",
+   "pathParams": [
+    "siteId",
+    "protocol"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "batch_delete_vpn_user",
+   "title": "Batch delete VPN user",
+   "description": "Batch delete VPN user. Batch delete VPN user. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/users",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "ids": {
+       "description": "ID list of batch selected VPN users.",
+       "items": {
+        "description": "ID list of batch selected VPN users.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "protocol": {
+       "description": "Protocol should be a value as follows: 0: L2TP or PPTP; 1: OpenVPN, 2: SSL VPN.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "searchKey": {
+       "description": "The keywords of the searchIt is effected when [selectAll] is 'true'.",
+       "type": "string"
+      },
+      "selectAll": {
+       "description": "Indicates whether to select all VPN users for deletion. The behavior depends on the combination with 'ids': 1: If selectAll is true and ids is not empty: perform a reverse selection (excluding the…",
+       "type": "boolean"
+      }
+     },
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": true,
+   "tag": "VPN"
+  },
+  {
+   "name": "list_vpn_user",
+   "title": "Get VPN user list",
+   "description": "Get VPN user list. Get VPN user list. This interface has been deprecated. Please use the following interfaces instead: Get VPN user list V2. This interface had been deprecated. The interface requires one of the…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/users",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    },
+    "searchKey": {
+     "schema": {
+      "type": "string",
+      "description": "searchKey"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "create_vpn_user",
+   "title": "Create VPN user",
+   "description": "Create VPN user. Create VPN user. This interface has been deprecated. Please use the following interface instead: Create VPN user V2. This interface had been deprecated. The interface requires one of the…",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/users",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "clientMode": {
+       "description": "Client mode should be a value as follows: 0: Client-To-Site, 1: Site-To-Site.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "id": {
+       "description": "ID of the VPN user.",
+       "type": "string"
+      },
+      "localIp": {
+       "description": "Local IP of the VPN user.",
+       "type": "string"
+      },
+      "maxConnections": {
+       "description": "Max connections should be within the range of 1–100.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "password": {
+       "description": "Password of the VPN user.",
+       "type": "string"
+      },
+      "protocol": {
+       "description": "Protocol should be a value as follows: 0: L2TP or PPTP; 1: openVPN.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "serverNames": {
+       "description": "Server names of the VPN user.",
+       "type": "string"
+      },
+      "servers": {
+       "description": "Servers of the VPN user. Server can be created using 'Create client-to-site VPN server' interface, and server ID can be obtained from 'Get client-to-site VPN server list' interface.",
+       "items": {
+        "description": "Servers of the VPN user. Server can be created using 'Create client-to-site VPN server' interface, and server ID can be obtained from 'Get client-to-site VPN server list' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "userRemoteSubnets": {
+       "description": "User remote subnets of the VPN user.",
+       "items": {
+        "description": "User remote subnets of the VPN user.",
+        "properties": {
+         "description": {
+          "description": "Description should contain 1 to 512 characters.",
+          "type": "string"
+         },
+         "ip": {
+          "description": "IP address, should be a valid IP format",
+          "type": "string"
+         },
+         "mask": {
+          "description": "IP mask, mask should be within the range of 1-32",
+          "format": "int32",
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ip",
+         "mask"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "username": {
+       "description": "Username of the VPN user.",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "delete_vpn_user",
+   "title": "Delete VPN user",
+   "description": "Delete VPN user. Delete VPN user. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/users/{userId}",
+   "pathParams": [
+    "siteId",
+    "userId"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "VPN"
+  },
+  {
+   "name": "modify_vpn_user",
+   "title": "Modify VPN user",
+   "description": "Modify VPN user. Modify VPN user. This interface has been deprecated. Please use the following interface instead: Modify VPN user V3. This interface had been deprecated. The interface requires one of the…",
+   "method": "PATCH",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/users/{userId}",
+   "pathParams": [
+    "siteId",
+    "userId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "clientMode": {
+       "description": "Client mode should be a value as follows: 0: Client-To-Site, 1: Site-To-Site.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "id": {
+       "description": "ID of the VPN user.",
+       "type": "string"
+      },
+      "localIp": {
+       "description": "Local IP of the VPN user.",
+       "type": "string"
+      },
+      "maxConnections": {
+       "description": "Max connections should be within the range of 1–100.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "password": {
+       "description": "Password of the VPN user.",
+       "type": "string"
+      },
+      "protocol": {
+       "description": "Protocol should be a value as follows: 0: L2TP or PPTP; 1: openVPN.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "serverNames": {
+       "description": "Server names of the VPN user.",
+       "type": "string"
+      },
+      "servers": {
+       "description": "Servers of the VPN user. Server can be created using 'Create client-to-site VPN server' interface, and server ID can be obtained from 'Get client-to-site VPN server list' interface.",
+       "items": {
+        "description": "Servers of the VPN user. Server can be created using 'Create client-to-site VPN server' interface, and server ID can be obtained from 'Get client-to-site VPN server list' interface.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "userRemoteSubnets": {
+       "description": "User remote subnets of the VPN user.",
+       "items": {
+        "description": "User remote subnets of the VPN user.",
+        "properties": {
+         "description": {
+          "description": "Description should contain 1 to 512 characters.",
+          "type": "string"
+         },
+         "ip": {
+          "description": "IP address, should be a valid IP format",
+          "type": "string"
+         },
+         "mask": {
+          "description": "IP mask, mask should be within the range of 1-32",
+          "format": "int32",
+          "type": "integer"
+         }
+        },
+        "required": [
+         "ip",
+         "mask"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "username": {
+       "description": "Username of the VPN user.",
+       "type": "string"
+      }
+     },
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_wireguard_key",
+   "title": "Get new private key and public key",
+   "description": "Get new private key and public key. Get new private key and public key. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only The possible error code for the interface in the…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/wireguard-key",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "Wireguard VPN"
+  },
+  {
+   "name": "list_peer",
+   "title": "Get wireguard peer list",
+   "description": "Get wireguard peer list. Get wireguard peer list. This interface has been deprecated. Please use the following interfaces instead: Get site-to-site VPN detail info. The interface requires one of the permissions: Site…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/wireguard-peers",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    },
+    "searchKey": {
+     "schema": {
+      "type": "string",
+      "description": "searchKey"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "Wireguard VPN"
+  },
+  {
+   "name": "create_peer",
+   "title": "Create new wireguard peer",
+   "description": "Create new wireguard peer. Create new wireguard peer. This interface has been deprecated. Please use the following interfaces instead: Create site-to-site VPN by manual or Modify site-to-site VPN by manual. The interface…",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/wireguard-peers",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "allowAddress": {
+       "description": "IP/MASK address list of WireGuard peer allowed.",
+       "items": {
+        "description": "IP/MASK address list of WireGuard peer allowed.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "comment": {
+       "description": "The comment of WireGuard peer should contain 0 to 128 characters.",
+       "type": "string"
+      },
+      "endPoint": {
+       "description": "The end point IP of WireGuard peer. Get whether supports domain from interface 'Get wireguard peer list'.",
+       "type": "string"
+      },
+      "endPointPort": {
+       "description": "The end point port of WireGuard peer should be within the range of 1-65535.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "interfaceId": {
+       "description": "The ID of WireGuard VPN to which this WireGuard peer binds. The ID can be obtained from 'Get all wireguard's id and name info' interface.",
+       "type": "string"
+      },
+      "keepAlive": {
+       "description": "The keepalive second of WireGuard peer should be within the range of 0-65535.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "name": {
+       "description": "The name of WireGuard peer should contain 1 to 64 characters.",
+       "type": "string"
+      },
+      "presharedKey": {
+       "description": "The presharedKey of WireGuard peer must have 44 character of base64 and end with '='.",
+       "type": "string"
+      },
+      "publicKey": {
+       "description": "The public key of WireGuard peer must have 44 character of base64 and end with '='.",
+       "type": "string"
+      },
+      "status": {
+       "description": "The status of WireGuard peer. Valid value is true or false.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "allowAddress",
+      "interfaceId",
+      "keepAlive",
+      "name",
+      "publicKey",
+      "status"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "Wireguard VPN"
+  },
+  {
+   "name": "delete_peer",
+   "title": "Delete an existing wireguard peer",
+   "description": "Delete an existing wireguard peer. Delete an existing wireguard peer. This interface has been deprecated. Please use the following interfaces instead: Modify site-to-site VPN by manual. The interface requires one of the permissions:…",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/wireguard-peers/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "Wireguard VPN"
+  },
+  {
+   "name": "modify_peer",
+   "title": "Modify an existing wireguard peer",
+   "description": "Modify an existing wireguard peer. Modify an existing wireguard peer. This interface has been deprecated. Please use the following interfaces instead: Modify site-to-site VPN by manual. The interface requires one of the permissions:…",
+   "method": "PUT",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/wireguard-peers/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "allowAddress": {
+       "description": "IP/MASK address list of WireGuard peer allowed.",
+       "items": {
+        "description": "IP/MASK address list of WireGuard peer allowed.",
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "comment": {
+       "description": "The comment of WireGuard peer should contain 0 to 128 characters.",
+       "type": "string"
+      },
+      "endPoint": {
+       "description": "The end point IP of WireGuard peer. Get whether supports domain from interface 'Get wireguard peer list'.",
+       "type": "string"
+      },
+      "endPointPort": {
+       "description": "The end point port of WireGuard peer should be within the range of 1-65535.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "interfaceId": {
+       "description": "The ID of WireGuard VPN to which this WireGuard peer binds. The ID can be obtained from 'Get all wireguard's id and name info' interface.",
+       "type": "string"
+      },
+      "keepAlive": {
+       "description": "The keepalive second of WireGuard peer should be within the range of 0-65535.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "name": {
+       "description": "The name of WireGuard peer should contain 1 to 64 characters.",
+       "type": "string"
+      },
+      "presharedKey": {
+       "description": "The presharedKey of WireGuard peer must have 44 character of base64 and end with '='.",
+       "type": "string"
+      },
+      "publicKey": {
+       "description": "The public key of WireGuard peer must have 44 character of base64 and end with '='.",
+       "type": "string"
+      },
+      "status": {
+       "description": "The status of WireGuard peer. Valid value is true or false.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "allowAddress",
+      "interfaceId",
+      "keepAlive",
+      "name",
+      "publicKey",
+      "status"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "Wireguard VPN"
+  },
+  {
+   "name": "get_wireguard_summary",
+   "title": "Get all wireguard's id and name info",
+   "description": "Get all wireguard's id and name info. Get all wireguard's id and name info. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/wireguard-summarys",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "Wireguard VPN"
+  },
+  {
+   "name": "list_wireguard",
+   "title": "Get wireguard list",
+   "description": "Get wireguard list. Get wireguard list. This interface has been deprecated. Please use the following interfaces instead: Get VPN Site to Site summary list and Get site-to-site VPN detail info. The interface requires…",
+   "method": "GET",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/wireguards",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    },
+    "searchKey": {
+     "schema": {
+      "type": "string",
+      "description": "searchKey"
+     },
+     "required": false
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "Wireguard VPN"
+  },
+  {
+   "name": "create_wireguard",
+   "title": "Create new wireguard",
+   "description": "Create new wireguard. Create new wireguard. This interface has been deprecated. Please use the following interfaces instead: Create site-to-site VPN by manual. The interface requires one of the permissions: Site Settings…",
+   "method": "POST",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/wireguards",
+   "pathParams": [
+    "siteId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "listenPort": {
+       "description": "The listening port for WireGuard VPN should be within the range of 1-65535.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "localIp": {
+       "description": "The local IP address of WireGuard VPN.",
+       "type": "string"
+      },
+      "mtu": {
+       "description": "The MTU of WireGuard VPN should be within the range of 576-1440.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "name": {
+       "description": "The name of WireGuard VPN should contain 1 to 64 characters.",
+       "type": "string"
+      },
+      "privateKey": {
+       "description": "The private key of WireGuard VPN must have 44 character of base64 and end with '='.",
+       "type": "string"
+      },
+      "status": {
+       "description": "The status of WireGuard VPN. Valid value is true or false.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "listenPort",
+      "localIp",
+      "mtu",
+      "name",
+      "privateKey",
+      "status"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "Wireguard VPN"
+  },
+  {
+   "name": "delete_wireguard",
+   "title": "Delete an existing wireguard",
+   "description": "Delete an existing wireguard. Delete an existing wireguard. This interface has been deprecated. Please use the following interfaces instead: Delete VPN V2. The interface requires one of the permissions: Site Settings Manager…",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/wireguards/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "Wireguard VPN"
+  },
+  {
+   "name": "modify_wireguard",
+   "title": "Modify an existing wireguard",
+   "description": "Modify an existing wireguard. Modify an existing wireguard. This interface has been deprecated. Please use the following interfaces instead: Modify site-to-site VPN by manual. The interface requires one of the permissions: Site…",
+   "method": "PUT",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/wireguards/{id}",
+   "pathParams": [
+    "siteId",
+    "id"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "listenPort": {
+       "description": "The listening port for WireGuard VPN should be within the range of 1-65535.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "localIp": {
+       "description": "The local IP address of WireGuard VPN.",
+       "type": "string"
+      },
+      "mtu": {
+       "description": "The MTU of WireGuard VPN should be within the range of 576-1440.",
+       "format": "int32",
+       "type": "integer"
+      },
+      "name": {
+       "description": "The name of WireGuard VPN should contain 1 to 64 characters.",
+       "type": "string"
+      },
+      "privateKey": {
+       "description": "The private key of WireGuard VPN must have 44 character of base64 and end with '='.",
+       "type": "string"
+      },
+      "status": {
+       "description": "The status of WireGuard VPN. Valid value is true or false.",
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "listenPort",
+      "localIp",
+      "mtu",
+      "name",
+      "privateKey",
+      "status"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "Wireguard VPN"
+  },
+  {
+   "name": "delete_vpn",
+   "title": "Delete VPN",
+   "description": "Delete VPN. Delete VPN. This interface has been deprecated. Please use the following interfaces instead: Delete VPN V2. This interface had been deprecated. The interface requires one of the permissions: Site…",
+   "method": "DELETE",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/{vpnId}",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {},
+   "body": null,
+   "read": false,
+   "destructive": true,
+   "tag": "VPN"
+  },
+  {
+   "name": "modify_client_status",
+   "title": "Modify VPN status",
+   "description": "Modify VPN status. Modify VPN status. The interface requires one of the permissions: Site Settings Manager Modify Network Config Page Modify The possible error code for the interface in the returned body is one of the…",
+   "method": "PATCH",
+   "version": "v1",
+   "path": "/sites/{siteId}/vpn/{vpnId}/status",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {},
+   "body": {
+    "schema": {
+     "properties": {
+      "status": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "status"
+     ],
+     "type": "object"
+    },
+    "required": true
+   },
+   "read": false,
+   "destructive": false,
+   "tag": "VPN"
+  },
+  {
+   "name": "get_vpn_server_user_list_v3",
+   "title": "Get user list by VPN server ID",
+   "description": "Get user list by VPN server ID. Get user list by VPN server ID. The interface requires one of the permissions: Site Settings Manager View Only Network Config Page View Only",
+   "method": "GET",
+   "version": "v3",
+   "path": "/sites/{siteId}/vpn/{vpnId}/users",
+   "pathParams": [
+    "siteId",
+    "vpnId"
+   ],
+   "query": {
+    "filters.clientMode": {
+     "schema": {
+      "type": "string",
+      "description": "Filter query parameters, support field clientMode. 0: Network Extension Mode; 1: Client."
+     },
+     "required": false
+    },
+    "sorts.maxConnections": {
+     "schema": {
+      "type": "string",
+      "description": "Sort parameter may be one of asc or desc. Optional parameter. If it is not carried, it means it is not sorted by this field. When there are more than one, the first one takes effect"
+     },
+     "required": false
+    },
+    "page": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Start page number. Start from 1."
+     },
+     "required": true
+    },
+    "pageSize": {
+     "schema": {
+      "format": "int32",
+      "type": "integer",
+      "description": "Number of entries per page. It should be within the range of 1–1000."
+     },
+     "required": true
+    }
+   },
+   "body": null,
+   "read": true,
+   "destructive": false,
+   "tag": "VPN"
+  }
+ ]
+}

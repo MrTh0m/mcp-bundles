@@ -2,6 +2,7 @@
 """Generate the tools of the Omada family bundles from the Omada Open API.
 
     python3 scripts/gen_omada.py omada-network      write bundles/omada-network/server/tools.json
+    python3 scripts/gen_omada.py omada-vpn          the same for another family
     python3 scripts/gen_omada.py --list             families and operation counts
 
 The Open API description comes from the OpenAPI file of the Omada Go SDK
@@ -35,6 +36,18 @@ FAMILIES = {
     "omada-network": {
         "tags": ["Wired Network", "Routing", "NAT", "Disable Nat", "DHCP Reservation", "DNS", "IP-MAC Binding",
                  "UPnP", "IPTV", "mDNS", "Lan Multicast", "OUI Based VLAN", "VRRP", "OSPF"],
+    },
+    "omada-vpn": {
+        "tags": ["VPN", "SSL VPN", "Wireguard VPN", "Remote Access", "SD-WAN", "EoGRE Tunnel"],
+        # Wizard steps of the SD-WAN pages, value checks of the VPN form, and the
+        # certificate files (an upload and a binary download): not useful alone.
+        "exclude": r"/sdwan/sdwan-group/(auto/|map/|recommend/|[^/]+/firstCheck)|/vpn/(certificate|checkUsed|checkValue)$"
+                   r"|/vpn/[^/]+/checkUsed$|/ssl-vpn-server/certificate$",
+    },
+    "omada-security": {
+        "tags": ["ACL", "Firewall", "IDS/IPS", "Wireless IDS/IPS", "URL Filtering", "Application Control",
+                 "Attack Defense", "Threat Management", "Global Security", "MAC Filtering", "Arp Detection",
+                 "Dhcp Snooping", "Session Limit"],
     },
 }
 # Steps of the web wizards, cellular, pre-configuration: not useful alone.
@@ -116,10 +129,13 @@ def operations(spec: dict, tags: list[str]):
 def build(family: str, spec: dict) -> list[dict]:
     resolver = Resolver(spec)
     tags = FAMILIES[family]["tags"]
+    extra = FAMILIES[family].get("exclude")
     raw = []
     for path, method, op in operations(spec, tags):
         match = re.match(r"^/openapi/(v\d)/\{omadacId\}(/.*)$", path)
         if not match or EXCLUDE.search(match.group(2)):
+            continue
+        if extra and re.search(extra, match.group(2)):
             continue
         raw.append((match.group(1), match.group(2), method, op))
     # The oldest version of a path answers the most controllers: drop a

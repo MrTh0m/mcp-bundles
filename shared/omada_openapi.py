@@ -45,8 +45,9 @@ class OmadaError(mcp_stdio.ToolError):
     """An error to report to the assistant as a failed tool call."""
 
 
-# Families of changes, first match wins: (name pattern, effect, cuts access,
-# cuts the Internet). The names are the operation names of tools.json.
+# Families of changes, first match wins: (pattern, effect, cuts access, cuts
+# the Internet). The pattern is searched in the operation name of tools.json,
+# then in its path (lower case).
 RISKS = [
     (re.compile(r"wan|internet|load_balance|ippt|disable_nat"),
      "can cut the Internet of the whole site, and remote access to this server with it", True, True),
@@ -56,15 +57,23 @@ RISKS = [
      "can cut the traffic or the services that go through it", True, False),
     (re.compile(r"dhcp|dns|ddns|mdns|igmp|mld|iptv|multicast"),
      "can stop devices from getting an address, resolving names or receiving a stream", False, False),
+    (re.compile(r"vpn|tunnel|tunnuel|ipsec|wireguard|remote_site|radius|gre_|sdwan"),
+     "can cut the VPN tunnels and the users or sites connected through them, remote access to this server "
+     "included", True, False),
+    (re.compile(r"acl|firewall|attack|session_limit|session-limit|arp|mac_filter|mac-filter|blocked_countr|ids|ips|security"),
+     "can block traffic between networks, to the Internet or to this server", True, False),
+    (re.compile(r"url_filter|url-filter|app_control|applicationcontrol|application|threat|signature"),
+     "can block websites or applications for the devices concerned", False, False),
 ]
 DEFAULT_EFFECT = "applies at once to the live network"
 
 
 def risk(op: dict[str, Any]) -> tuple[str, bool, bool]:
     """Effect of a write, whether it can cut access, whether it can cut the Internet."""
-    for pattern, effect, cuts, internet in RISKS:
-        if pattern.search(op["name"]):
-            return effect, cuts, internet
+    for text in (op["name"], op.get("path", "").lower()):
+        for pattern, effect, cuts, internet in RISKS:
+            if pattern.search(text):
+                return effect, cuts, internet
     return DEFAULT_EFFECT, False, False
 
 
