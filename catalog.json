@@ -411,19 +411,19 @@
         "name": "fr.nidobyte/ovh-domains",
         "title": "OVHcloud Domains & DNS",
         "description": "OVHcloud domains and DNS zones: records, redirections, name servers, DNSSEC; changes optional",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
           "subfolder": "bundles/ovh-domains"
         },
-        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/ovh-domains",
+        "websiteUrl": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/ovh-domains",
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/ovh-domains-v1.1.0/ovh-domains-1.1.0.mcpb",
-            "version": "1.1.0",
-            "fileSha256": "147b66dfdfa1d917dcd536e7ab5ce3871c57f2a12f705b64e3b6e157076ec8a8",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/ovh-domains-v1.1.1/ovh-domains-1.1.1.mcpb",
+            "version": "1.1.1",
+            "fileSha256": "345f5ff2a7847f23aac1a4753b7950cbcc5f0fa50ac841b9efdf110013c7ed63",
             "transport": {
               "type": "stdio"
             }
@@ -435,6 +435,16 @@
           "summary_fr": "Domaines et zones DNS OVHcloud : enregistrements, redirections, serveurs DNS, DNSSEC ; modifications en option",
           "stage": "experimental",
           "changelog": [
+            {
+              "version": "1.1.1",
+              "date": "2026-12-23",
+              "en": [
+                "Description reworded; links point to the nidobyte-fr organization. No change to the tools."
+              ],
+              "fr": [
+                "Description reformulée ; les liens pointent vers l'organisation nidobyte-fr. Aucun changement des outils."
+              ]
+            },
             {
               "version": "1.1.0",
               "date": "2026-12-19",
@@ -475,19 +485,19 @@
         "name": "fr.nidobyte/ovh-email",
         "title": "OVHcloud Email (MX Plan)",
         "description": "OVHcloud e-mail (MX Plan): mailboxes, redirections, replies, filters, lists; changes optional",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
           "subfolder": "bundles/ovh-email"
         },
-        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/ovh-email",
+        "websiteUrl": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/ovh-email",
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/ovh-email-v1.1.0/ovh-email-1.1.0.mcpb",
-            "version": "1.1.0",
-            "fileSha256": "28391f4ca02fc8745ee4ed72f15045347bdc6aabc9a538f10daa4f285ec40ca6",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/ovh-email-v1.1.1/ovh-email-1.1.1.mcpb",
+            "version": "1.1.1",
+            "fileSha256": "ebff7aec2dc0b223c7ae01db5dd6ae2ae8955640182929bc852616903ad828e9",
             "transport": {
               "type": "stdio"
             }
@@ -499,6 +509,16 @@
           "summary_fr": "E-mails OVHcloud (MX Plan) : comptes, redirections, répondeurs, filtres, listes ; modifications en option",
           "stage": "experimental",
           "changelog": [
+            {
+              "version": "1.1.1",
+              "date": "2026-12-23",
+              "en": [
+                "Description reworded; links point to the nidobyte-fr organization. No change to the tools."
+              ],
+              "fr": [
+                "Description reformulée ; les liens pointent vers l'organisation nidobyte-fr. Aucun changement des outils."
+              ]
+            },
             {
               "version": "1.1.0",
               "date": "2026-12-19",
@@ -539,19 +559,19 @@
         "name": "fr.nidobyte/ovh-web-hosting",
         "title": "OVHcloud Web Hosting",
         "description": "OVHcloud web hosting: domains, SSL, PHP, databases, FTP/SSH users, cron, logs; changes optional",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
           "subfolder": "bundles/ovh-web-hosting"
         },
-        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/ovh-web-hosting",
+        "websiteUrl": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/ovh-web-hosting",
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/ovh-web-hosting-v1.1.0/ovh-web-hosting-1.1.0.mcpb",
-            "version": "1.1.0",
-            "fileSha256": "7c937e6755f3bcc93baba79c0ab6283f871ae462c3d7c1c97fbadf71b657e5f8",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/ovh-web-hosting-v1.1.1/ovh-web-hosting-1.1.1.mcpb",
+            "version": "1.1.1",
+            "fileSha256": "8a5685d8cca5b61196f1f67d0eaa8958c35355828d65968c702231513fb0c70c",
             "transport": {
               "type": "stdio"
             }
@@ -563,6 +583,16 @@
           "summary_fr": "Hébergement web OVHcloud : domaines, SSL, PHP, bases, utilisateurs FTP/SSH, cron, logs ; modifications en option",
           "stage": "experimental",
           "changelog": [
+            {
+              "version": "1.1.1",
+              "date": "2026-12-23",
+              "en": [
+                "Description reworded; links point to the nidobyte-fr organization. No change to the tools."
+              ],
+              "fr": [
+                "Description reformulée ; les liens pointent vers l'organisation nidobyte-fr. Aucun changement des outils."
+              ]
+            },
             {
               "version": "1.1.0",
               "date": "2026-12-19",

@@ -21,7 +21,7 @@ from pathlib import Path
 
 import ovh_api as oa
 
-SERVER_INFO = {"name": "ovh-email", "version": "1.1.0"}
+SERVER_INFO = {"name": "ovh-email", "version": "1.1.1"}
 OPERATIONS = oa.load_operations(Path(__file__).with_name("tools.json"))
 TOOLS = [oa.mcp_tool(op) for op in OPERATIONS if op["read"]]
 WRITE_TOOLS = [oa.mcp_tool(op) for op in OPERATIONS if not op["read"]]

@@ -3,16 +3,16 @@
   "manifest_version": "0.3",
   "name": "ovh-web-hosting",
   "display_name": "OVHcloud Web Hosting",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Web hostings of an OVHcloud account: attached domains, SSL, PHP and runtime, databases and dumps, FTP/SSH users, cron, logs. Changes optional.",
-  "long_description": "One tool per operation of the OVHcloud API for web hosting (/hosting/web), generated from the API description: attached domains, SSL certificate, runtime and PHP configuration, environment variables, databases with their dumps and copies, FTP/SSH users, cron tasks, modules, CDN, logs access, statistics, snapshots, tasks and incidents. Reads by default; with 'Allow changes' the operations that change the hosting are added, each saying what it can cut, with 'confirm' and the maintenance window on restores and runtime changes. Left out: termination, contact change, renewal, boosts and local SEO. Sign in with application keys (rights on /hosting/web and /hosting/web/*) or a service account with an IAM policy on its hostings. Allowed and excluded services can be set to limit it to some of the account's services. Python standard library only.",
+  "long_description": "Covers every operation of the OVHcloud API for web hosting (/hosting/web): attached domains, SSL certificate, runtime and PHP configuration, environment variables, databases with their dumps and copies, FTP/SSH users, cron tasks, modules, CDN, logs access, statistics, snapshots, tasks and incidents. Reads by default; with 'Allow changes' the operations that change the hosting are added, each saying what it can cut, with 'confirm' and the maintenance window on restores and runtime changes. Left out: termination, contact change, renewal, boosts and local SEO. Sign in with application keys (rights on /hosting/web and /hosting/web/*) or a service account with an IAM policy on its hostings. Allowed and excluded services can be set to limit it to some of the account's services. Python standard library only.",
   "author": {
     "name": "MrTh0m",
     "url": "https://github.com/MrTh0m"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/MrTh0m/mcp-bundles"
+    "url": "https://github.com/nidobyte-fr/mcp-bundles"
   },
   "license": "MIT",
   "compatibility": {
@@ -29,7 +29,7 @@
     "resources": "mcpb-resources/${locale}.json",
     "default_locale": "en-US"
   },
-  "homepage": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/ovh-web-hosting",
+  "homepage": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/ovh-web-hosting",
   "keywords": [
     "ovh",
     "ovhcloud",

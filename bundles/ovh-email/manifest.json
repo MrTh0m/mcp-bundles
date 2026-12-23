@@ -3,16 +3,16 @@
   "manifest_version": "0.3",
   "name": "ovh-email",
   "display_name": "OVHcloud Email (MX Plan)",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "E-mail of domains at OVHcloud (MX Plan): mailboxes, redirections, automatic replies, filters, mailing lists, MX filter. Changes optional.",
-  "long_description": "One tool per operation of the OVHcloud API for the e-mail of domains (MX Plan, /email/domain), generated from the API description: mailboxes and their usage, delegations and ACL, redirections, automatic replies, filters and rules, mailing lists with moderators and subscribers, MX filter and recommended DNS records, tasks, delegated accounts. Reads by default; with 'Allow changes' the operations that change mailboxes and mail routing are added, each saying what it can cut, with 'confirm' on deletions, passwords and routing, and the maintenance window on the MX filter. Left out: termination and contact change. Sign in with application keys (rights on /email/domain and /email/domain/*) or a service account with an IAM policy on its e-mail domains. Allowed and excluded services can be set to limit it to some of the account's services. Python standard library only.",
+  "long_description": "Covers every operation of the OVHcloud API for the e-mail of domains (MX Plan, /email/domain): mailboxes and their usage, delegations and ACL, redirections, automatic replies, filters and rules, mailing lists with moderators and subscribers, MX filter and recommended DNS records, tasks, delegated accounts. Reads by default; with 'Allow changes' the operations that change mailboxes and mail routing are added, each saying what it can cut, with 'confirm' on deletions, passwords and routing, and the maintenance window on the MX filter. Left out: termination and contact change. Sign in with application keys (rights on /email/domain and /email/domain/*) or a service account with an IAM policy on its e-mail domains. Allowed and excluded services can be set to limit it to some of the account's services. Python standard library only.",
   "author": {
     "name": "MrTh0m",
     "url": "https://github.com/MrTh0m"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/MrTh0m/mcp-bundles"
+    "url": "https://github.com/nidobyte-fr/mcp-bundles"
   },
   "license": "MIT",
   "compatibility": {
@@ -29,7 +29,7 @@
     "resources": "mcpb-resources/${locale}.json",
     "default_locale": "en-US"
   },
-  "homepage": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/ovh-email",
+  "homepage": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/ovh-email",
   "keywords": [
     "ovh",
     "ovhcloud",
