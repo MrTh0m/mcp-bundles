@@ -8,12 +8,12 @@ code and a `manifest.json` that says how to run it and what to ask the user.
 | Bundle | What it does | Writes |
 |---|---|---|
 | [TP-Link Omada](bundles/omada) | Omada SDN controller through its official Open API: sites, devices, clients, WAN, Wi-Fi networks, events, alerts; clients, devices, switch ports and PoE, SSIDs, LEDs, firmware | optional, off by default |
-| [TP-Link Omada Network](bundles/omada-network) | Network settings of an Omada site, one tool per Open API operation (generated): LAN and VLANs, WAN, routing, NAT and port forwarding, DHCP, DNS, DDNS, IPTV, mDNS, VRRP, OSPF | optional, off by default |
+| [TP-Link Omada Network](bundles/omada-network) | Network settings of an Omada site, one tool per Open API operation: LAN and VLANs, WAN, routing, NAT and port forwarding, DHCP, DNS, DDNS, IPTV, mDNS, VRRP, OSPF | optional, off by default |
 | [Synology](bundles/synology) | Security of a DSM 7 NAS: connection log (sign-ins, failures, blocks), file transfer log, auto block list and settings; block or unblock IP addresses | optional, off by default |
 | [Freebox](bundles/freebox) | Freebox OS: connection, box state, history, network devices, Wi-Fi, guest access, DHCP, port forwarding, parental control, switch ports, call log | optional, off by default |
-| [OVHcloud Domains & DNS](bundles/ovh-domains) | Domain names and DNS zones of an OVHcloud account, one tool per API operation (generated): records, redirections, DynHost, SOA, history, name servers, DNSSEC, DS and glue records, tasks | optional, off by default |
-| [OVHcloud Web Hosting](bundles/ovh-web-hosting) | Web hostings of an OVHcloud account (generated): attached domains, SSL, runtime and PHP, environment variables, databases and dumps, FTP/SSH users, cron, modules, CDN, logs access, tasks | optional, off by default |
-| [OVHcloud Email (MX Plan)](bundles/ovh-email) | E-mail of domains at OVHcloud (generated): mailboxes, delegations, redirections, automatic replies, filters, mailing lists, MX filter, tasks | optional, off by default |
+| [OVHcloud Domains & DNS](bundles/ovh-domains) | Domain names and DNS zones of an OVHcloud account, one tool per API operation: records, redirections, DynHost, SOA, history, name servers, DNSSEC, DS and glue records, tasks | optional, off by default |
+| [OVHcloud Web Hosting](bundles/ovh-web-hosting) | Web hostings of an OVHcloud account: attached domains, SSL, runtime and PHP, environment variables, databases and dumps, FTP/SSH users, cron, modules, CDN, logs access, tasks | optional, off by default |
+| [OVHcloud Email (MX Plan)](bundles/ovh-email) | E-mail of domains at OVHcloud: mailboxes, delegations, redirections, automatic replies, filters, mailing lists, MX filter, tasks | optional, off by default |
 
 The catalog also lists a few servers that are not bundles, described by a
 standard `server.json` in [`servers/`](servers). None of their code is in
