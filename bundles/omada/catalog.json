@@ -1,5 +1,5 @@
 {
-  "stage": "experimental",
+  "stage": "stable",
   "replaces": [
     "omada"
   ],
