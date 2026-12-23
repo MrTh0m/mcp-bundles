@@ -23,8 +23,12 @@ package that points to the GitHub release asset and carries its SHA-256,
 then the servers of servers/. The "_meta" of each server.json moves to its
 catalog entry, as in the registry API.
 
-    python3 scripts/build.py            build everything, rewrite catalog.json
-    python3 scripts/build.py --check    fail when catalog.json is not up to date
+It also writes tools.json: the tools of each bundle (name, title,
+description, read or write, whether it asks for "confirm"), for the pages
+that list them; it is not used by the gateway and not packed.
+
+    python3 scripts/build.py            build everything, rewrite catalog.json and tools.json
+    python3 scripts/build.py --check    fail when catalog.json or tools.json is not up to date
 
 Needs jsonschema (pip install jsonschema) for the schema checks.
 """
@@ -109,6 +113,7 @@ def stage(bundle: Path, into: Path) -> dict:
     module = load_module(entry)
     tools = list(getattr(module, "TOOLS", [])) + list(getattr(module, "WRITE_TOOLS", []))
     manifest["tools"] = [{"name": t["name"], "description": t["description"]} for t in tools]
+    INDEX[manifest["name"]] = [tool_entry(t) for t in tools]
     manifest["tools_generated"] = False
     reported = getattr(module, "SERVER_INFO", {}).get("version")
     if reported != manifest["version"]:
@@ -116,6 +121,18 @@ def stage(bundle: Path, into: Path) -> dict:
     validate(manifest, "mcpb-manifest-v0.3.schema.json", f"{bundle.name}/manifest.json")
     (into / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return manifest
+
+
+INDEX: dict[str, list[dict]] = {}
+
+
+def tool_entry(tool: dict) -> dict:
+    """A tool as listed in tools.json."""
+    notes = tool.get("annotations") or {}
+    props = (tool.get("inputSchema") or {}).get("properties") or {}
+    return {"name": tool["name"], "title": tool.get("title") or notes.get("title") or "",
+            "description": tool["description"], "read": bool(notes.get("readOnlyHint")),
+            "destructive": bool(notes.get("destructiveHint")), "confirm": "confirm" in props}
 
 
 def pack(folder: Path, target: Path) -> str:
@@ -214,15 +231,18 @@ def main() -> int:
     parser.add_argument("--out", default=str(ROOT / "dist"), help="where to write the .mcpb files")
     args = parser.parse_args()
     catalog = build(Path(args.out))
-    text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
-    path = ROOT / "catalog.json"
+    files = {ROOT / "catalog.json": json.dumps(catalog, indent=2, ensure_ascii=False) + "\n",
+             ROOT / "tools.json": json.dumps({"bundles": dict(sorted(INDEX.items()))}, indent=1,
+                                             ensure_ascii=False) + "\n"}
     if args.check:
-        if not path.exists() or path.read_text(encoding="utf-8") != text:
-            print("catalog.json is not up to date: run python3 scripts/build.py and commit it", file=sys.stderr)
+        stale = [p.name for p, text in files.items() if not p.exists() or p.read_text(encoding="utf-8") != text]
+        if stale:
+            print(f"{', '.join(stale)} not up to date: run python3 scripts/build.py and commit", file=sys.stderr)
             return 1
-        print("catalog.json is up to date")
+        print("catalog.json and tools.json are up to date")
         return 0
-    path.write_text(text, encoding="utf-8")
+    for path, text in files.items():
+        path.write_text(text, encoding="utf-8")
     print(f"catalog.json: {len(catalog['servers'])} server(s)")
     return 0
 

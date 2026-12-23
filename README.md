@@ -115,6 +115,14 @@ versions on PyPI and npm and proposes them in a pull request, with the
 checks run on it. Merge it after reading the release notes. By hand: change
 `version` in both places and rebuild the catalog.
 
+## Tool index
+
+`scripts/build.py` also writes `tools.json`: the tools of every bundle (name,
+title, description, read or write, whether a call takes `confirm`). The
+bundle pages of [nidobyte.fr](https://nidobyte.fr/projets/mcp-bundles.html)
+list the tools from it. It is checked by `build.py --check` like
+`catalog.json`, and is not packed into the bundles.
+
 ## Generated Omada bundles
 
 The Omada family bundles (`omada-network`, `omada-vpn`, `omada-security`) are generated
