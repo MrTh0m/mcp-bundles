@@ -6,19 +6,19 @@
         "name": "fr.nidobyte/freebox",
         "title": "Freebox",
         "description": "Freebox OS: connection, devices, Wi-Fi, guest access, forwarding, calls; writes optional",
-        "version": "1.3.0",
+        "version": "1.3.1",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
           "subfolder": "bundles/freebox"
         },
-        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/freebox",
+        "websiteUrl": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/freebox",
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/freebox-v1.3.0/freebox-1.3.0.mcpb",
-            "version": "1.3.0",
-            "fileSha256": "7a599c9abe0860fd45518b29a6b9ac0e5d16e7f2a31f1bb3b8a463718b328882",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/freebox-v1.3.1/freebox-1.3.1.mcpb",
+            "version": "1.3.1",
+            "fileSha256": "c1530d0ff0cec5969cf3d0cc6e34877ba3cc0b3f79ffb16a73f95799683e6953",
             "transport": {
               "type": "stdio"
             }
@@ -34,6 +34,16 @@
             "freebox"
           ],
           "changelog": [
+            {
+              "version": "1.3.1",
+              "date": "2026-12-23",
+              "en": [
+                "Links point to the nidobyte-fr organization. No change to the tools."
+              ],
+              "fr": [
+                "Les liens pointent vers l'organisation nidobyte-fr. Aucun changement des outils."
+              ]
+            },
             {
               "version": "1.3.0",
               "date": "2026-12-20",
@@ -104,19 +114,19 @@
         "name": "fr.nidobyte/omada",
         "title": "TP-Link Omada",
         "description": "TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events; changes optional",
-        "version": "3.4.0",
+        "version": "3.4.1",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
           "subfolder": "bundles/omada"
         },
-        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/omada",
+        "websiteUrl": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/omada",
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-v3.4.0/omada-3.4.0.mcpb",
-            "version": "3.4.0",
-            "fileSha256": "7499af96cdf44bdf791d99dfd48db3bae58c3897762115a4ec0a8aeece61da55",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-v3.4.1/omada-3.4.1.mcpb",
+            "version": "3.4.1",
+            "fileSha256": "9effad6ae7e6e5095923b95757ba45ef9bfb3006f8d0f1c4d7db2deb2575a6a1",
             "transport": {
               "type": "stdio"
             }
@@ -131,6 +141,16 @@
             "omada"
           ],
           "changelog": [
+            {
+              "version": "3.4.1",
+              "date": "2026-12-23",
+              "en": [
+                "Links point to the nidobyte-fr organization. No change to the tools."
+              ],
+              "fr": [
+                "Les liens pointent vers l'organisation nidobyte-fr. Aucun changement des outils."
+              ]
+            },
             {
               "version": "3.4.0",
               "date": "2026-12-20",
@@ -317,19 +337,19 @@
         "name": "fr.nidobyte/omada-network",
         "title": "TP-Link Omada Network",
         "description": "TP-Link Omada network settings: LAN, VLANs, WAN, routing, NAT, DHCP, DNS; changes optional",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
           "subfolder": "bundles/omada-network"
         },
-        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/omada-network",
+        "websiteUrl": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/omada-network",
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-network-v1.2.0/omada-network-1.2.0.mcpb",
-            "version": "1.2.0",
-            "fileSha256": "d7be08a29af38b4cc441172c7e8039ae9896c3082612946080fcf11638f22e5e",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-network-v1.2.1/omada-network-1.2.1.mcpb",
+            "version": "1.2.1",
+            "fileSha256": "6b1577a2bb59dd14112f9c2d97183a00cea17fc39d3e87cd33cc2e77d1d8b42f",
             "transport": {
               "type": "stdio"
             }
@@ -341,6 +361,16 @@
           "summary_fr": "Réglages réseau TP-Link Omada : LAN, VLAN, WAN, routage, NAT, DHCP, DNS ; modifications en option",
           "stage": "experimental",
           "changelog": [
+            {
+              "version": "1.2.1",
+              "date": "2026-12-23",
+              "en": [
+                "Description reworded; links point to the nidobyte-fr organization. No change to the tools."
+              ],
+              "fr": [
+                "Description reformulée ; les liens pointent vers l'organisation nidobyte-fr. Aucun changement des outils."
+              ]
+            },
             {
               "version": "1.2.0",
               "date": "2026-12-20",
@@ -633,19 +663,19 @@
         "name": "fr.nidobyte/synology",
         "title": "Synology",
         "description": "Synology DSM security: connection and file transfer logs, auto block list",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
           "subfolder": "bundles/synology"
         },
-        "websiteUrl": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/synology",
+        "websiteUrl": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/synology",
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/synology-v1.2.0/synology-1.2.0.mcpb",
-            "version": "1.2.0",
-            "fileSha256": "e6d595b6b90525c1c1b653093a3926bbfd7d84b9ea5d7a4061baef8161744b6b",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/synology-v1.2.1/synology-1.2.1.mcpb",
+            "version": "1.2.1",
+            "fileSha256": "4d09e2dbbf49de89e48aaa5bc32d8b693b8da761fc0eb3b9334a0c9c2b121859",
             "transport": {
               "type": "stdio"
             }
@@ -657,6 +687,16 @@
           "summary_fr": "Sécurité Synology DSM : journaux de connexion et de transfert de fichiers, liste d'auto-blocage",
           "stage": "experimental",
           "changelog": [
+            {
+              "version": "1.2.1",
+              "date": "2026-12-23",
+              "en": [
+                "Links point to the nidobyte-fr organization. No change to the tools."
+              ],
+              "fr": [
+                "Les liens pointent vers l'organisation nidobyte-fr. Aucun changement des outils."
+              ]
+            },
             {
               "version": "1.2.0",
               "date": "2026-12-20",

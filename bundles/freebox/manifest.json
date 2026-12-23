@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "freebox",
   "display_name": "Freebox",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "A Freebox (Freebox OS): connection, box state, history, devices, Wi-Fi, guest access, DHCP, port forwarding, parental control, call log. Writes optional.",
   "long_description": "Uses the official Freebox OS API, never the Freebox password: the application is paired once on the screen of the Freebox Server, and its token is kept in the home folder of the host. Read only by default; with writes allowed it can switch Wi-Fi, create guest access codes, manage port forwarding, DHCP reservations and parental control, handle the call log and reboot the box. Each write may only send its own method and path. Python standard library only.",
   "author": {
@@ -12,7 +12,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/MrTh0m/mcp-bundles"
+    "url": "https://github.com/nidobyte-fr/mcp-bundles"
   },
   "license": "MIT",
   "compatibility": {
@@ -29,7 +29,7 @@
     "resources": "mcpb-resources/${locale}.json",
     "default_locale": "en-US"
   },
-  "homepage": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/freebox",
+  "homepage": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/freebox",
   "keywords": [
     "freebox",
     "free",

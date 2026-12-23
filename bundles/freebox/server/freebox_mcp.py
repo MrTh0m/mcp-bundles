@@ -50,7 +50,7 @@ import mcp_stdio
 import tls
 from mcp_stdio import read_only, schema
 
-SERVER_INFO = {"name": "freebox", "version": "1.3.0"}
+SERVER_INFO = {"name": "freebox", "version": "1.3.1"}
 APP_ID = "fr.mcpgateway.readonly"
 APP_NAME = "MCP Gateway (lecture seule)"
 APP_NAME_WRITE = "MCP Gateway"  # when writes are allowed, at pairing time

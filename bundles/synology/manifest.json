@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "synology",
   "display_name": "Synology",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Security of a Synology NAS (DSM 7): connection log, file transfer log, auto block list; blocking optional.",
   "long_description": "Reads the Log Center of DSM (connection log: sign-ins, failed sign-ins and addresses blocked by auto block; file transfer log: SMB, AFP, FTP, WebDAV, File Station) and the auto block list and settings. With 'Allow changes' it can also block or unblock IP addresses. Every tool calls a fixed DSM API. DSM shows the Log Center to administrators only: use a dedicated account of the administrators group, without two-factor authentication. It complements the community Synology server (files, Download Station, health...). Python standard library only.",
   "author": {
@@ -12,7 +12,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/MrTh0m/mcp-bundles"
+    "url": "https://github.com/nidobyte-fr/mcp-bundles"
   },
   "license": "MIT",
   "compatibility": {
@@ -29,7 +29,7 @@
     "resources": "mcpb-resources/${locale}.json",
     "default_locale": "en-US"
   },
-  "homepage": "https://github.com/MrTh0m/mcp-bundles/tree/main/bundles/synology",
+  "homepage": "https://github.com/nidobyte-fr/mcp-bundles/tree/main/bundles/synology",
   "keywords": [
     "synology",
     "dsm",
