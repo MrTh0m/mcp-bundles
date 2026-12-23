@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "omada-vpn",
   "display_name": "TP-Link Omada VPN",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "VPN of a TP-Link Omada site: site to site and client to site VPN, SSL VPN, WireGuard, remote access, SD-WAN, tunnels; changes optional.",
   "long_description": "Covers every operation of the official Omada Open API for the VPN of a site: site to site and client to site VPN (IPsec, L2TP, PPTP, OpenVPN) and their users, IPsec failover, SSL VPN (server, resources and groups, users, locked tunnels), WireGuard interfaces and peers, remote access, SD-WAN groups, GRE and EoGRE tunnels. Reads by default; with 'Allow changes' the operations that change the configuration are added, each saying what it can cut, with 'confirm' on every change and the maintenance window on SD-WAN. The Open API describes the latest controllers: an operation your controller version does not have answers 'not found'. Use it with the TP-Link Omada bundle, which covers devices, clients and monitoring. Python standard library only.",
   "author": {
