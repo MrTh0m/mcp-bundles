@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.mrth0m/memory",
+  "name": "io.github.nidobyte-fr/memory",
   "title": "Memory",
   "description": "Reference server: a persistent knowledge graph the assistant writes and reads",
   "version": "2.2.4",
@@ -35,7 +35,7 @@
     }
   ],
   "_meta": {
-    "io.github.mrth0m.mcp-bundles": {
+    "fr.nidobyte.mcp-bundles": {
       "summary_fr": "Serveur de référence : un graphe de connaissances persistant que l'assistant enrichit et relit",
       "description_en": "Reference server: a persistent knowledge graph the assistant can write to and read back, stored in the add-on data.",
       "description_fr": "Serveur de référence : un graphe de connaissances persistant que l'assistant peut enrichir et relire, stocké dans les données de l'add-on.",

@@ -20,7 +20,7 @@ from pathlib import Path
 
 import omada_openapi as oa
 
-SERVER_INFO = {"name": "omada-security", "version": "0.1.1"}
+SERVER_INFO = {"name": "omada-security", "version": "0.1.2"}
 OPERATIONS = oa.load_operations(Path(__file__).with_name("tools.json"))
 TOOLS = [oa.mcp_tool(op) for op in OPERATIONS if op["read"]]
 WRITE_TOOLS = [oa.mcp_tool(op) for op in OPERATIONS if not op["read"]]

@@ -3,12 +3,12 @@
   "manifest_version": "0.3",
   "name": "omada-security",
   "display_name": "TP-Link Omada Security",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Security of a TP-Link Omada site: ACL, firewall, IDS/IPS, URL filtering, application control, attack defense, MAC filtering; changes optional.",
   "long_description": "Covers every operation of the official Omada Open API for the security settings of a site: gateway, switch and access point ACL, firewall, IDS/IPS (settings, signatures, allow and block lists, threats), wireless IDS/IPS, URL filtering, application control (filters, rules, restrictions), attack defense, global threat management and blocked countries, MAC filtering, ARP detection, DHCP snooping, session limits. Reads by default; with 'Allow changes' the operations that change the configuration are added, each saying what it can block, with 'confirm' on deletions and on the rules that can block traffic. The Open API describes the latest controllers: an operation your controller version does not have answers 'not found'. Use it with the TP-Link Omada bundle, which covers devices, clients and monitoring. Python standard library only.",
   "author": {
-    "name": "MrTh0m",
-    "url": "https://github.com/MrTh0m"
+    "name": "Nidobyte",
+    "url": "https://nidobyte.fr"
   },
   "repository": {
     "type": "git",
@@ -125,7 +125,7 @@
     }
   },
   "_meta": {
-    "io.github.mrth0m.mcp-bundles": {
+    "fr.nidobyte.mcp-bundles": {
       "summary": "TP-Link Omada security: ACL, firewall, IDS/IPS, URL filtering, application control; changes optional",
       "summary_fr": "Sécurité TP-Link Omada : ACL, pare-feu, IDS/IPS, filtrage d'URL, contrôle des applications ; modifications en option"
     }

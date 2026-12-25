@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.mrth0m/ha-mcp",
+  "name": "io.github.nidobyte-fr/ha-mcp",
   "title": "Home Assistant (ha-mcp)",
   "description": "ha-mcp, the community Home Assistant server, over the network (URL with its secret path)",
   "version": "1.0.0",
@@ -24,7 +24,7 @@
     }
   ],
   "_meta": {
-    "io.github.mrth0m.mcp-bundles": {
+    "fr.nidobyte.mcp-bundles": {
       "summary_fr": "ha-mcp, le serveur communautaire Home Assistant, par le réseau (URL avec son chemin secret)",
       "description_en": "The community ha-mcp server (automations, dashboards, history, logs...), reached over the network. Use the URL with its secret path given by ha-mcp.",
       "description_fr": "Le serveur communautaire ha-mcp (automatisations, tableaux de bord, historique, journaux...), joint par le réseau. Utilisez l'URL avec son chemin secret donnée par ha-mcp.",

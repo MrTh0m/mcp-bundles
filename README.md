@@ -105,7 +105,7 @@ URL of the catalog:
 [server.json](https://github.com/modelcontextprotocol/registry/tree/main/docs/reference/server-json):
 inputs are environment variables, package arguments, URL variables and
 headers, with `{variables}` declared next to them. Its `_meta`
-(`io.github.mrth0m.mcp-bundles`) holds what the standard has no place for:
+(`fr.nidobyte.mcp-bundles`) holds what the standard has no place for:
 French texts (`summary_fr`, `description_fr`), field labels (`fields`), a
 default server name (`defaultName`), tools hidden by default
 (`deniedTools`) and the ids of the MCP Gateway templates it replaces

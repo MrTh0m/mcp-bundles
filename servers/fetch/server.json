@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.mrth0m/fetch",
+  "name": "io.github.nidobyte-fr/fetch",
   "title": "Fetch",
   "description": "Reference server: fetches a web page and turns it into Markdown",
   "version": "2026.12.18",
@@ -22,7 +22,7 @@
     }
   ],
   "_meta": {
-    "io.github.mrth0m.mcp-bundles": {
+    "fr.nidobyte.mcp-bundles": {
       "summary_fr": "Serveur de référence : récupère une page web et la convertit en Markdown",
       "description_en": "Reference server: fetches a web page and turns it into Markdown.",
       "description_fr": "Serveur de référence : récupère une page web et la convertit en Markdown.",

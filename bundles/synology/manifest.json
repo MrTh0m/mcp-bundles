@@ -3,12 +3,12 @@
   "manifest_version": "0.3",
   "name": "synology",
   "display_name": "Synology",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Security of a Synology NAS (DSM 7): connection log, file transfer log, auto block list; blocking optional.",
   "long_description": "Reads the Log Center of DSM (connection log: sign-ins, failed sign-ins and addresses blocked by auto block; file transfer log: SMB, AFP, FTP, WebDAV, File Station) and the auto block list and settings. With 'Allow changes' it can also block or unblock IP addresses. Every tool calls a fixed DSM API. DSM shows the Log Center to administrators only: use a dedicated account of the administrators group, without two-factor authentication. It complements the community Synology server (files, Download Station, health...). Python standard library only.",
   "author": {
-    "name": "MrTh0m",
-    "url": "https://github.com/MrTh0m"
+    "name": "Nidobyte",
+    "url": "https://nidobyte.fr"
   },
   "repository": {
     "type": "git",
@@ -98,7 +98,7 @@
     }
   },
   "_meta": {
-    "io.github.mrth0m.mcp-bundles": {
+    "fr.nidobyte.mcp-bundles": {
       "summary": "Synology DSM security: connection and file transfer logs, auto block list",
       "summary_fr": "Sécurité Synology DSM : journaux de connexion et de transfert de fichiers, liste d'auto-blocage"
     }

@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.mrth0m/everything",
+  "name": "io.github.nidobyte-fr/everything",
   "title": "Everything (test)",
   "description": "Reference test server with sample tools, prompts and resources",
   "version": "2.5.0",
@@ -22,7 +22,7 @@
     }
   ],
   "_meta": {
-    "io.github.mrth0m.mcp-bundles": {
+    "fr.nidobyte.mcp-bundles": {
       "summary_fr": "Serveur de test de référence avec outils, prompts et ressources d'exemple",
       "description_en": "Reference test server exposing sample tools, prompts and resources. Useful to check that a client reaches the gateway.",
       "description_fr": "Serveur de test de référence avec des outils, prompts et ressources d'exemple. Pratique pour vérifier qu'un client atteint la passerelle.",

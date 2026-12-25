@@ -5,6 +5,16 @@
   ],
   "changelog": [
     {
+      "version": "3.4.3",
+      "date": "2026-12-25",
+      "en": [
+        "The author shown is Nidobyte. No change to the tools."
+      ],
+      "fr": [
+        "L'auteur affiché est Nidobyte. Aucun changement des outils."
+      ]
+    },
+    {
       "version": "3.4.2",
       "date": "2026-12-23",
       "en": [
