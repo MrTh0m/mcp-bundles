@@ -83,10 +83,6 @@ servers of `servers/` are not: they belong to their authors. A bundle with
 `"registry": false` in its `catalog.json` is kept out of the registry (the
 Freebox bundle, for now).
 
-Their earlier names (`io.github.mrth0m/<name>`) stay in the `formerNames` of
-their catalog entry, so the servers installed under them still find their
-updates in MCP Gateway (0.15.0 or later).
-
 Each new bundle version reaches the registry after its GitHub release: the
 **Publish new bundle versions to the MCP Registry** job of the CI runs
 `scripts/registry.py`, which writes the `server.json` of the versions the

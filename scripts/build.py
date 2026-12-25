@@ -52,9 +52,6 @@ NAMESPACE = "io.github.nidobyte-fr"  # servers/ (not published in the MCP Regist
 # Bundles: the namespace they are published under in the official MCP Registry
 # (proved by https://nidobyte.fr/.well-known/mcp-registry-auth).
 BUNDLE_NAMESPACE = "fr.nidobyte"
-# Every entry was once listed under this namespace: kept in formerNames, so
-# the servers installed under it still find their entry.
-FORMER_NAMESPACE = "io.github.mrth0m"
 META_KEY = "fr.nidobyte.mcp-bundles"
 SERVER_SCHEMA = "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
@@ -185,7 +182,6 @@ def catalog_entry(manifest: dict, sha256: str, folder: str) -> dict:
         if not (item.get("version") and item.get("en") and item.get("fr")):
             raise SystemExit(f"{folder}/catalog.json: every changelog item needs version, en and fr")
     extra["tools"] = len(manifest.get("tools") or [])
-    extra["formerNames"] = [f"{FORMER_NAMESPACE}/{name}"]
     return {"server": server, "_meta": {META_KEY: extra}}
 
 
@@ -224,7 +220,6 @@ def server_entry(path: Path) -> dict:
         if package.get("version") != server["version"]:
             raise SystemExit(f"servers/{folder}/server.json: the package version must be the server version")
     meta = server.pop("_meta", {})
-    meta.setdefault(META_KEY, {})["formerNames"] = [f"{FORMER_NAMESPACE}/{folder}"]
     return {"server": server, "_meta": meta}
 
 
