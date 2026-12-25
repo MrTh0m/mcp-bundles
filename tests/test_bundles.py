@@ -114,7 +114,7 @@ def test_packages_and_remotes(built):
     assert len(others) >= 7
     for item in others:
         server = item["server"]
-        meta = item["_meta"]["io.github.mrth0m.mcp-bundles"]
+        meta = item["_meta"]["fr.nidobyte.mcp-bundles"]
         assert meta["summary_fr"] and meta["replaces"]
         for package in server.get("packages") or []:
             assert package["registryType"] in ("pypi", "npm") and package["version"] == server["version"]
@@ -126,14 +126,14 @@ def test_packages_and_remotes(built):
                 assert var in (spec.get("variables") or {}), f"{server['name']}: {{{var}}} is not declared"
         for field in meta.get("fields", {}).values():
             assert field["label"]["en"] and field["label"]["fr"]
-    replaced = [r for i in catalog["servers"] for r in i["_meta"]["io.github.mrth0m.mcp-bundles"].get("replaces", [])]
+    replaced = [r for i in catalog["servers"] for r in i["_meta"]["fr.nidobyte.mcp-bundles"].get("replaces", [])]
     assert len(replaced) == len(set(replaced)) and {"omada", "freebox"} <= set(replaced)
 
 
 def test_every_bundle_has_a_changelog(built):
     _, catalog = built
     for item in catalog["servers"]:
-        server, meta = item["server"], item["_meta"]["io.github.mrth0m.mcp-bundles"]
+        server, meta = item["server"], item["_meta"]["fr.nidobyte.mcp-bundles"]
         if (server.get("packages") or [{}])[0].get("registryType") != "mcpb":
             continue
         log = meta["changelog"]
@@ -153,14 +153,14 @@ def test_registry_entries():
     catalog = json.loads((ROOT / "catalog.json").read_text())
     bundles = [i for i in catalog["servers"]
                if (i["server"].get("packages") or [{}])[0].get("registryType") == "mcpb"]
-    listed = [i for i in bundles if i["_meta"]["io.github.mrth0m.mcp-bundles"].get("registry") is not False]
+    listed = [i for i in bundles if i["_meta"]["fr.nidobyte.mcp-bundles"].get("registry") is not False]
     assert [e["name"] for e in entries] == [i["server"]["name"] for i in listed] and entries
     for server in entries:
         assert server["name"].startswith("fr.nidobyte/")
         jsonschema.validate(server, schema)
         assert set(server.get("_meta", {})) <= {registry.PUBLISHER_KEY}
         assert len(json.dumps(server.get("_meta", {}))) < registry.MAX_PUBLISHER
-    for item in bundles:
+    for item in catalog["servers"]:
         short = item["server"]["name"].split("/", 1)[1]
-        assert item["_meta"]["io.github.mrth0m.mcp-bundles"]["formerNames"] == [f"io.github.mrth0m/{short}"]
+        assert item["_meta"]["fr.nidobyte.mcp-bundles"]["formerNames"] == [f"io.github.mrth0m/{short}"]
     assert all(not i["server"]["name"].startswith("fr.nidobyte/") for i in catalog["servers"] if i not in bundles)

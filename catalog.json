@@ -6,7 +6,7 @@
         "name": "fr.nidobyte/freebox",
         "title": "Freebox",
         "description": "Freebox OS: connection, devices, Wi-Fi, guest access, forwarding, calls; writes optional",
-        "version": "1.3.2",
+        "version": "1.3.3",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -16,9 +16,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/freebox-v1.3.2/freebox-1.3.2.mcpb",
-            "version": "1.3.2",
-            "fileSha256": "5b8ed0c9f6a2cfad283355f0baa37ac7a4d041c759fa90f4b2b4c8a89d625b47",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/freebox-v1.3.3/freebox-1.3.3.mcpb",
+            "version": "1.3.3",
+            "fileSha256": "480029202d0c2b3a2810ef2dd5f5afba851558f23e6206a8ccfca263625afe2c",
             "transport": {
               "type": "stdio"
             }
@@ -26,7 +26,7 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "Freebox OS : connexion, appareils, Wi-Fi, accès invités, redirections, appels ; écriture en option",
           "stage": "experimental",
           "registry": false,
@@ -34,6 +34,16 @@
             "freebox"
           ],
           "changelog": [
+            {
+              "version": "1.3.3",
+              "date": "2026-12-25",
+              "en": [
+                "The author shown is Nidobyte. No change to the tools."
+              ],
+              "fr": [
+                "L'auteur affiché est Nidobyte. Aucun changement des outils."
+              ]
+            },
             {
               "version": "1.3.2",
               "date": "2026-12-23",
@@ -124,7 +134,7 @@
         "name": "fr.nidobyte/omada",
         "title": "TP-Link Omada",
         "description": "TP-Link Omada controller: devices, clients, WAN, Wi-Fi, events; changes optional",
-        "version": "3.4.2",
+        "version": "3.4.3",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -134,9 +144,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-v3.4.2/omada-3.4.2.mcpb",
-            "version": "3.4.2",
-            "fileSha256": "ce17446dd4e76ac8665119944269665e549a4d92f94d77f6ccdff937adc79a5c",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-v3.4.3/omada-3.4.3.mcpb",
+            "version": "3.4.3",
+            "fileSha256": "3031ce0313290dc689dc61e2e4cdfb7854525eba55d094ed1c8da107e900dbaa",
             "transport": {
               "type": "stdio"
             }
@@ -144,13 +154,23 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "Contrôleur TP-Link Omada : équipements, clients, WAN, Wi-Fi, événements ; modifications en option",
           "stage": "stable",
           "replaces": [
             "omada"
           ],
           "changelog": [
+            {
+              "version": "3.4.3",
+              "date": "2026-12-25",
+              "en": [
+                "The author shown is Nidobyte. No change to the tools."
+              ],
+              "fr": [
+                "L'auteur affiché est Nidobyte. Aucun changement des outils."
+              ]
+            },
             {
               "version": "3.4.2",
               "date": "2026-12-23",
@@ -357,7 +377,7 @@
         "name": "fr.nidobyte/omada-network",
         "title": "TP-Link Omada Network",
         "description": "TP-Link Omada network settings: LAN, VLANs, WAN, routing, NAT, DHCP, DNS; changes optional",
-        "version": "1.2.3",
+        "version": "1.2.4",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -367,9 +387,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-network-v1.2.3/omada-network-1.2.3.mcpb",
-            "version": "1.2.3",
-            "fileSha256": "517c34935c8307f1e40bbf183549d59efaa6c0432d775ab8456d93fbb92452df",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-network-v1.2.4/omada-network-1.2.4.mcpb",
+            "version": "1.2.4",
+            "fileSha256": "39a3fc193edeee9aab25905227f237ced5bfd41e64469840cec216afd5e91d71",
             "transport": {
               "type": "stdio"
             }
@@ -377,10 +397,20 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "Réglages réseau TP-Link Omada : LAN, VLAN, WAN, routage, NAT, DHCP, DNS ; modifications en option",
           "stage": "experimental",
           "changelog": [
+            {
+              "version": "1.2.4",
+              "date": "2026-12-25",
+              "en": [
+                "The author shown is Nidobyte. No change to the tools."
+              ],
+              "fr": [
+                "L'auteur affiché est Nidobyte. Aucun changement des outils."
+              ]
+            },
             {
               "version": "1.2.3",
               "date": "2026-12-23",
@@ -481,7 +511,7 @@
         "name": "fr.nidobyte/omada-security",
         "title": "TP-Link Omada Security",
         "description": "TP-Link Omada security: ACL, firewall, IDS/IPS, URL filtering, application control; changes optional",
-        "version": "0.1.1",
+        "version": "0.1.2",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -491,9 +521,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-security-v0.1.1/omada-security-0.1.1.mcpb",
-            "version": "0.1.1",
-            "fileSha256": "0e3d175906704e9a2d8308db7c322a00cc13fffe9ce4df68b69dec7550084070",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-security-v0.1.2/omada-security-0.1.2.mcpb",
+            "version": "0.1.2",
+            "fileSha256": "0564f1eb08059693b492988c912935fd34c942ae0167d9f72be7b9dc1b6e65e8",
             "transport": {
               "type": "stdio"
             }
@@ -501,10 +531,20 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "Sécurité TP-Link Omada : ACL, pare-feu, IDS/IPS, filtrage d'URL, contrôle des applications ; modifications en option",
           "stage": "experimental",
           "changelog": [
+            {
+              "version": "0.1.2",
+              "date": "2026-12-25",
+              "en": [
+                "The author shown is Nidobyte. No change to the tools."
+              ],
+              "fr": [
+                "L'auteur affiché est Nidobyte. Aucun changement des outils."
+              ]
+            },
             {
               "version": "0.1.1",
               "date": "2026-12-23",
@@ -539,7 +579,7 @@
         "name": "fr.nidobyte/omada-vpn",
         "title": "TP-Link Omada VPN",
         "description": "TP-Link Omada VPN: site to site, client to site, SSL VPN, WireGuard, SD-WAN; changes optional",
-        "version": "0.1.1",
+        "version": "0.1.2",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -549,9 +589,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-vpn-v0.1.1/omada-vpn-0.1.1.mcpb",
-            "version": "0.1.1",
-            "fileSha256": "2e95d0f3c33b3c976b019d0ad761b76de79bdee1b230763b2bcb27961043a6d8",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/omada-vpn-v0.1.2/omada-vpn-0.1.2.mcpb",
+            "version": "0.1.2",
+            "fileSha256": "a6f56356a51717af52609a12c153b058dc86134fb1886d1f12d74e307748f5cd",
             "transport": {
               "type": "stdio"
             }
@@ -559,10 +599,20 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "VPN TP-Link Omada : site à site, client à site, SSL VPN, WireGuard, SD-WAN ; modifications en option",
           "stage": "experimental",
           "changelog": [
+            {
+              "version": "0.1.2",
+              "date": "2026-12-25",
+              "en": [
+                "The author shown is Nidobyte. No change to the tools."
+              ],
+              "fr": [
+                "L'auteur affiché est Nidobyte. Aucun changement des outils."
+              ]
+            },
             {
               "version": "0.1.1",
               "date": "2026-12-23",
@@ -597,7 +647,7 @@
         "name": "fr.nidobyte/ovh-domains",
         "title": "OVHcloud Domains & DNS",
         "description": "OVHcloud domains and DNS zones: records, redirections, name servers, DNSSEC; changes optional",
-        "version": "1.1.2",
+        "version": "1.1.3",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -607,9 +657,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/ovh-domains-v1.1.2/ovh-domains-1.1.2.mcpb",
-            "version": "1.1.2",
-            "fileSha256": "c270052b38c8667df60d97daf340ca841fdfb87181797030f413a1f03f3561e5",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/ovh-domains-v1.1.3/ovh-domains-1.1.3.mcpb",
+            "version": "1.1.3",
+            "fileSha256": "550acc75258525a19dae53ce36dd1f675e9da679ef3b9d96ce70244d647d2363",
             "transport": {
               "type": "stdio"
             }
@@ -617,10 +667,20 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "Domaines et zones DNS OVHcloud : enregistrements, redirections, serveurs DNS, DNSSEC ; modifications en option",
           "stage": "experimental",
           "changelog": [
+            {
+              "version": "1.1.3",
+              "date": "2026-12-25",
+              "en": [
+                "The author shown is Nidobyte. No change to the tools."
+              ],
+              "fr": [
+                "L'auteur affiché est Nidobyte. Aucun changement des outils."
+              ]
+            },
             {
               "version": "1.1.2",
               "date": "2026-12-23",
@@ -681,7 +741,7 @@
         "name": "fr.nidobyte/ovh-email",
         "title": "OVHcloud Email (MX Plan)",
         "description": "OVHcloud e-mail (MX Plan): mailboxes, redirections, replies, filters, lists; changes optional",
-        "version": "1.1.2",
+        "version": "1.1.3",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -691,9 +751,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/ovh-email-v1.1.2/ovh-email-1.1.2.mcpb",
-            "version": "1.1.2",
-            "fileSha256": "67591af4ec40f869dfdd8d8a5af4f97c90808b4396efaacc323fdd9293a70a6e",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/ovh-email-v1.1.3/ovh-email-1.1.3.mcpb",
+            "version": "1.1.3",
+            "fileSha256": "440c02272ce350a37180973ee1baa1de27954fe1d2adf0a84b8c693b801d7084",
             "transport": {
               "type": "stdio"
             }
@@ -701,10 +761,20 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "E-mails OVHcloud (MX Plan) : comptes, redirections, répondeurs, filtres, listes ; modifications en option",
           "stage": "experimental",
           "changelog": [
+            {
+              "version": "1.1.3",
+              "date": "2026-12-25",
+              "en": [
+                "The author shown is Nidobyte. No change to the tools."
+              ],
+              "fr": [
+                "L'auteur affiché est Nidobyte. Aucun changement des outils."
+              ]
+            },
             {
               "version": "1.1.2",
               "date": "2026-12-23",
@@ -765,7 +835,7 @@
         "name": "fr.nidobyte/ovh-web-hosting",
         "title": "OVHcloud Web Hosting",
         "description": "OVHcloud web hosting: domains, SSL, PHP, databases, FTP/SSH users, cron, logs; changes optional",
-        "version": "1.1.2",
+        "version": "1.1.3",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -775,9 +845,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/ovh-web-hosting-v1.1.2/ovh-web-hosting-1.1.2.mcpb",
-            "version": "1.1.2",
-            "fileSha256": "3c5f9bcc8c6cd7ee5affdfa20284f3fb7bda9c6c415711eb59c5fe3812368235",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/ovh-web-hosting-v1.1.3/ovh-web-hosting-1.1.3.mcpb",
+            "version": "1.1.3",
+            "fileSha256": "87374e3eba1dc7edd66838c2441c5fef9ff388ea312529fe2d6ae13c18e18e51",
             "transport": {
               "type": "stdio"
             }
@@ -785,10 +855,20 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "Hébergement web OVHcloud : domaines, SSL, PHP, bases, utilisateurs FTP/SSH, cron, logs ; modifications en option",
           "stage": "experimental",
           "changelog": [
+            {
+              "version": "1.1.3",
+              "date": "2026-12-25",
+              "en": [
+                "The author shown is Nidobyte. No change to the tools."
+              ],
+              "fr": [
+                "L'auteur affiché est Nidobyte. Aucun changement des outils."
+              ]
+            },
             {
               "version": "1.1.2",
               "date": "2026-12-23",
@@ -849,7 +929,7 @@
         "name": "fr.nidobyte/synology",
         "title": "Synology",
         "description": "Synology DSM security: connection and file transfer logs, auto block list",
-        "version": "1.2.2",
+        "version": "1.2.3",
         "repository": {
           "url": "https://github.com/nidobyte-fr/mcp-bundles",
           "source": "github",
@@ -859,9 +939,9 @@
         "packages": [
           {
             "registryType": "mcpb",
-            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/synology-v1.2.2/synology-1.2.2.mcpb",
-            "version": "1.2.2",
-            "fileSha256": "4c02858bdf03cca6a30ae39b9d8e349da608398a87511e30278cef27cd7ea467",
+            "identifier": "https://github.com/nidobyte-fr/mcp-bundles/releases/download/synology-v1.2.3/synology-1.2.3.mcpb",
+            "version": "1.2.3",
+            "fileSha256": "c04cfa43d3bbc80d1a84bacdd75abc2a8f8c5d8264a07a6121b9b05be8664940",
             "transport": {
               "type": "stdio"
             }
@@ -869,10 +949,20 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "Sécurité Synology DSM : journaux de connexion et de transfert de fichiers, liste d'auto-blocage",
           "stage": "experimental",
           "changelog": [
+            {
+              "version": "1.2.3",
+              "date": "2026-12-25",
+              "en": [
+                "The author shown is Nidobyte. No change to the tools."
+              ],
+              "fr": [
+                "L'auteur affiché est Nidobyte. Aucun changement des outils."
+              ]
+            },
             {
               "version": "1.2.2",
               "date": "2026-12-23",
@@ -946,7 +1036,7 @@
     {
       "server": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-        "name": "io.github.mrth0m/everything",
+        "name": "io.github.nidobyte-fr/everything",
         "title": "Everything (test)",
         "description": "Reference test server with sample tools, prompts and resources",
         "version": "2.5.0",
@@ -969,7 +1059,7 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "Serveur de test de référence avec outils, prompts et ressources d'exemple",
           "description_en": "Reference test server exposing sample tools, prompts and resources. Useful to check that a client reaches the gateway.",
           "description_fr": "Serveur de test de référence avec des outils, prompts et ressources d'exemple. Pratique pour vérifier qu'un client atteint la passerelle.",
@@ -977,14 +1067,17 @@
           "replaces": [
             "everything"
           ],
-          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
+          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases",
+          "formerNames": [
+            "io.github.mrth0m/everything"
+          ]
         }
       }
     },
     {
       "server": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-        "name": "io.github.mrth0m/fetch",
+        "name": "io.github.nidobyte-fr/fetch",
         "title": "Fetch",
         "description": "Reference server: fetches a web page and turns it into Markdown",
         "version": "2026.12.18",
@@ -1007,7 +1100,7 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "Serveur de référence : récupère une page web et la convertit en Markdown",
           "description_en": "Reference server: fetches a web page and turns it into Markdown.",
           "description_fr": "Serveur de référence : récupère une page web et la convertit en Markdown.",
@@ -1015,14 +1108,17 @@
           "replaces": [
             "fetch"
           ],
-          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
+          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases",
+          "formerNames": [
+            "io.github.mrth0m/fetch"
+          ]
         }
       }
     },
     {
       "server": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-        "name": "io.github.mrth0m/filesystem",
+        "name": "io.github.nidobyte-fr/filesystem",
         "title": "Filesystem",
         "description": "Reference server: read and write files in one folder",
         "version": "2.5.0",
@@ -1054,7 +1150,7 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "Serveur de référence : lire et écrire des fichiers dans un dossier",
           "description_en": "Reference server: read and write files in one folder. The add-on can reach /share (read-write) and /media (read-only).",
           "description_fr": "Serveur de référence : lire et écrire des fichiers dans un dossier. L'add-on a accès à /share (lecture-écriture) et /media (lecture seule).",
@@ -1070,14 +1166,17 @@
               }
             }
           },
-          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
+          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases",
+          "formerNames": [
+            "io.github.mrth0m/filesystem"
+          ]
         }
       }
     },
     {
       "server": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-        "name": "io.github.mrth0m/ha-mcp",
+        "name": "io.github.nidobyte-fr/ha-mcp",
         "title": "Home Assistant (ha-mcp)",
         "description": "ha-mcp, the community Home Assistant server, over the network (URL with its secret path)",
         "version": "1.0.0",
@@ -1102,7 +1201,7 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "ha-mcp, le serveur communautaire Home Assistant, par le réseau (URL avec son chemin secret)",
           "description_en": "The community ha-mcp server (automations, dashboards, history, logs...), reached over the network. Use the URL with its secret path given by ha-mcp.",
           "description_fr": "Le serveur communautaire ha-mcp (automatisations, tableaux de bord, historique, journaux...), joint par le réseau. Utilisez l'URL avec son chemin secret donnée par ha-mcp.",
@@ -1122,14 +1221,17 @@
               },
               "type": "url"
             }
-          }
+          },
+          "formerNames": [
+            "io.github.mrth0m/ha-mcp"
+          ]
         }
       }
     },
     {
       "server": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-        "name": "io.github.mrth0m/home-assistant",
+        "name": "io.github.nidobyte-fr/home-assistant",
         "title": "Home Assistant (built-in MCP server)",
         "description": "Home Assistant MCP Server integration: control the entities exposed to Assist",
         "version": "1.0.0",
@@ -1170,7 +1272,7 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "Intégration MCP Server de Home Assistant : pilote les entités exposées à Assist",
           "description_en": "The official Model Context Protocol integration of Home Assistant: control the entities exposed to Assist. Add the integration first, then create a long-lived access token.",
           "description_fr": "L'intégration officielle Model Context Protocol de Home Assistant : pilote les entités exposées à Assist. Ajoutez d'abord l'intégration, puis créez un jeton d'accès longue durée.",
@@ -1200,14 +1302,17 @@
                 "fr": "Profil > Sécurité > Jetons d'accès longue durée."
               }
             }
-          }
+          },
+          "formerNames": [
+            "io.github.mrth0m/home-assistant"
+          ]
         }
       }
     },
     {
       "server": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-        "name": "io.github.mrth0m/memory",
+        "name": "io.github.nidobyte-fr/memory",
         "title": "Memory",
         "description": "Reference server: a persistent knowledge graph the assistant writes and reads",
         "version": "2.2.4",
@@ -1243,7 +1348,7 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "Serveur de référence : un graphe de connaissances persistant que l'assistant enrichit et relit",
           "description_en": "Reference server: a persistent knowledge graph the assistant can write to and read back, stored in the add-on data.",
           "description_fr": "Serveur de référence : un graphe de connaissances persistant que l'assistant peut enrichir et relire, stocké dans les données de l'add-on.",
@@ -1259,14 +1364,17 @@
               }
             }
           },
-          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
+          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases",
+          "formerNames": [
+            "io.github.mrth0m/memory"
+          ]
         }
       }
     },
     {
       "server": {
         "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-        "name": "io.github.mrth0m/time",
+        "name": "io.github.nidobyte-fr/time",
         "title": "Time",
         "description": "Reference server: current time and time zone conversions",
         "version": "2026.12.18",
@@ -1303,7 +1411,7 @@
         ]
       },
       "_meta": {
-        "io.github.mrth0m.mcp-bundles": {
+        "fr.nidobyte.mcp-bundles": {
           "summary_fr": "Serveur de référence : heure actuelle et conversions de fuseaux horaires",
           "description_en": "Reference server: current time and time zone conversions.",
           "description_fr": "Serveur de référence : heure actuelle et conversions de fuseaux horaires.",
@@ -1319,7 +1427,10 @@
               }
             }
           },
-          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
+          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases",
+          "formerNames": [
+            "io.github.mrth0m/time"
+          ]
         }
       }
     }

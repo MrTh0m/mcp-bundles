@@ -43,7 +43,7 @@ import mcp_stdio
 import tls
 from mcp_stdio import read_only, schema
 
-SERVER_INFO = {"name": "synology", "version": "1.2.2"}
+SERVER_INFO = {"name": "synology", "version": "1.2.3"}
 SESSION = "MCPGateway"
 # Session gone (timeout, displaced, unknown SID): log in again once.
 SESSION_ERRORS = {106, 107, 119}

@@ -3,12 +3,12 @@
   "manifest_version": "0.3",
   "name": "ovh-domains",
   "display_name": "OVHcloud Domains & DNS",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "Domain names and DNS zones of an OVHcloud account: records, redirections, DynHost, name servers, DNSSEC, tasks. Changes optional.",
   "long_description": "Covers every operation of the OVHcloud API for domains and DNS zones (/domain): domains (state, transfer lock, name servers, DNSSEC, DS and glue records, options, service dates, tasks) and DNS zones (records, redirections, DynHost, SOA, history and restore, export and import, DNSSEC). Reads by default; with 'Allow changes' the operations that change domains and zones are added, each saying what it can cut, with 'confirm' and the maintenance window on the riskiest ones. Left out: termination, contact change, renewal, outgoing transfers and the transfer code. Sign in with application keys (rights on /domain and /domain/*) or a service account with an IAM policy on its domains. Allowed and excluded services can be set to limit it to some of the account's services. Python standard library only.",
   "author": {
-    "name": "MrTh0m",
-    "url": "https://github.com/MrTh0m"
+    "name": "Nidobyte",
+    "url": "https://nidobyte.fr"
   },
   "repository": {
     "type": "git",
@@ -144,7 +144,7 @@
     }
   },
   "_meta": {
-    "io.github.mrth0m.mcp-bundles": {
+    "fr.nidobyte.mcp-bundles": {
       "summary": "OVHcloud domains and DNS zones: records, redirections, name servers, DNSSEC; changes optional",
       "summary_fr": "Domaines et zones DNS OVHcloud : enregistrements, redirections, serveurs DNS, DNSSEC ; modifications en option"
     }

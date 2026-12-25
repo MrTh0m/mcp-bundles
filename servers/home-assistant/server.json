@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.mrth0m/home-assistant",
+  "name": "io.github.nidobyte-fr/home-assistant",
   "title": "Home Assistant (built-in MCP server)",
   "description": "Home Assistant MCP Server integration: control the entities exposed to Assist",
   "version": "1.0.0",
@@ -40,7 +40,7 @@
     }
   ],
   "_meta": {
-    "io.github.mrth0m.mcp-bundles": {
+    "fr.nidobyte.mcp-bundles": {
       "summary_fr": "Intégration MCP Server de Home Assistant : pilote les entités exposées à Assist",
       "description_en": "The official Model Context Protocol integration of Home Assistant: control the entities exposed to Assist. Add the integration first, then create a long-lived access token.",
       "description_fr": "L'intégration officielle Model Context Protocol de Home Assistant : pilote les entités exposées à Assist. Ajoutez d'abord l'intégration, puis créez un jeton d'accès longue durée.",

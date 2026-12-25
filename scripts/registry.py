@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = "https://registry.modelcontextprotocol.io"
 NAMESPACE = "fr.nidobyte"
 DOMAIN = "nidobyte.fr"
-META_KEY = "io.github.mrth0m.mcp-bundles"
+META_KEY = "fr.nidobyte.mcp-bundles"
 PUBLISHER_KEY = "io.modelcontextprotocol.registry/publisher-provided"
 MAX_PUBLISHER = 4096
 

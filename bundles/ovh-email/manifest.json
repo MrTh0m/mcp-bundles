@@ -3,12 +3,12 @@
   "manifest_version": "0.3",
   "name": "ovh-email",
   "display_name": "OVHcloud Email (MX Plan)",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "E-mail of domains at OVHcloud (MX Plan): mailboxes, redirections, automatic replies, filters, mailing lists, MX filter. Changes optional.",
   "long_description": "Covers every operation of the OVHcloud API for the e-mail of domains (MX Plan, /email/domain): mailboxes and their usage, delegations and ACL, redirections, automatic replies, filters and rules, mailing lists with moderators and subscribers, MX filter and recommended DNS records, tasks, delegated accounts. Reads by default; with 'Allow changes' the operations that change mailboxes and mail routing are added, each saying what it can cut, with 'confirm' on deletions, passwords and routing, and the maintenance window on the MX filter. Left out: termination and contact change. Sign in with application keys (rights on /email/domain and /email/domain/*) or a service account with an IAM policy on its e-mail domains. Allowed and excluded services can be set to limit it to some of the account's services. Python standard library only.",
   "author": {
-    "name": "MrTh0m",
-    "url": "https://github.com/MrTh0m"
+    "name": "Nidobyte",
+    "url": "https://nidobyte.fr"
   },
   "repository": {
     "type": "git",
@@ -144,7 +144,7 @@
     }
   },
   "_meta": {
-    "io.github.mrth0m.mcp-bundles": {
+    "fr.nidobyte.mcp-bundles": {
       "summary": "OVHcloud e-mail (MX Plan): mailboxes, redirections, replies, filters, lists; changes optional",
       "summary_fr": "E-mails OVHcloud (MX Plan) : comptes, redirections, répondeurs, filtres, listes ; modifications en option"
     }

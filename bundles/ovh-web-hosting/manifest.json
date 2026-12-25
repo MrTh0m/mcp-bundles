@@ -3,12 +3,12 @@
   "manifest_version": "0.3",
   "name": "ovh-web-hosting",
   "display_name": "OVHcloud Web Hosting",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "Web hostings of an OVHcloud account: attached domains, SSL, PHP and runtime, databases and dumps, FTP/SSH users, cron, logs. Changes optional.",
   "long_description": "Covers every operation of the OVHcloud API for web hosting (/hosting/web): attached domains, SSL certificate, runtime and PHP configuration, environment variables, databases with their dumps and copies, FTP/SSH users, cron tasks, modules, CDN, logs access, statistics, snapshots, tasks and incidents. Reads by default; with 'Allow changes' the operations that change the hosting are added, each saying what it can cut, with 'confirm' and the maintenance window on restores and runtime changes. Left out: termination, contact change, renewal, boosts and local SEO. Sign in with application keys (rights on /hosting/web and /hosting/web/*) or a service account with an IAM policy on its hostings. Allowed and excluded services can be set to limit it to some of the account's services. Python standard library only.",
   "author": {
-    "name": "MrTh0m",
-    "url": "https://github.com/MrTh0m"
+    "name": "Nidobyte",
+    "url": "https://nidobyte.fr"
   },
   "repository": {
     "type": "git",
@@ -145,7 +145,7 @@
     }
   },
   "_meta": {
-    "io.github.mrth0m.mcp-bundles": {
+    "fr.nidobyte.mcp-bundles": {
       "summary": "OVHcloud web hosting: domains, SSL, PHP, databases, FTP/SSH users, cron, logs; changes optional",
       "summary_fr": "Hébergement web OVHcloud : domaines, SSL, PHP, bases, utilisateurs FTP/SSH, cron, logs ; modifications en option"
     }
