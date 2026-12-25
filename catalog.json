@@ -121,10 +121,7 @@
               ]
             }
           ],
-          "tools": 26,
-          "formerNames": [
-            "io.github.mrth0m/freebox"
-          ]
+          "tools": 26
         }
       }
     },
@@ -364,10 +361,7 @@
               ]
             }
           ],
-          "tools": 36,
-          "formerNames": [
-            "io.github.mrth0m/omada"
-          ]
+          "tools": 36
         }
       }
     },
@@ -498,10 +492,7 @@
               ]
             }
           ],
-          "tools": 145,
-          "formerNames": [
-            "io.github.mrth0m/omada-network"
-          ]
+          "tools": 145
         }
       }
     },
@@ -566,10 +557,7 @@
               ]
             }
           ],
-          "tools": 124,
-          "formerNames": [
-            "io.github.mrth0m/omada-security"
-          ]
+          "tools": 124
         }
       }
     },
@@ -634,10 +622,7 @@
               ]
             }
           ],
-          "tools": 106,
-          "formerNames": [
-            "io.github.mrth0m/omada-vpn"
-          ]
+          "tools": 106
         }
       }
     },
@@ -728,10 +713,7 @@
               ]
             }
           ],
-          "tools": 80,
-          "formerNames": [
-            "io.github.mrth0m/ovh-domains"
-          ]
+          "tools": 80
         }
       }
     },
@@ -822,10 +804,7 @@
               ]
             }
           ],
-          "tools": 97,
-          "formerNames": [
-            "io.github.mrth0m/ovh-email"
-          ]
+          "tools": 97
         }
       }
     },
@@ -916,10 +895,7 @@
               ]
             }
           ],
-          "tools": 140,
-          "formerNames": [
-            "io.github.mrth0m/ovh-web-hosting"
-          ]
+          "tools": 140
         }
       }
     },
@@ -1026,10 +1002,7 @@
               ]
             }
           ],
-          "tools": 6,
-          "formerNames": [
-            "io.github.mrth0m/synology"
-          ]
+          "tools": 6
         }
       }
     },
@@ -1067,10 +1040,7 @@
           "replaces": [
             "everything"
           ],
-          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases",
-          "formerNames": [
-            "io.github.mrth0m/everything"
-          ]
+          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
         }
       }
     },
@@ -1108,10 +1078,7 @@
           "replaces": [
             "fetch"
           ],
-          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases",
-          "formerNames": [
-            "io.github.mrth0m/fetch"
-          ]
+          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
         }
       }
     },
@@ -1166,10 +1133,7 @@
               }
             }
           },
-          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases",
-          "formerNames": [
-            "io.github.mrth0m/filesystem"
-          ]
+          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
         }
       }
     },
@@ -1221,10 +1185,7 @@
               },
               "type": "url"
             }
-          },
-          "formerNames": [
-            "io.github.mrth0m/ha-mcp"
-          ]
+          }
         }
       }
     },
@@ -1302,10 +1263,7 @@
                 "fr": "Profil > Sécurité > Jetons d'accès longue durée."
               }
             }
-          },
-          "formerNames": [
-            "io.github.mrth0m/home-assistant"
-          ]
+          }
         }
       }
     },
@@ -1364,10 +1322,7 @@
               }
             }
           },
-          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases",
-          "formerNames": [
-            "io.github.mrth0m/memory"
-          ]
+          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
         }
       }
     },
@@ -1427,10 +1382,7 @@
               }
             }
           },
-          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases",
-          "formerNames": [
-            "io.github.mrth0m/time"
-          ]
+          "changelogUrl": "https://github.com/modelcontextprotocol/servers/releases"
         }
       }
     }
